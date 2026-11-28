@@ -15136,7 +15136,7 @@ function inpSpec47(p){
     return g47Ch(r, g47Mix(p, O), {alm, gen: true, sj: sj ? QART[sj] : null, R: g47QuadPhr}); }
   // listes fixes
   if (s === 'g_type') return g47Ch(r, G47_ANG, {R: g47Ang});
-  if (G47_TRI.includes(r)) return g47Ch(r, G47_TRI, {alm: g47TriAlm(r), gen: true, R: g47TriR});
+  if (!ch.quad && G47_TRI.includes(r)) return g47Ch(r, G47_TRI, {alm: g47TriAlm(r), gen: true, R: g47TriR});   // n° 179 : réponse « rectangle » d’un quadrilatère : la liste des quadrilatères, pas celle des triangles (l’enseignant, 28.11.2026)
   if (ch.quad && G47_QK[r]) return g47Ch(r, QORD.map(k => QN[k]), {alm: Object.fromEntries(QISA[G47_QK[r]].map(k => [QN[k],
     'C\'est bien aussi un ' + QN[k] + ', mais ce n\'est pas le nom le plus précis : regarde tous les codages.'])), gen: true, R: g47QuadR});
   if (/^t_/.test(s)) return g47Ch(r, G47_TR, {alm: r === 'symétrie centrale' ? {rotation: 'C\'est bien une rotation d\'un demi-tour (180°), mais elle a un nom plus précis : lequel ?'} : null, gen: true, R: g47TrR});
@@ -35944,7 +35944,7 @@ var QR = (function(){
    jour tu rajoutes 1 ? (un peu comme sur excel je crois) » ; « oui passe au compteur de jours ») : le dossier d'une version en ligne est le numéro
    du jour de sa mise en ligne, 17.11.2026 = 1 (verDay), et non plus sa date : lien plus court de 6 à 9 caractères (code QR d'un palier plus
    petit pour environ un lien sur trois). Les dossiers datés (2026-11-07/ à 2026-11-17/) restent en ligne pour leurs liens : verDay lit les deux formes. */
-const QPC_VERSION = '11';    // dossier de cette version sur le site (…/qpc/1/) : numéro du jour de la mise en ligne (17.11.2026 = 1), à changer à chaque version mise en ligne
+const QPC_VERSION = '12';    // dossier de cette version sur le site (…/qpc/1/) : numéro du jour de la mise en ligne (17.11.2026 = 1), à changer à chaque version mise en ligne
 const QPC_BASE = 'https://outils-maths.github.io/qpc/';    // compte GitHub « outils-maths » (avec un s)
 const QPC_ONLINE = /(^|\.)github\.io$/i.test(location.hostname);    // ouverte depuis le site : seulement le mode élève (sans lien : un message)
 var STU = null;                       // mode élève (page ouverte par un lien élèves) ; null : page de l'enseignant

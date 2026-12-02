@@ -14171,9 +14171,12 @@ function inpSpec45(p){
   if (['fp', 'pc_init', 'pc_var', 'pc_taux'].includes(s)){ const v = val(p.r); return num(v, 'dec', {dec: !!fl.dec || (!!v && !qIsInt(v))}, rPc); }
   if (s === 'sci' && ch.sci){
     const [X, k, m, e] = ch.sci, v = val(p.r), neg = !!(S.opt && S.opt.sciNeg) || /−/.test(T);
-    if (k === 'dec') return num(v, 'dec', {dec: true}, null);
+    if (k === 'dec'){ const o = num(v, 'dec', {dec: true}, rSciDec);                 // n° 180 : rSciDec (rangs et sens de la virgule, zéros)
+      return o && Object.assign(o, m === undefined ? {e: Math.round(Math.log10(X)), p10: true} : {e, m: qNum(m)}); }
     if (k === 'p10') return {t: 'pow', b: [10, 1], bl: '', e: Math.round(Math.log10(X)), kb: {exp: true, neg}, p10: true};
-    if (k === 'sci' && v) return {t: 'sci', v, m: qNum(m), e, kb: {dec: true, sci: true, neg}};
+    if (k === 'sci' && v){ const sm = /([\d\s\u00a0\u202f,]*\d)\s*∙\s*10\s*(−?\d+)/.exec(T), c = sm ? inpParse(sm[1].replace(/[\s\u00a0\u202f]/g, '')) : null;   // n° 180 : question a ∙ 10ⁿ à réécrire
+      const qs = c && c.q ? {c: c.q, e: Number(sm[2].replace('−', '-')), d: e - Number(sm[2].replace('−', '-'))} : null;
+      return {t: 'sci', v, m: qNum(m), e, qs, kb: {dec: true, sci: true, neg}}; }
     return null;
   }
   if (/^pp[1-5]$/.test(s) && p.r && p.r.pw){
@@ -14299,8 +14302,11 @@ function ppBaseInQ(p, sp){                                            // la base
   return !!b && qIsInt(b) && new RegExp('(^|[^\\d,])' + Math.abs(b[0]) + '(?![\\d,])').test(t);
 }
 function ppExpMsg(p, e, sp){                                          // la bonne base, un autre exposant : la propriété oubliée
-  if (sp.p10){ if (e === -sp.e) return 'Attention au signe de l\'exposant.';
-    return sp.e >= 0 ? 'Compte les zéros : l\'exposant, c\'est le nombre de zéros.' : 'Compte de combien de rangs la virgule se déplace : c\'est l\'exposant (négatif).'; }
+  if (sp.p10){                                                        // n° 180 : 10ⁿ seul ; négatif : les rangs depuis 1 (pas seulement les zéros après la virgule)
+    if (e === -sp.e) return 'Attention au signe de l\'exposant' + (sp.e < 0 ? '\u00a0: un nombre plus petit que 1 a un exposant négatif.' : '\u00a0: un nombre plus grand que 1 a un exposant positif.');
+    if (sp.e >= 0) return 'Compte les zéros\u00a0: l\'exposant, c\'est le nombre de zéros après le 1.';
+    if (e === sp.e + 1) return 'Ne compte pas seulement les zéros après la virgule\u00a0: compte de combien de rangs la virgule se déplace pour arriver à 1 (' + sciPH(-1) + ' = 0,1).';
+    return 'Compte de combien de rangs la virgule se déplace pour arriver à 1\u00a0: c\'est l\'exposant (négatif).'; }
   const c = p.chk.pp;
   if (c){ const [k, , ex] = c, sum = Array.isArray(ex) ? ex.reduce((a, b) => a + b, 0) : 0, prod = Array.isArray(ex) ? ex.reduce((a, b) => a * b, 1) : 0;
     if (k === 'mul'){ if (e === prod) return 'Pour multiplier des puissances de même base, on additionne les exposants.';
@@ -14341,21 +14347,68 @@ function jPow(p, s, sp){
   if (i >= 0 && ppBaseInQ(p, sp)) return {r: 'ko', m: 'La base ne change pas : garde la même base que dans la question.'};
   return {r: 'ko', m: INP_MSG.ko};
 }
+/* n° 180 (l'enseignant, 02.12.2026 : « dans qpc vérifie les messages de mauvaise réponse pour le bloc d'écriture scientifique. il ne suffit pas
+   toujours de compter les déplacements de virgule ») : chaque message dit ce qui vaut pour la question posée (sans QCM : défaut à corriger).
+   Compter les rangs donne l'exposant seulement entre une écriture décimale et l'écriture scientifique (premier nombre entre 1 et 10) ; une
+   écriture a ∙ 10ⁿ à réécrire (25 ∙ 10³) : l'exposant change d'autant de rangs que la virgule, et dans l'autre sens que le nombre ; un premier
+   nombre pas entre 1 et 10 avec une valeur fausse : les deux à revoir ; une puissance de 10 seule : les zéros (exposant positif) ou les rangs
+   depuis 1 (négatif) ; vers l'écriture décimale : de combien de rangs et vers où se déplace la virgule, et de combien l'élève l'a déplacée.
+   La question recopiée telle quelle (25 ∙ 10³) : faux, plus « presque » (comme les expressions, QPC_SAISIE_EXP.md). */
+const sciQH = q => { const t = qDec(qAbs(q)); if (!t) return '?'; const [a, f] = t.split(','); return grp3(a) + (f ? ',' + (f.length > 4 ? f.replace(/(\d{3})(?=\d)/g, '$1' + NB) : f) : ''); };
+const sciPH = e => '10<sup>' + (e < 0 ? '−' + (-e) : e) + '</sup>';       // une puissance de 10 dans un message
+const sciRg = n => n + ' rang' + (n > 1 ? 's' : '');
+function sciP10(r){                    // r = 10ᵏ (k entier, aussi au-delà de 10⁶) → k ; sinon null
+  if (!r || !(r[0] > 0)) return null;
+  const t = (n, d) => { if (d !== 1) return null; const x = String(n); return /^10*$/.test(x) ? x.length - 1 : null; };
+  const a = t(r[0], r[1]); if (a !== null) return a;
+  const b = r[0] === 1 ? t(r[1], 1) : null; return b !== null ? -b : null;
+}
+// vers l'écriture décimale : a ∙ 10ᴱ (a entre 1 et 10 : mh) ou 10ᴱ seul (p10) ; l'élève a déplacé la virgule de S rangs (S < 0 : vers la gauche)
+function sciDecMsg(E, S, p10, mh){
+  if (S === -E) return 'Attention au signe de l\'exposant : ' + sciPH(E) + ' rend le nombre plus ' + (E > 0 ? 'grand.' : 'petit.');
+  if (p10 && E > 0) return sciPH(E) + ' s\'écrit avec ' + E + ' zéro' + (E > 1 ? 's' : '') + ' après le 1' + (S >= 0 ? '. Tu en as écrit ' + S + '.' : '.');
+  const from = p10 ? ' à partir de 1' : mh ? ' à partir de ' + mh : '';
+  return 'Avec ' + sciPH(E) + ', la virgule se déplace de ' + sciRg(Math.abs(E)) + ' vers la ' + (E > 0 ? 'droite' : 'gauche') + from +
+    (S && Math.sign(S) === Math.sign(E) ? '. Tu l\'as déplacée de ' + sciRg(Math.abs(S)) + '.' : '.');
+}
+function rSciDec(p, x, sp){            // « Donne l'écriture décimale » (de a ∙ 10ⁿ, ou de 10ⁿ seul) : sp.e, sp.m (sinon sp.p10)
+  if (!x.q || x.q[0] < 0) return null;                                               // le signe : inpGeneric
+  const S = sciP10(qDiv(x.q, sp.p10 ? [1, 1] : sp.m));                              // le nombre tapé = m ∙ 10ˢ : la virgule déplacée de S rangs
+  if (S === null) return sp.p10 ? null : 'Vérifie les chiffres : ce sont ceux du nombre devant ∙ 10.';
+  return sciDecMsg(sp.e, S, !!sp.p10, sp.p10 ? '' : sciQH(sp.m));
+}
 function jSci(p, s, sp){
   const i = s.indexOf('^'), M = i < 0 ? s : s.slice(0, i), E = i < 0 ? null : s.slice(i + 1);
   const xm = inpParse(M); if (!xm || !xm.q || xm.frac || xm.per) return BAD45();
   const SCI = '<i>a</i> ∙ 10<sup><i>n</i></sup>';
-  if (i < 0) return qEq(xm.q, sp.v) ? {r: 'almost', m: 'C\'est le même nombre : écris-le sous la forme ' + SCI + ' (touche ∙ 10<sup><i>n</i></sup>).'}
-    : {r: 'ko', m: 'Écris le nombre sous la forme ' + SCI + ' (touche ∙ 10<sup><i>n</i></sup>).'};
+  if (i < 0) return qEq(xm.q, sp.v) ? {r: 'almost', m: 'C\'est le même nombre : écris-le sous la forme ' + SCI + ' (touche ∙ 10<sup><i>n</i></sup>).'}
+    : {r: 'ko', m: 'Écris le nombre sous la forme ' + SCI + ' (touche ∙ 10<sup><i>n</i></sup>).'};
   if (!/^−?\d{1,2}$/.test(E)) return BAD45();
   const k = Number(E.replace('−', '-')); if (Math.abs(k) > 15) return {r: 'ko', m: 'Vérifie l\'exposant.'};
-  const V = qMul(xm.q, k >= 0 ? [10 ** k, 1] : [1, 10 ** -k]), a = Math.abs(xm.q[0] / xm.q[1]);
-  if (qEq(V, sp.v)) return a >= 1 && a < 10 ? OK45() : {r: 'almost', m: 'Juste, mais le premier nombre doit être entre 1 et 10.'};
-  if (qPow10(qDiv(V, sp.v)) || qEq(xm.q, sp.m)){
-    if (k === -sp.e && k) return {r: 'ko', m: 'Attention au signe de l\'exposant.'};
-    return {r: 'ko', m: 'Compte de combien de rangs la virgule se déplace : c\'est l\'exposant.'};
+  // r : le nombre tapé = m ∙ 10ʳ (les bons chiffres), sinon null ; comparé sans calculer a ∙ 10ᵏ (exact aussi pour 4540,7 ∙ 10⁻¹³)
+  const r = sciP10(qDiv(qAbs(xm.q), sp.m)), a = Math.abs(xm.q[0] / xm.q[1]), inR = a >= 1 && a < 10;
+  const Q = sp.qs, mh = sciQH(sp.m);                                                  // Q : la question a ∙ 10ⁿ à réécrire ({c, e, d : rangs, d > 0 : c plus grand que m}), sinon null
+  if (xm.q[0] > 0 && r !== null && r + k === sp.e){
+    if (inR) return OK45();
+    if (Q && qEq(xm.q, Q.c) && k === Q.e) return {r: 'ko', m: 'C\'est l\'écriture de la question. Transforme-la pour que le premier nombre soit entre 1 et 10.'};
+    return {r: 'almost', m: 'Juste, mais le premier nombre doit être entre 1 et 10.'};
   }
-  return {r: 'ko', m: 'Vérifie les chiffres : ce sont les mêmes que dans le nombre de départ.'};
+  if (xm.q[0] <= 0 || r === null) return {r: 'ko', m: 'Vérifie les chiffres : ce sont les mêmes que dans le nombre de départ.'};
+  if (!inR){                                                                          // les bons chiffres, mais ni le bon premier nombre ni la bonne valeur
+    if (Q && qEq(xm.q, Q.c)) return {r: 'ko', m: 'Tu as changé l\'exposant, mais pas le nombre ' + sciQH(Q.c) + '. Le premier nombre doit être entre 1 et 10, et la valeur ne doit pas changer.'};
+    return {r: 'ko', m: 'Deux choses à revoir : le premier nombre doit être entre 1 et 10, et ' + sciQH(xm.q) + ' ∙ ' + sciPH(k) + ' n\'est pas égal à ' + (Q ? sciQH(Q.c) + ' ∙ ' + sciPH(Q.e) : sciQH(sp.v)) + '.'};
+  }
+  // le bon premier nombre (entre 1 et 10 : forcément sp.m), un autre exposant
+  if (Q){
+    const n = Math.abs(Q.d), was = sciQH(Q.c) + ' devient ' + mh;
+    if (k === Q.e) return {r: 'ko', m: 'Tu as déplacé la virgule (' + was + ') : l\'exposant doit changer aussi.'};
+    if (k === Q.e - Q.d) return {r: 'ko', m: 'Attention au sens : ' + was + ', un nombre plus ' + (Q.d > 0 ? 'petit' : 'grand') + ', donc l\'exposant ' + (Q.d > 0 ? 'augmente.' : 'diminue.')};
+    if (k === n) return {r: 'ko', m: 'Ici, compter les rangs ne donne pas l\'exposant : la virgule se déplace de ' + sciRg(n) + ', donc l\'exposant de ' + sciPH(Q.e) + ' change de ' + n + '.'};
+    if (k === -sp.e && k) return {r: 'ko', m: 'Attention au signe de l\'exposant.'};
+    return {r: 'ko', m: 'La virgule se déplace de ' + sciRg(n) + ' (' + was + ') : l\'exposant de ' + sciPH(Q.e) + ' change de ' + n + '. Dans quel sens ?'};
+  }
+  if (k === -sp.e && k) return {r: 'ko', m: 'Attention au signe de l\'exposant : ' + (sp.e > 0 ? 'un nombre plus grand que 10 a un exposant positif.' : 'un nombre plus petit que 1 a un exposant négatif.')};
+  return {r: 'ko', m: 'Compte de combien de rangs la virgule se déplace pour arriver à ' + mh + ' : c\'est l\'exposant' + (sp.e < 0 ? ' (négatif).' : '.')};
 }
 function jDcp(p, s, sp){
   const F = s.split('∙'), fs = [];
@@ -33039,6 +33092,26 @@ const esJump = (N, toS) => cjump(N[0], toS ? 1 + N[1] : 1, toS ? 1 : 1 + N[1]);
 const esCvDet = (lab, N, cv, fin) => { const M = esSh(N, cv.k), res = esOut(fin || !M[1], M[1] ? esH(M, cv.u) : esDH(M, cv.u));
   return esSay(lab + ' = ' + (N[1] ? '<span class="nw">' + esM(N) + ' ∙ ' + esP(N[1]) + ' ∙ ' + esP(cv.k) + '</span> ' + cv.u + ' = ' : '') + res, cv.h); };   // N sans exposant (5 m) : seulement « = 5 ∙ 10³ mm »   // exposant 0 : l'écriture décimale (6 kg, pas 6 ∙ 10⁰ kg)
 
+// n° 180 : erreurs fréquentes d'un nombre à réécrire (86 milliards = 86 ∙ 10⁹, 20 ∙ 10⁶, 0,5 ∙ 10³) : l'exposant pas changé, ou changé dans le mauvais
+// sens (W : ce nombre, [chiffres, exposant] ; N : la réponse) ; avec les exposants positifs, pas de 10⁻¹ dans le message
+function esRenAlts(N, W){
+  if (!W[1]) return [];
+  const t = esDec(W), eq = W[1] < 0 && !esNeg() ? ' avec un nombre entre 1 et 10' : ' = ' + esH(W), up = W[1] > 0;
+  return [[esSh(N, -W[1]), 'Réécris ' + t + eq + ' : l\'exposant change aussi.'],
+    [esSh(N, -2 * W[1]), 'Attention au sens : ' + t + ' devient ' + esM(W) + ', un nombre plus ' + (up ? 'petit' : 'grand') + ', donc l\'exposant ' + (up ? 'augmente.' : 'diminue.')]];
+}
+const esOpRen = (R, s) => R && R.ren ? esRenAlts([R.m[0], R.m[1] + R.e + (s || 0)], R.m) : [];   // un produit, un quotient (s : une conversion après)
+const esCvAlt = (N0, cv) => [N0, 'N\'oublie pas de convertir en ' + cv.n + ' (' + cv.h + ').'];
+// une écriture à corriger (59,7 ∙ 10²³) : exposant gardé, changé dans le mauvais sens, ou égal au nombre de rangs ; conversion oubliée
+function esCorAlts(g, sh, cv){
+  const S = N => cv ? esSh(N, cv[1]) : N, x = esXM(g.N, sh), m = esM(g.N), e0 = g.N[1] - sh, n = Math.abs(sh), was = x + ' devient ' + m;
+  const L = [[S([g.N[0], e0]), 'Tu as déplacé la virgule (' + was + ') : l\'exposant change aussi.'],
+    [S([g.N[0], e0 - sh]), 'Attention au sens : ' + was + ', un nombre plus ' + (sh > 0 ? 'petit' : 'grand') + ', donc l\'exposant ' + (sh > 0 ? 'augmente.' : 'diminue.')],
+    [S([g.N[0], n]), 'Ici, compter les rangs ne donne pas l\'exposant : la virgule se déplace de ' + sciRg(n) + ', donc l\'exposant de ' + sciPH(e0) + ' change de ' + n + '.']];
+  if (cv) L.push([g.N, 'N\'oublie pas de convertir en ' + cv[2] + '.']);
+  return L;
+}
+
 /* ======================== 1. écrire une vraie grandeur (sgr ; 1-2) ========================
    toS : l'écriture décimale donnée, l'écriture scientifique demandée ; sinon l'inverse (réponse décimale) ; cv : dans une autre unité (ded) */
 pbM('sci', {id: 'sgr', lo: 1, hi: 2, gen: lv => esTry(() => {
@@ -33051,9 +33124,12 @@ pbM('sci', {id: 'sgr', lo: 1, hi: 2, gen: lv => esTry(() => {
                                : DIV(pfNb(g.lab + ' = ' + esDH(N0, u0) + ' = ') + ANS(esH(N, u)), 'fin') + esJump(N0, true))
                         : (cv ? esCvDet(g.lab, N0, cv, false) + DIV(pfNb(g.lab + ' = ' + esH(N, u) + ' = ') + ANS(esDH(N, u)), 'fin') + esJump(N, false)
                               : DIV(pfNb(g.lab + ' = ' + esH(N0, u0) + ' = ') + ANS(esDH(N, u)), 'fin') + esJump(N, false));
-  const alts = [[esSh(N, 1), 'Compte bien les rangs : il y a un zéro de trop.'], [esSh(N, -1), 'Compte bien les rangs : il manque un zéro.']];
-  if (N[1] !== 0) alts.push([[N[0], -N[1]], 'Attention au signe de l\'exposant.']);
-  return esMk(lv, {F, kind: toS ? 'sci' : 'dnum', N, q: g.lab, u, con, key: ['sgr', g.s, toS, !!cv], det, alts: toS ? alts.slice(2) : [], dat: {v: 'sgr', N0, k: cv ? cv.k : 0, toS}});
+  // n° 180 : le signe ; sans conversion, compter les rangs donne l'exposant (écriture décimale ↔ scientifique) ; avec une conversion, son oubli
+  const alts = N[1] !== 0 ? [[[N[0], -N[1]], 'Attention au signe de l\'exposant.']] : [];
+  if (cv) alts.push(esCvAlt(N0, cv));
+  else [1, -1, 2, -2].forEach(d => alts.push([esSh(N, d), toS ? 'Compte de combien de rangs la virgule se déplace pour arriver à ' + esM(N) + '\u00a0: c\'est l\'exposant' + (N[1] < 0 ? ' (négatif).' : '.')
+    : sciDecMsg(N[1], N[1] + d, false, esM(N))]));
+  return esMk(lv, {F, kind: toS ? 'sci' : 'dnum', N, q: g.lab, u, con, key: ['sgr', g.s, toS, !!cv], det, alts, dat: {v: 'sgr', N0, k: cv ? cv.k : 0, toS}});
 })});
 
 /* ======================== 2. un nombre donné en mots (smo ; 1-3) ======================== */
@@ -33087,7 +33163,7 @@ pbM('sci', {id: 'smo', lo: 1, hi: 3, gen: lv => esTry(() => {
     if (cv) h += esCvDet(g.lab, N0, cv, true);
     return h;
   };
-  return esMk(lv, {F, kind: 'sci', N, q: g.lab, u, con, key: ['smo', g.t, !!cv], det, alts: [[esSh(N, -k), 'N\'oublie pas les ' + g.m + ' : ' + ES_WH[g.m] + '.'], [W, 'N\'oublie pas les ' + g.m + ' : ' + ES_WH[g.m] + '.']],
+  return esMk(lv, {F, kind: 'sci', N, q: g.lab, u, con, key: ['smo', g.t, !!cv], det, alts: [[esSh(N, -k), 'N\'oublie pas les ' + g.m.replace(/d$/, 'ds') + ' : ' + ES_WH[g.m] + '.'], [W, 'N\'oublie pas les ' + g.m.replace(/d$/, 'ds') + ' : ' + ES_WH[g.m] + '.']].concat(esRenAlts(N, W), cv ? [esCvAlt(N0, cv)] : []),   // n° 180
     dat: {v: 'smo', W, k, c: cv ? cv.k : 0}});
 })});
 
@@ -33115,7 +33191,7 @@ pbM('sci', {id: 'spf', lo: 1, hi: 3, gen: lv => esTry(() => {
     return ren ? esSay(g.lab + ' = ' + xh + ' = ' + v1, def) + esSay(g.lab + ' = <span class="nw">' + esM(X) + ' ∙ ' + esP(X[1]) + ' ∙ ' + esP(k) + '</span> ' + un + ' = ' + esOut(true, esH(N, un)), g.x + ' = ' + esH(X))
                : esSay(g.lab + ' = ' + xh + ' = ' + esOut(true, esH(N, un)), def);
   };
-  return esMk(lv, {F, kind: 'sci', N, q: g.lab, u: un, con, key: ['spf', g.t], det, alts: [[esSh(N, -k), 'Utilise ' + def + '.'], [[N[0], -N[1]], 'Attention au signe de l\'exposant.']],
+  return esMk(lv, {F, kind: 'sci', N, q: g.lab, u: un, con, key: ['spf', g.t], det, alts: [[esSh(N, -k), 'Utilise ' + def + '.'], [[N[0], -N[1]], 'Attention au signe de l\'exposant.']].concat(esRenAlts(N, X)),   // n° 180
     dat: {v: 'spf', X, k}});
 })});
 
@@ -33215,7 +33291,7 @@ pbM('sci', {id: 'smul', lo: 2, hi: 4, gen: lv => esTry(() => {
   if (ex.kd === 'sci' && esKind(N) === 'dnum' && k !== 'uni') return null;
   const alts = [];
   if (R && R.op === '∙'){ const mE = [R.m[0], R.m[1] + R.A[1] * R.B[1]]; if (R.A[1] && R.B[1]) alts.push([cv ? esSh(mE, cv.k) : mE, 'Attention : on additionne les exposants (10ᵃ ∙ 10ᵇ = 10ᵃ ⁺ ᵇ).']); }
-  if (R && R.ren) alts.push([cv ? esSh([R.m[0], R.e], cv.k) : [R.m[0], R.e], 'Réécris ' + esDec(R.m) + ' = ' + esH(R.m) + ' : l\'exposant change.']);
+  alts.push(...esOpRen(R, cv ? cv.k : 0)); if (cv) alts.push(esCvAlt(R.N, cv));     // n° 180 : les deux sens, la conversion oubliée
   return esMk(lv, {F, n, kind: ex.kd === 'sci' || esKind(N) === 'sci' ? 'sci' : 'dnum', N, q: lab, u, con, key, det, alts, R2,
     dat: {v: 'smul', A, B, R1: ex.R1 ? [ex.R1.A, ex.R1.B] : null, k: cv ? cv.k : 0}});
 })});
@@ -33276,7 +33352,7 @@ pbM('sci', {id: 'sdiv', lo: 2, hi: 3, gen: lv => esTry(() => {
   if (kd === 'sci' && !/écriture scientifique/.test(con)) con += esAsk(kd);
   if (!det) det = () => pre + esOpDet(lab, R, u, true, kd === 'dnum');
   const alts = [];
-  if (R.ren) alts.push([[R.m[0], R.e], 'Réécris ' + esDec(R.m) + ' = ' + esH(R.m) + ' : l\'exposant change.']);
+  alts.push(...esOpRen(R, 0));                                                              // n° 180 : les deux sens
   alts.push([[R.N[0], R.A[1] + R.B[1] + R.m[1]], 'Attention : pour diviser, on soustrait les exposants.']);
   return esMk(lv, {F, n, kind: kd, N, q: lab, u, con, key, det, alts, dat: {v: 'sdiv', A: k === 'lem' && F.ded ? ['89', 10] : A, B}});
 })});
@@ -33315,7 +33391,7 @@ pbM('sci', {id: 'slum', lo: 2, hi: 4, gen: lv => esTry(() => {
       det = () => cD + esOpDet('distance', R, 'km', true, false); key = ['slum', 'al', dec];
     }
   }
-  return esMk(lv, {F, n, kind: kd, N, q: lab, u, con, key, det, alts: R && R.ren ? [[[R.m[0], R.e], 'Réécris ' + esDec(R.m) + ' = ' + esH(R.m) + ' : l\'exposant change.']] : [], dat: {v: 'slum', R: [R.A, R.B, R.op], N}});
+  return esMk(lv, {F, n, kind: kd, N, q: lab, u, con, key, det, alts: esOpRen(R, 0), dat: {v: 'slum', R: [R.A, R.B, R.op], N}});
 })});
 
 /* ======================== 8. la pile de feuilles (spil ; 3-4) ========================
@@ -33384,7 +33460,7 @@ pbM('sci', {id: 'saff', lo: 2, hi: 3, w: .7, ok: () => !(TALLY.sciAff > 0), gen:
       F.neg = N[1] < 0; F.big = esBig(N); ok = want;
       aH = esDH(N) + ' = ' + esH(want ? N : wrong) + '.'; key = ['saff', 'cvt', N, want];
       det = () => DIV(pfNb(esDH(N) + ' = ' + esH(N) + (want ? ' ⟹ ' : ', pas ' + esH(wrong) + ' ⟹ ')) + ANS(want ? 'oui' : 'non'), 'fin') + esJump(N, true);
-      R2 = 'Compte de combien de rangs la virgule se déplace.';
+      R2 = 'Compte de combien de rangs la virgule se déplace pour arriver à ' + esM(N) + '\u00a0: c\'est l\'exposant, ' + (N[1] < 0 ? 'négatif (le nombre est plus petit que 1).' : 'positif (le nombre est plus grand que 10).');   // n° 180
     }
     if (esLvOf(Object.fromEntries(Object.entries(F).filter(([, v]) => v))) !== lv) return null;
     const con = w + ' affirme : « ' + aH + ' »<br>A-t-' + il + ' raison ?';
@@ -33417,7 +33493,7 @@ pbM('sci', {id: 'scor', lo: 1, hi: 3, gen: lv => esTry(() => {
   const det = () => esSay(g.lab + ' = ' + esXH(g.N, sh, g.u) + ' = <span class="nw">' + mid + '</span>' + esU(g.u) + ' = ' + esOut(!cv, esH(g.N, g.u)), sd) +
     (cv ? esSay(g.lab + ' = <span class="nw">' + esM(g.N) + ' ∙ ' + esP(g.N[1]) + ' ∙ ' + esP(cv[1]) + '</span> ' + cv[0] + ' = ' + ANS(esH(N, cv[0])), '1 ' + g.u + ' = ' + esP(cv[1]) + ' ' + cv[0]) : '');
   return esMk(lv, {F, kind: 'sci', N, q: g.lab, u, con, key: ['scor', g.s, sh, !!cv], det,
-    alts: [[cv ? esSh([g.N[0], g.N[1] - sh], cv[1]) : [g.N[0], g.N[1] - sh], 'L\'exposant change aussi quand la virgule se déplace.'], [cv ? esSh([g.N[0], g.N[1] - 2 * sh], cv[1]) : [g.N[0], g.N[1] - 2 * sh], 'Attention au sens : si le nombre devant ∙ 10 rapetisse, l\'exposant grandit.']],
+    alts: esCorAlts(g, sh, cv),                                                            // n° 180
     dat: {v: 'scor', N0: g.N, sh, k: cv ? cv[1] : 0}});
 })});
 
@@ -33454,7 +33530,8 @@ function esJ(p, s, sp){
   const inR = mm[1].replace(/^0+/, '').length === 1;                                       // 1 ≤ a < 10 : un seul chiffre (pas 0) avant la virgule
   if (esEq(X, sp.N)) return inR ? OK45() : {r: 'almost', m: 'Juste, mais le premier nombre doit être entre 1 et 10.'};
   for (const [Y, m] of sp.alts || []) if (m && esEq(X, Y)) return {r: 'ko', m};
-  if (X[0] === sp.N[0]) return {r: 'ko', m: k && esEq(esN(M, -k), sp.N) ? 'Attention au signe de l\'exposant.' : 'Vérifie l\'exposant.'};
+  if (X[0] === sp.N[0]) return {r: 'ko', m: k && esEq(esN(M, -k), sp.N) ? 'Attention au signe de l\'exposant.' : inR ? 'Vérifie l\'exposant.'
+    : 'Deux choses à revoir\u00a0: le premier nombre doit être entre 1 et 10, et ta réponse n\'a pas la bonne valeur (vérifie l\'exposant).'};   // n° 180
   return {r: 'ko', m: 'Vérifie ton calcul : les chiffres ne sont pas les bons.'};
 }
 function esRnum(p, x){
@@ -35944,7 +36021,7 @@ var QR = (function(){
    jour tu rajoutes 1 ? (un peu comme sur excel je crois) » ; « oui passe au compteur de jours ») : le dossier d'une version en ligne est le numéro
    du jour de sa mise en ligne, 17.11.2026 = 1 (verDay), et non plus sa date : lien plus court de 6 à 9 caractères (code QR d'un palier plus
    petit pour environ un lien sur trois). Les dossiers datés (2026-11-07/ à 2026-11-17/) restent en ligne pour leurs liens : verDay lit les deux formes. */
-const QPC_VERSION = '12';    // dossier de cette version sur le site (…/qpc/1/) : numéro du jour de la mise en ligne (17.11.2026 = 1), à changer à chaque version mise en ligne
+const QPC_VERSION = '16';    // dossier de cette version sur le site (…/qpc/1/) : numéro du jour de la mise en ligne (17.11.2026 = 1), à changer à chaque version mise en ligne
 const QPC_BASE = 'https://outils-maths.github.io/qpc/';    // compte GitHub « outils-maths » (avec un s)
 const QPC_ONLINE = /(^|\.)github\.io$/i.test(location.hostname);    // ouverte depuis le site : seulement le mode élève (sans lien : un message)
 var STU = null;                       // mode élève (page ouverte par un lien élèves) ; null : page de l'enseignant

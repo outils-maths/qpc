@@ -18,3 +18,4 @@ Sans lien, la page affiche : « Demande le lien à ton enseignant. »
 - `castle-defense-conversions/` : le même jeu avec des conversions d’unités (longueurs, aires, temps, 11e) ; un joueur, sur ordinateur, à la souris.
 - `bataille-de-maths/` : jeu « Bataille de maths » façon Age of War (opérations sur les fractions) ; un joueur, sur ordinateur, à la souris.
 - `alibi-vitesses/` : jeu d’enquête « Alibi » en 3D (vitesses, distances, durées et conversions, 11e) ; chaque élève reçoit sa propre version (numéro en petit en bas du menu).
+- `zoom-puissances-de-10/` : jeu « Zoom, de l’atome à l’Univers » (puissances de 10, écriture scientifique et propriétés des puissances) ; 1 à 3 élèves par ordinateur, les mots s’affichent en français et dans la langue de chaque élève.

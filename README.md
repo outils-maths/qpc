@@ -17,3 +17,4 @@ Sans lien, la page affiche : « Demande le lien à ton enseignant. »
 - `castle-defense/` : jeu de défense de château (opérations sur les fractions) ; un joueur, sur ordinateur, à la souris.
 - `castle-defense-conversions/` : le même jeu avec des conversions d’unités (longueurs, aires, temps, 11e) ; un joueur, sur ordinateur, à la souris.
 - `bataille-de-maths/` : jeu « Bataille de maths » façon Age of War (opérations sur les fractions) ; un joueur, sur ordinateur, à la souris.
+- `alibi-vitesses/` : jeu d’enquête « Alibi » en 3D (vitesses, distances, durées et conversions, 11e) ; chaque élève reçoit sa propre version (numéro en petit en bas du menu).

@@ -904,6 +904,7 @@ main{touch-action:pan-y pinch-zoom}   /* swipe (n° 32) : le navigateur garde le
 .vico{border:0;background:none;padding:0 .05em;margin:0 0 0 -.12em;color:#56708f;cursor:pointer;line-height:0;display:inline-flex;align-items:center;border-radius:.2em}
 .vico:hover,.vico:focus-visible{color:var(--accent);background:rgba(31,95,168,.1)}
 .vico .vsvg{width:1.1em;height:.77em}
+.vico + .vico{margin-left:.08em}   /* n° 181 : deux vidéos côte à côte (disque) */
 #oVid .vbox{max-width:none;width:min(96vw, calc((94vh - 4em) * 16 / 9))}
 #oVid .vbox.vq{width:min(94vw, 31em)}
 .vask{padding:1em 1.2em 1.1em}
@@ -924,6 +925,7 @@ main{touch-action:pan-y pinch-zoom}   /* swipe (n° 32) : le navigateur garde le
 .stuIt{display:flex;align-items:center;justify-content:space-between;gap:.6em;width:100%}
 .stuIt label{min-width:0}
 .stuV{flex:none}
+.stuVs{display:inline-flex;gap:.35em;flex:none}   /* n° 181 : deux boutons côte à côte (disque : Périmètre, Aire) */
 .stuV{display:inline-flex;align-items:center;gap:.35em;border:1.5px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:.5em;padding:.18em .6em;font:inherit;font-weight:700;font-size:.82em;cursor:pointer}
 .stuV:hover{background:var(--accent);color:#fff}
 .vsvg rect{fill:#e3eefb}                       /* n° 35 : fond très clair, le logo ne ressemble pas à une case à cocher */
@@ -36021,7 +36023,7 @@ var QR = (function(){
    jour tu rajoutes 1 ? (un peu comme sur excel je crois) » ; « oui passe au compteur de jours ») : le dossier d'une version en ligne est le numéro
    du jour de sa mise en ligne, 17.11.2026 = 1 (verDay), et non plus sa date : lien plus court de 6 à 9 caractères (code QR d'un palier plus
    petit pour environ un lien sur trois). Les dossiers datés (2026-11-07/ à 2026-11-17/) restent en ligne pour leurs liens : verDay lit les deux formes. */
-const QPC_VERSION = '16';    // dossier de cette version sur le site (…/qpc/1/) : numéro du jour de la mise en ligne (17.11.2026 = 1), à changer à chaque version mise en ligne
+const QPC_VERSION = '22';    // dossier de cette version sur le site (…/qpc/1/) : numéro du jour de la mise en ligne (17.11.2026 = 1), à changer à chaque version mise en ligne
 const QPC_BASE = 'https://outils-maths.github.io/qpc/';    // compte GitHub « outils-maths » (avec un s)
 const QPC_ONLINE = /(^|\.)github\.io$/i.test(location.hostname);    // ouverte depuis le site : seulement le mode élève (sans lien : un message)
 var STU = null;                       // mode élève (page ouverte par un lien élèves) ; null : page de l'enseignant
@@ -37462,8 +37464,22 @@ const VIDEOS = [
   {f: 'fractions-multiplication', t: 'Multiplier des fractions', d: 219, x: ['f∙']},
   {f: 'fractions-division', t: 'Diviser des fractions', d: 201, x: ['f:']},
   {f: 'aire-figure-composee', t: 'Aire d’une figure composée', d: 154, x: ['pa_pb']},   // n° 101 (l'enseignant, 15.11.2026 : « ajoute aussi cette vidéo sur la ligne des problèmes pour le bloc périmètre aire »)
+  /* n° 181 (08.12.2026) : les vidéos « Aire du … » faites dans le projet, une par figure de Périmètres et aires, et « Périmètre du disque ».
+     L'enseignant : « On mettra les vidéos côte à côte dans qpc » : le disque a deux vidéos (périmètre, puis aire), deux logos côte à côte dans les
+     réglages et deux boutons côte à côte pour l'élève (s : leur mot sur le bouton de l'élève, à la place de « Vidéo »). Une seule case « Vidéo » par
+     exercice dans « Lien/impression élèves » (elle donne les deux) : le lien (&v=, un chiffre par exercice) ne change pas. */
+  {f: 'aire-carre', t: 'Aire du carré', d: 115, x: ['f_car']},
+  {f: 'aire-rectangle', t: 'Aire du rectangle', d: 115, x: ['f_rec']},
+  {f: 'aire-triangle', t: 'Aire du triangle', d: 139, x: ['f_tri']},
+  {f: 'aire-parallelogramme', t: 'Aire du parallélogramme', d: 116, x: ['f_par']},
+  {f: 'aire-losange', t: 'Aire du losange', d: 128, x: ['f_los']},
+  {f: 'aire-trapeze', t: 'Aire du trapèze', d: 171, x: ['f_tra']},
+  {f: 'perimetre-disque', t: 'Périmètre du disque', d: 110, x: ['f_dis'], s: 'Périmètre'},
+  {f: 'aire-disque', t: 'Aire du disque', d: 143, x: ['f_dis'], s: 'Aire'},
+  {f: 'aire-secteur', t: 'Aire du secteur', d: 157, x: ['f_sec']},
 ];
-const VID_OF = {}; VIDEOS.forEach(v => v.x.forEach(id => { if (!VID_OF[id]) VID_OF[id] = v; }));
+const VID_OF = {}, VIDS_OF = {};     // VID_OF : la première vidéo de l'exercice (« a-t-il une vidéo ? ») ; VIDS_OF : toutes, dans l'ordre de la table (n° 181)
+VIDEOS.forEach(v => v.x.forEach(id => { if (!VID_OF[id]) VID_OF[id] = v; (VIDS_OF[id] = VIDS_OF[id] || []).push(v); }));
 const vidURL = v => QPC_BASE + 'videos/' + v.f + '.mp4';
 const vidDur = d => d < 60 ? d + ' s' : Math.floor(d / 60) + ' min' + (d % 60 ? ' ' + d % 60 + ' s' : '');
 const VSVG = '<svg class="vsvg" viewBox="0 0 20 14" aria-hidden="true"><rect x="1" y="1" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4v6l5.2-3z" fill="currentColor"/></svg>';
@@ -37501,11 +37517,12 @@ document.addEventListener('click', e => {                          // le petit �
   e.preventDefault(); e.stopPropagation(); b.blur(); pbiOpen(b.dataset.pbi);
 }, true);
 function vicoHTML(id){               // réglages : le petit logo, juste à côté de la coche de l'exercice
-  const v = VID_OF[id]; return v ? '<button type="button" class="vico" data-vid="' + id + '" title="Vidéo : ' + v.t + ' (' + vidDur(v.d) + ')" aria-label="Vidéo : ' + v.t + '">' + VSVG + '</button>' : '';
+  return (VIDS_OF[id] || []).map((v, i) => '<button type="button" class="vico" data-vid="' + id + '" data-vi="' + i + '" title="Vidéo : ' + v.t + ' (' + vidDur(v.d) + ')" aria-label="Vidéo : ' + v.t + '">' + VSVG + '</button>').join('');   // n° 181 : plusieurs vidéos, côte à côte
 }
 function lvidHTML(o, dis){           // fenêtre « Lien/impression élèves » : la vidéo sur la liste de l'élève (cochée par défaut)
   const v = VID_OF[o.id]; if (!v) return '<div></div>';
-  return '<label class="lvid' + (dis ? ' loff' : '') + '" title="Vidéo « ' + v.t + ' » (' + vidDur(v.d) + ') sur la liste de l\'élève"><input type="checkbox" data-v="' + o.id + '"' +
+  const VV = VIDS_OF[o.id], tt = VV.length > 1 ? 'Vidéos ' + VV.map(w => '« ' + w.t + ' » (' + vidDur(w.d) + ')').join(' et ') : 'Vidéo « ' + v.t + ' » (' + vidDur(v.d) + ')';   // n° 181
+  return '<label class="lvid' + (dis ? ' loff' : '') + '" title="' + tt + ' sur la liste de l\'élève"><input type="checkbox" data-v="' + o.id + '"' +
     (LNK.voff.has(o.id) ? '' : ' checked') + (dis ? ' disabled' : '') + '>' + VSVG + '</label>';
 }
 function vidFrag(P, ids){            // &v= : un chiffre par exercice de x (vidéo sur la liste de l'élève) ; seulement pour un lien qui a des vidéos possibles
@@ -37517,7 +37534,9 @@ function vidFrag(P, ids){            // &v= : un chiffre par exercice de x (vid�
 const vidOff = P => new Set(P.vid ? pObjs(P).filter(o => VID_OF[o.id] && !P.vid.includes(o.id)).map(o => o.id) : []);   // « Reprendre un lien » : ses vidéos décochées
 function stuItem(o){                 // liste du mode élève : l'exercice, et le bouton « Vidéo » si le lien la donne
   const lab = '<label><input type="checkbox" data-o="' + o.id + '"> <span>' + (livName(o.id, S.liv) || stuLabel(o, false)) + '</span></label>', v = STU.vid.has(o.id) && VID_OF[o.id];
-  return v ? '<span class="stuIt">' + lab + '<button type="button" class="stuV" data-v="' + o.id + '" title="Vidéo : ' + v.t + ' (' + vidDur(v.d) + ')">' + VSVG + '<span>Vidéo</span></button></span>' : lab;
+  if (!v) return lab; const VV = VIDS_OF[o.id];               // n° 181 : plusieurs vidéos (disque : périmètre, aire), boutons côte à côte
+  const btn = (w, i) => '<button type="button" class="stuV" data-v="' + o.id + '" data-vi="' + i + '" title="Vidéo : ' + w.t + ' (' + vidDur(w.d) + ')">' + VSVG + '<span>' + (VV.length > 1 && w.s || 'Vidéo') + '</span></button>';
+  return '<span class="stuIt">' + lab + (VV.length > 1 ? '<span class="stuVs">' + VV.map(btn).join('') + '</span>' : btn(v, 0)) + '</span>';
 }
 let VID = null;                      // la vidéo de la fenêtre
 function vidOpen(v, ask){            // ask : l'enseignant confirme d'abord (« Il faut confirmer pour lancer la vidéo ») ; élève : la vidéo tout de suite
@@ -37538,9 +37557,9 @@ $('vGo').onclick = () => vidPlay();
 new MutationObserver(() => { if (!$('oVid').classList.contains('open')) vidStop(); }).observe($('oVid'), {attributes: true, attributeFilter: ['class']});   // fermée (✕, Échap, clic à côté) : la vidéo s'arrête
 document.addEventListener('click', e => {                          // logo des réglages : sans cocher l'exercice
   const b = e.target.closest && e.target.closest('.vico'); if (!b) return;
-  e.preventDefault(); e.stopPropagation(); b.blur(); vidOpen(VID_OF[b.dataset.vid], true);
+  e.preventDefault(); e.stopPropagation(); b.blur(); vidOpen(VIDS_OF[b.dataset.vid][+b.dataset.vi || 0], true);
 }, true);
-$('stuL').addEventListener('click', e => { const b = e.target.closest('.stuV'); if (!b) return; e.preventDefault(); b.blur(); vidOpen(VID_OF[b.dataset.v], false); });
+$('stuL').addEventListener('click', e => { const b = e.target.closest('.stuV'); if (!b) return; e.preventDefault(); b.blur(); vidOpen(VIDS_OF[b.dataset.v][+b.dataset.vi || 0], false); });
 function vpKey(e, open){             // touches des fenêtres « Vidéo » et « Proportions » : F plein écran ; Entrée lance la vidéo, ou OK
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'f' || e.key === 'F'){ e.preventDefault(); toggleFull(); return; }

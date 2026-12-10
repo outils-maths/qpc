@@ -931,6 +931,10 @@ const DuelReseau = (function () {
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   function codeSalle() { let s = ''; for (let i = 0; i < 6; i++) s += ALPHA[Math.floor(Math.random() * ALPHA.length)]; return s; }
   const salleValide = s => /^[A-HJ-NP-Z2-9]{6}$/.test(String(s || ''));
+  /* Salle commune (sa demande du 10.12.2026 : « pas besoin de mettre un code de classe ») : lien sans ?salle= → cette salle ;
+     la page prof l'affiche par défaut ; les salles par classe restent en option. */
+  const SALLE_COMMUNE = 'DUELS2';
+  const salleDuLien = q => { const m = /[?&]salle=([^&#]*)/.exec(String(q || '')); const c = m ? decodeURIComponent(m[1]).trim().toUpperCase() : ''; return salleValide(c) ? c : SALLE_COMMUNE; };
   function nouvelId() { let s = ''; const a = 'abcdefghijkmnpqrstuvwxyz23456789'; for (let i = 0; i < 12; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
   const clone = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
   function cleNom(p) {
@@ -1030,8 +1034,10 @@ const DuelReseau = (function () {
       const c = { enLigne: true, deco: [], file: [], ecoute: [] };
       c.livrer = f => { c.file.push(f); if (c.file.length === 1) setTimeout(vider, latence); };
       function vider() { const f = c.file.splice(0); for (const g of f) { try { g(); } catch (e) { setTimeout(() => { throw e; }); } } }
-      let dernier = 0;                        // comme Firebase : les écritures d'un même client arrivent dans l'ordre
-      const apres = () => { const t = Math.max(dernier, Date.now() + latence + (gigue ? Math.random() * gigue : 0)); dernier = t; return new Promise(res => setTimeout(res, t - Date.now())); };
+      // comme Firebase : les écritures d'un même client arrivent dans l'ordre (chaîne de promesses : deux minuteries de
+      // même échéance peuvent partir dans le désordre, vu le 10.12.2026 avec gigue 100 : invitation annulée après la suivante)
+      let dernier = 0, chaine = Promise.resolve();
+      const apres = () => { const t = Math.max(dernier, Date.now() + latence + (gigue ? Math.random() * gigue : 0)); dernier = t; chaine = chaine.then(() => new Promise(res => setTimeout(res, Math.max(0, t - Date.now())))); return chaine; };
       function ajoute(p, type, cb) {
         const e = { p, type, cb, client: c };
         if (type === 'value') { e.dernier = undefined; }
@@ -1476,7 +1482,7 @@ const DuelReseau = (function () {
     return '\ufeff' + out.join('\r\n') + '\r\n';
   }
 
-  return { firebase, memoire, salon, codeSalle, salleValide, cleNom, jour, csv };
+  return { firebase, memoire, salon, codeSalle, salleValide, SALLE_COMMUNE, salleDuLien, cleNom, jour, csv };
 })();
 if (typeof module !== 'undefined') module.exports = DuelReseau;
 
@@ -4026,79 +4032,109 @@ const BN_ROBOT = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = BN_ROBOT;
 
-/* ===================== Bataille navale : avatars (12 animaux marins dessinés + le Robot) =====================
-   AVATARS.svg(id) → code SVG (viewBox 0 0 64 64) ; id entier 0 à 11 (champ « avatar » de reseau.js) ou 'robot'. */
+/* ===================== Bataille navale : avatars (12 emblèmes marins + le Robot) =====================
+   AVATARS.svg(id) → code SVG (viewBox 0 0 64 64) ; id entier 0 à 11 (champ « avatar » de reseau.js) ou 'robot'.
+   Style « écusson » (demande du 10.12.2026 : pas d'animaux à grands yeux, trop enfantins pour des 11e) : un emblème blanc,
+   net et lisible même en tout petit, sur un disque en dégradé ; une teinte par avatar. */
 const AVATARS = (function () {
   'use strict';
-  // yeux : blanc, pupille, reflet
-  const oeil = (x, y, r, p) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff"/><circle cx="' + (x + (p || 0)) + '" cy="' + (y + .6) + '" r="' + (r * .55).toFixed(1) + '" fill="#1b2430"/><circle cx="' + (x + (p || 0) + r * .22).toFixed(1) + '" cy="' + (y - r * .2).toFixed(1) + '" r="' + (r * .2).toFixed(1) + '" fill="#fff"/>';
-  const yeux = (x1, x2, y, r, p) => oeil(x1, y, r, p) + oeil(x2, y, r, p ? -p : 0);
-  const sourire = (x, y, w, c) => '<path d="M' + (x - w) + ' ' + y + ' Q' + x + ' ' + (y + w * .9) + ' ' + (x + w) + ' ' + y + '" fill="none" stroke="' + (c || '#1b2430') + '" stroke-width="2.2" stroke-linecap="round"/>';
-  const joues = (x1, x2, y, c) => '<circle cx="' + x1 + '" cy="' + y + '" r="3.4" fill="' + c + '" opacity=".55"/><circle cx="' + x2 + '" cy="' + y + '" r="3.4" fill="' + c + '" opacity=".55"/>';
+  const B = '#fff';                       // l'emblème
+  const T = 'rgba(255,255,255,.58)';      // son second ton (laisse voir la teinte du disque)
+  const tr = (d, w, c, plus) => '<path d="' + d + '" fill="none" stroke="' + (c || B) + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (plus || '') + '/>';
+  const pl = (d, c, plus) => '<path d="' + d + '" fill="' + (c || B) + '"' + (plus || '') + '/>';
+  const r1 = v => Math.round(v * 10) / 10;
+  const pol = (r, a) => r1(32 + r * Math.sin(a * Math.PI / 180)) + ' ' + r1(32 - r * Math.cos(a * Math.PI / 180));   // a en degrés depuis le haut
+
+  // Gouvernail : 8 rayons à poignées
+  function gouvernail() {
+    let h = '';
+    for (let k = 0; k < 8; k++) h += tr('M' + pol(5, k * 45) + 'L' + pol(23.5, k * 45), 3.1) + tr('M' + pol(18.5, k * 45) + 'L' + pol(23.5, k * 45), 4.6);
+    return h + '<circle cx="32" cy="32" r="14.3" fill="none" stroke="' + B + '" stroke-width="4.2"/><circle cx="32" cy="32" r="5.6" fill="' + B + '"/>';
+  }
+  // Rose des vents : 4 grandes pointes à deux tons, 4 petites derrière
+  function boussole(c2) {
+    let petites = '', grandes = '';
+    for (let k = 0; k < 4; k++) {
+      const a = k * 90, b = a + 45;
+      petites += pl('M32 32L' + pol(5.6, b - 45) + 'L' + pol(17.5, b) + 'L' + pol(5.6, b + 45) + 'Z', T);
+      grandes += pl('M32 32L' + pol(6.4, a - 45) + 'L' + pol(k % 2 ? 24 : 28, a) + 'Z') + pl('M32 32L' + pol(6.4, a + 45) + 'L' + pol(k % 2 ? 24 : 28, a) + 'Z', '#ffd98a');
+    }
+    return '<circle cx="32" cy="32" r="21" fill="none" stroke="' + T + '" stroke-width="1.7"/>' + petites + grandes + '<circle cx="32" cy="32" r="2.5" fill="' + c2 + '"/>';
+  }
+
   const L = [
-    { nom: 'Pieuvre', fond: '#ffd9ec', d:
-      '<path d="M14 34C14 18 22 10 32 10s18 8 18 24v8c0 4-2 6-4 6s-3-2-3-5c0 4-2 7-4.5 7S34 47 34 43c0 4-1 7-4 7s-4.5-3-4.5-7c0 3-1 5-3 5s-4-2-4-6z" fill="#d6408f"/>' +
-      '<path d="M22 20c3-5 9-7 14-6" fill="none" stroke="#f08cc0" stroke-width="3" stroke-linecap="round"/>' + yeux(25, 39, 29, 5.6) + sourire(32, 37, 4) + joues(18.5, 45.5, 36, '#ff9fd0') },
-    { nom: 'Requin', fond: '#d7efff', d:
-      '<path d="M32 4l7 13c9 3 15 11 15 21 0 11-10 19-22 19S10 49 10 38c0-10 6-18 15-21z" fill="#6f8fa8"/>' +
-      '<path d="M16 40c3 9 9 14 16 14s13-5 16-14c-4 3-10 5-16 5s-12-2-16-5z" fill="#f4f8fb"/>' +
-      '<path d="M21 41l3 4 3-4 3 4 2-4 2 4 3-4 3 4 3-4" fill="#fff" stroke="#6f8fa8" stroke-width="1"/>' + yeux(23, 41, 30, 4.6) +
-      '<path d="M17 24l6 2M47 24l-6 2" stroke="#3c5568" stroke-width="2.2" stroke-linecap="round"/>' },
-    { nom: 'Crabe', fond: '#ffe3d2', d:
-      '<path d="M12 22c-5-2-7-8-4-12 1 3 3 4 6 4-1-3 0-6 3-7 2 5 1 11-2 15zM52 22c5-2 7-8 4-12-1 3-3 4-6 4 1-3 0-6-3-7-2 5-1 11 2 15z" fill="#e8492f"/>' +
-      '<path d="M22 22v-8M42 22v-8" stroke="#e8492f" stroke-width="3" stroke-linecap="round"/>' +
-      '<ellipse cx="32" cy="38" rx="21" ry="16" fill="#f0603f"/><path d="M12 44l-6 4M13 50l-5 6M52 44l6 4M51 50l5 6" stroke="#e8492f" stroke-width="3" stroke-linecap="round"/>' +
-      yeux(22, 42, 15, 5.2) + sourire(32, 41, 6) + joues(17, 47, 40, '#ffb199') },
-    { nom: 'Baleine', fond: '#dff3ff', d:
-      '<path d="M32 12c-2-5-7-6-10-3M32 12c2-5 7-6 10-3M32 12v7" fill="none" stroke="#58b6e8" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M8 36c0-10 10-17 24-17s24 7 24 17c0 11-10 19-24 19S8 47 8 36z" fill="#2f78c4"/>' +
-      '<path d="M12 44c4 7 11 11 20 11s16-4 20-11c-6 2-13 3-20 3s-14-1-20-3z" fill="#cfe6fa"/>' +
-      '<path d="M18 49v4M24 51v4M32 52v3M40 51v4M46 49v4" stroke="#9cc5ea" stroke-width="1.4"/>' + yeux(20, 44, 34, 4.2) + sourire(32, 40, 5, '#123a66') },
-    { nom: 'Tortue', fond: '#e2f6d8', d:
-      '<ellipse cx="32" cy="40" rx="23" ry="17" fill="#2f8f4e"/><path d="M32 25l8 6v10l-8 6-8-6V31z" fill="#57b56f" stroke="#1f6b38" stroke-width="1.6"/>' +
-      '<path d="M40 31l10-3M40 41l11 5M24 31l-10-3M24 41l-11 5M32 47v9M32 25v-2" stroke="#1f6b38" stroke-width="1.6"/>' +
-      '<circle cx="32" cy="18" r="12.5" fill="#8fd16a"/>' + yeux(27, 37, 16.5, 4.2) + sourire(32, 22, 4, '#2c5b1c') + joues(22.5, 41.5, 21.5, '#ffb7a1') },
-    { nom: 'Perroquet', fond: '#fff1c9', d:
-      '<path d="M10 22c2-10 11-17 22-17s20 7 22 17l-2 3H12z" fill="#d81b60"/><circle cx="18" cy="13" r="1.6" fill="#fff"/><circle cx="27" cy="9" r="1.6" fill="#fff"/><circle cx="38" cy="9" r="1.6" fill="#fff"/><circle cx="47" cy="14" r="1.6" fill="#fff"/><path d="M52 24l8 6-3-9" fill="#d81b60"/>' +
-      '<path d="M12 24h40c2 5 3 9 3 13 0 12-10 21-23 21S9 49 9 37c0-4 1-8 3-13z" fill="#2fa55a"/>' +
-      '<path d="M24 34c0-5 4-8 8-8s8 3 8 8c0 7-4 15-8 18-4-3-8-11-8-18z" fill="#ffc21a"/><path d="M26 39c4 2 8 2 12 0" fill="none" stroke="#c98b00" stroke-width="1.8" stroke-linecap="round"/>' +
-      yeux(19, 45, 33, 4.6) },
-    { nom: 'Manchot', fond: '#e4ecf5', d:
-      '<ellipse cx="32" cy="34" rx="22" ry="24" fill="#26303c"/><path d="M32 18c-7-5-16 0-16 12 0 13 7 23 16 23s16-10 16-23c0-12-9-17-16-12z" fill="#fff"/>' +
-      '<path d="M26 35h12l-6 8z" fill="#f59b1c"/>' + yeux(24, 40, 28, 4.6) + joues(19, 45, 37, '#ffb7c8') },
-    { nom: 'Dauphin', fond: '#dcf4f4', d:
-      '<path d="M30 6c6 1 9 5 9 10-3-2-6-3-10-2z" fill="#4f9bb5"/>' +
-      '<path d="M9 34c0-12 10-21 23-21s23 9 23 21c0 9-6 16-14 19-3 5-9 6-18 0-8-3-14-10-14-19z" fill="#62b4cf"/>' +
-      '<path d="M15 42c3 9 12 14 17 14s14-5 17-14c-5 3-11 4-17 4s-12-1-17-4z" fill="#e9f8fb"/>' + yeux(21, 43, 31, 4.6) + sourire(32, 41, 7, '#215a6d') + joues(16, 48, 38, '#ffb7c8') },
-    { nom: 'Poisson-clown', fond: '#e0f0ff', d:
-      '<path d="M54 22l8-6v32l-8-6z" fill="#f07a1a" stroke="#1b2430" stroke-width="1.6"/><path d="M26 12c4-6 12-7 16-3l-4 6z" fill="#f07a1a" stroke="#1b2430" stroke-width="1.6"/>' +
-      '<ellipse cx="31" cy="34" rx="25" ry="21" fill="#f58a1f"/>' +
-      '<path d="M22 14.5c5 6 5 33 0 39 3 1.400 7 1.800 10 1.500 4-7 4-35 0-42-3-.3-7 .1-10 1.500z" fill="#fff" stroke="#1b2430" stroke-width="1.4"/><path d="M45 17c4 6 4 28 0 34 3-1.500 6-4 8-7 2-7 2-13 0-20-2-3-5-5.500-8-7z" fill="#fff" stroke="#1b2430" stroke-width="1.4"/>' +
-      oeil(13, 29, 5) + sourire(12, 39, 4) },
-    { nom: 'Mouette', fond: '#dbeeff', d:
-      '<circle cx="32" cy="37" r="21" fill="#fff" stroke="#cdd9e5" stroke-width="1.5"/>' +
-      '<path d="M12 22c2-9 10-14 20-14s18 5 20 14z" fill="#1f5fa8"/><rect x="10" y="20" width="44" height="5.500" rx="2.700" fill="#fff" stroke="#1f5fa8" stroke-width="1.5"/><path d="M32 11v6M29 14h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<path d="M25 40h14l-3 6c-1 3-7 3-8 0z" fill="#f5a31c"/><path d="M27 44h10" stroke="#c97a00" stroke-width="1.4"/>' + yeux(24, 40, 33, 4.4) + joues(18, 46, 42, '#ffc2b0') },
-    { nom: 'Étoile de mer', fond: '#ffe6d6', d:
-      '<path d="M32 5l7.500 16.500 18 2.300-13.300 12.300 3.600 17.800L32 45l-15.800 8.900 3.600-17.800L6.500 23.800l18-2.300z" fill="#ff8a3d" stroke="#e0661a" stroke-width="2" stroke-linejoin="round"/>' +
-      '<circle cx="32" cy="14" r="1.500" fill="#ffd0a8"/><circle cx="14" cy="27" r="1.500" fill="#ffd0a8"/><circle cx="50" cy="27" r="1.500" fill="#ffd0a8"/><circle cx="21" cy="47" r="1.500" fill="#ffd0a8"/><circle cx="43" cy="47" r="1.500" fill="#ffd0a8"/>' +
-      yeux(26, 38, 28, 4.6) + sourire(32, 35, 5) + joues(21, 43, 34, '#ffc4a0') },
-    { nom: 'Phoque', fond: '#e8eef2', d:
-      '<ellipse cx="32" cy="35" rx="23" ry="22" fill="#8c9aa8"/><ellipse cx="32" cy="42" rx="13" ry="10" fill="#dfe6ec"/>' +
-      '<ellipse cx="32" cy="37" rx="4.200" ry="3" fill="#1b2430"/><path d="M32 40v3M32 43c-2 3-5 3-7 1M32 43c2 3 5 3 7 1" fill="none" stroke="#1b2430" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<path d="M22 41l-9-2M22 44l-9 2M42 41l9-2M42 44l9 2" stroke="#5c6975" stroke-width="1.2" stroke-linecap="round"/>' + yeux(23, 41, 29, 5) },
+    { nom: 'Requin', c1: '#8aa3bb', c2: '#2a3f57', d: c =>
+      '<g transform="rotate(-14 32 32)">' +
+      pl('M59 31.500C53 25.800 45 23.800 37.500 24.200C30.500 24.600 24.500 26.500 19.500 29.800L6 14.500C8 22.500 9.500 28 13.500 32.300C11.500 36 10.500 39.500 10 44L19.500 35.600C25.500 38.600 33.500 40.600 41.500 40C48.500 39.500 54.500 36.500 59 31.500Z') +
+      pl('M43 24.500C41 18 37.500 13.500 32.500 10C33.800 15.500 33.300 21 30.500 26Z') +
+      pl('M43.500 39.500C41 44.500 37 48.500 31.500 51C34.200 47 35.200 43.500 35 39.800Z', T) +
+      pl('M26.500 37.800L22.500 43.200C25.500 42.500 28 41 30 38.900Z', T) + pl('M23.500 28L20 23.800C20.200 25.800 20 27.500 19.300 29.500Z') +
+      pl('M23 36.800C32 40.800 46 39.800 56.500 33.300C48 36 34 37.600 23 36.800Z', c.c2, ' opacity=".26"') +
+      '<circle cx="50.500" cy="29.300" r="1.700" fill="' + c.c2 + '"/>' +
+      tr('M42.500 27.800c-1.100 2.400-1.100 4.800 0 7.200M39.300 27.600c-1.100 2.400-1.100 5 0 7.400M36.100 27.800c-1.100 2.400-1.100 4.800 0 7.200', 1.3, c.c2, ' opacity=".5"') +
+      tr('M55.300 33.700C53.300 35.200 51.300 35.800 48.800 35.700', 1.4, c.c2, ' opacity=".75"') + '</g>' },
+    { nom: 'Kraken', c1: '#f0585c', c2: '#741530', d: c =>
+      tr('M22 30C13 30 7.500 25 8.500 18.500C9 15 13.500 15 13.500 18.500', 3.6) + tr('M42 30C51 30 56.500 25 55.500 18.500C55 15 50.500 15 50.500 18.500', 3.6) +
+      tr('M24 34C16 36 10.500 41 12 47.500C13 51.500 18.500 51 18 47', 3.6) + tr('M40 34C48 36 53.500 41 52 47.500C51 51.500 45.500 51 46 47', 3.6) +
+      tr('M28.500 35C25.500 43 21 49.500 25 54.500C27.500 57 31 54.500 29 51.500', 3.6) + tr('M35.500 35C38.500 43 43 49.500 39 54.500C36.500 57 33 54.500 35 51.500', 3.6) +
+      pl('M32 8C23.500 8 18.500 14.500 19.500 23.500C20 28.500 21 32 22.500 36.500H41.500C43 32 44 28.500 44.500 23.500C45.500 14.500 40.500 8 32 8Z') +
+      pl('M23.500 23.500L30 26.500C29.500 29.800 24.500 29.800 23.500 23.500ZM40.500 23.500L34 26.500C34.500 29.800 39.500 29.800 40.500 23.500Z', c.c2) +
+      tr('M26 14.500C27.500 12.500 29.500 11.500 32 11.300', 1.6, c.c2, ' opacity=".22"') },
+    { nom: 'Raie manta', c1: '#2cc7bb', c2: '#0a5266', d: c =>
+      '<g transform="rotate(-18 32 33)">' +
+      tr('M32 41C32 48 30.500 53.500 33.500 60', 2.2) +
+      pl('M25.500 9C27.500 10.500 28.600 13 28.800 15.600H35.200C35.400 13 36.500 10.500 38.500 9C39.500 12.500 39 15.500 37.500 17.500C45 18 53.500 22.500 60 32.500C51.500 30.500 44 32 39 38.500C37 41.200 34.500 42.500 32 42.500C29.500 42.500 27 41.200 25 38.500C20 32 12.500 30.500 4 32.500C10.500 22.500 19 18 26.500 17.500C25 15.500 24.500 12.500 25.500 9Z') +
+      pl('M17.500 26.500C21.500 22.500 26.500 21.500 30.300 23.300C26.500 23.300 22 24.300 17.500 26.500ZM46.500 26.500C42.500 22.500 37.500 21.500 33.700 23.300C37.500 23.300 42 24.300 46.500 26.500Z', c.c2, ' opacity=".3"') +
+      tr('M32 26.500V37', 1.3, c.c2, ' opacity=".25"') + '</g>' },
+    { nom: 'Méduse', c1: '#f76fae', c2: '#8f1d68', d: c =>
+      tr('M20.500 33C17.500 38.500 23.500 42.500 20.500 48C19 51 20.500 53 21.500 55', 2.5, T) + tr('M43.500 33C46.500 38.500 40.500 42.500 43.500 48C45 51 43.500 53 42.500 55', 2.5, T) +
+      tr('M28 33C25 39.500 31 44.500 28 51C26.800 54 28 56.500 29 58.500', 2.7) + tr('M36 33C39 39.500 33 44.500 36 51C37.200 54 36 56.500 35 58.500', 2.7) +
+      pl('M13.500 29.500C13.500 17 21.500 8.500 32 8.500C42.500 8.500 50.500 17 50.500 29.500Q47.400 34 44.300 29.500Q41.200 34 38.100 29.500Q35 34 32 29.500Q29 34 25.900 29.500Q22.800 34 19.700 29.500Q16.600 34 13.500 29.500Z') +
+      tr('M19.500 24C20.500 18.500 24.500 14.500 29.500 13.300', 2, c.c2, ' opacity=".22"') },
+    { nom: 'Baleine', c1: '#3fb2f5', c2: '#124c9e', d: c =>
+      pl('M27.500 47C28.800 39 29.800 34 29.800 30C25.500 28 17 25 9.500 14.500C18.500 15.500 27 18 32 23.500C37 18 45.500 15.500 54.500 14.500C47 25 38.500 28 34.200 30C34.200 34 35.200 39 36.500 47Z') +
+      tr('M12 47.500q5-4.500 10 0t10 0t10 0t10 0', 3.2) + tr('M18 54.500q4.700-4 9.400 0t9.400 0t9.400 0', 2.6, T) },
+    { nom: 'Ancre', c1: '#f7b545', c2: '#bd5a17', d: c =>
+      tr('M14.500 36C14.500 46 22 51 32 51C42 51 49.500 46 49.500 36', 4.2) + pl('M9.500 40L14.500 29L20.500 39ZM54.500 40L49.500 29L43.500 39Z') +
+      tr('M32 19.500V50', 4.2) + tr('M23.500 26H40.500', 4.200) + '<circle cx="32" cy="14.500" r="4.500" fill="none" stroke="' + B + '" stroke-width="3.400"/>' },
+    { nom: 'Trident', c1: '#3dcb86', c2: '#0b6449', d: c =>
+      '<g transform="rotate(24 32 32)">' +
+      tr('M20.500 18C20.500 27.500 24 31 32 31C40 31 43.500 27.500 43.500 18', 3.8) + tr('M32 16V59', 3.8) +
+      pl('M20.500 5.500L25.500 17.500H15.500ZM43.500 5.500L48.500 17.500H38.500ZM32 2.500L37.500 15.500H26.500Z') + tr('M27.500 38H36.500', 3.6) + '</g>' },
+    { nom: 'Gouvernail', c1: '#d0965a', c2: '#673718', d: c => gouvernail() },
+    { nom: 'Boussole', c1: '#ab7cf0', c2: '#40218a', d: c => boussole(c.c2) },
+    { nom: 'Phare', c1: '#636df0', c2: '#191b66', d: c =>
+      pl('M27.500 18.500L6.500 10.500V26.500ZM36.500 18.500L57.500 10.500V26.500Z', '#ffd95a', ' opacity=".9"') +
+      pl('M27.200 24H36.800L40 51H24Z') + pl('M26.400 31H37.600L38.400 38H25.600Z', c.c2, ' opacity=".45"') + pl('M24.900 44.500H39.100L39.900 51H24.100Z', c.c2, ' opacity=".45"') +
+      tr('M24.500 23.500H39.500', 2.8) + pl('M27.500 14.500H36.500V23H27.500Z') + pl('M29.800 16.500H34.200V21.500H29.800Z', '#ffd95a') + pl('M25.500 14.800L32 8L38.500 14.800Z') +
+      tr('M17 52.500H47', 3.6) },
+    { nom: 'Voilier', c1: '#ff9d5c', c2: '#c9334f', d: c =>
+      tr('M31 9.500V42', 2.3) + pl('M33.800 11.500C43 18.500 47.500 28 47.500 38.500H33.800Z') + pl('M28.300 16.500C24 24 19 32.500 15.500 38.500H28.300Z', T) + pl('M31 9.500L23.500 7.500L31 5Z', T) +
+      pl('M12 42.500H52C51 48 47.500 51.500 43 51.500H21C16.500 51.500 13 48 12 42.500Z') + tr('M11 57.500q4.200-3.600 8.400 0t8.400 0t8.400 0t8.400 0t8.400 0', 2.5, T) },
+    { nom: 'Pirate', c1: '#474e5c', c2: '#0b0d12', d: c => '<g transform="translate(0 -2.500)">' +
+      tr('M15.500 43L48.500 56.500M48.500 43L15.500 56.500', 4.4) +
+      '<circle cx="14" cy="41.300" r="2.700" fill="' + B + '"/><circle cx="12.800" cy="44.800" r="2.700" fill="' + B + '"/><circle cx="50" cy="41.300" r="2.700" fill="' + B + '"/><circle cx="51.200" cy="44.800" r="2.700" fill="' + B + '"/>' +
+      '<circle cx="14" cy="58.200" r="2.700" fill="' + B + '"/><circle cx="12.800" cy="54.700" r="2.700" fill="' + B + '"/><circle cx="50" cy="58.200" r="2.700" fill="' + B + '"/><circle cx="51.200" cy="54.700" r="2.700" fill="' + B + '"/>' +
+      pl('M32 8.500C21.500 8.500 15 15.500 15 25C15 30 17 33.500 20.500 35.800V41.500C20.500 43.200 21.800 44.500 23.500 44.500H40.500C42.200 44.500 43.500 43.200 43.500 41.500V35.800C47 33.500 49 30 49 25C49 15.500 42.500 8.500 32 8.500Z') +
+      pl('M15.300 22C17 13.500 23.500 8.500 32 8.500C40.500 8.500 47 13.500 48.700 22C40 18.800 24 18.800 15.300 22Z', '#e5484d') + pl('M47.500 19.500L56 17L52.500 23ZM48.300 22L55 27.500L48.800 26Z', '#e5484d') +
+      pl('M20.500 26.500L29.500 28.500C29.500 32.800 27.300 34.800 24.800 34.800C22 34.800 20.200 31.800 20.500 26.500ZM43.500 26.500L34.500 28.500C34.500 32.800 36.700 34.800 39.200 34.800C42 34.800 43.800 31.800 43.500 26.500Z', c.c2) +
+      pl('M32 33.500L34.300 37.800H29.700Z', c.c2) + tr('M27.500 40V44.500M32 40V44.500M36.500 40V44.500', 1.7, c.c2) + '</g>' },
   ];
-  const ROBOT = { nom: 'Robot', fond: '#e6ecf2', d:
-    '<path d="M32 4v7" stroke="#5c6b7a" stroke-width="2.600" stroke-linecap="round"/><circle cx="32" cy="4.500" r="3.200" fill="#f08a24"/>' +
-    '<rect x="10" y="20" width="44" height="36" rx="9" fill="#9aa9b8" stroke="#5c6b7a" stroke-width="2"/>' +
-    '<path d="M12 22c2-8 10-12 20-12s18 4 20 12z" fill="#1f5fa8"/><rect x="9" y="19" width="46" height="5.500" rx="2.700" fill="#fff" stroke="#1f5fa8" stroke-width="1.5"/><path d="M32 12.500l1.300 2.600 2.800.4-2 2 .5 2.800-2.600-1.400-2.600 1.400.5-2.800-2-2 2.800-.4z" fill="#ffd24a"/>' +
-    '<rect x="5" y="32" width="5" height="12" rx="2" fill="#5c6b7a"/><rect x="54" y="32" width="5" height="12" rx="2" fill="#5c6b7a"/>' +
-    '<circle cx="23" cy="35" r="6" fill="#16222e"/><circle cx="41" cy="35" r="6" fill="#16222e"/><circle cx="23" cy="35" r="3.400" fill="#4fe3ff"/><circle cx="41" cy="35" r="3.400" fill="#4fe3ff"/><circle cx="24.200" cy="33.800" r="1" fill="#fff"/><circle cx="42.200" cy="33.800" r="1" fill="#fff"/>' +
-    '<rect x="21" y="45.500" width="22" height="6" rx="2" fill="#16222e"/><path d="M26.500 45.500v6M32 45.500v6M37.500 45.500v6" stroke="#9aa9b8" stroke-width="1.400"/>' };
+  const ROBOT = { nom: 'Robot', c1: '#5f7a94', c2: '#141d29', d: c =>
+    tr('M32 17V9', 2.6) + '<circle cx="32" cy="7.500" r="3" fill="#ff9d3c"/>' +
+    pl('M8 28H13V41H8ZM51 28H56V41H51Z', T) +
+    pl('M20 16.500H44L52.500 25V43.500L44.500 54.500H19.500L11.500 43.500V25Z') +
+    pl('M15.500 26H48.500L45.500 37.500H18.500Z', c.c2) + pl('M20 29H29.500L28.300 34.500H21.500ZM44 29H34.500L35.700 34.500H42.500Z', '#4fe3ff') +
+    tr('M26 43.500V49.500M30 43.500V49.500M34 43.500V49.500M38 43.500V49.500', 1.8, c.c2, ' opacity=".6"') };
+
+  let nId = 0;
   function de(id) { return id === 'robot' ? ROBOT : L[((+id | 0) % L.length + L.length) % L.length]; }
   function svg(id, sansFond) {
-    const a = de(id);
-    return '<svg viewBox="0 0 64 64" class="av" aria-hidden="true">' + (sansFond ? '' : '<circle cx="32" cy="32" r="32" fill="' + a.fond + '"/>') + '<g transform="translate(32 33) scale(.86) translate(-32 -32)">' + a.d + '</g></svg>';
+    const a = de(id), g = 'avg' + (++nId);
+    return '<svg viewBox="0 0 64 64" class="av" aria-hidden="true">' +
+      (sansFond ? '' : '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset=".08" stop-color="' + a.c1 + '"/><stop offset=".95" stop-color="' + a.c2 + '"/></linearGradient></defs>' +
+        '<circle cx="32" cy="32" r="32" fill="' + a.c2 + '"/><circle cx="32" cy="32" r="32" fill="url(#' + g + ')"/><circle cx="32" cy="32" r="30.200" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.400"/>') +
+      '<g transform="translate(32 32) scale(.85) translate(-32 -32)">' + a.d(a) + '</g></svg>';
   }
   return { svg, de, n: L.length, noms: L.map(a => a.nom) };
 })();
@@ -5578,12 +5614,14 @@ const APP = (function () {
   function accueil(msg) {
     sortirSalon(); fermerDlg();
     phase('accueil'); MISE.disposer('aucun'); RENDU.vider('moi'); RENDU.vider('enn');
-    const codeUrl = (params.get('salle') || '').toUpperCase(), aCode = DuelReseau.salleValide(codeUrl);
+    // la salle : celle du lien (?salle=ABCDEF, une salle par classe), sinon la salle commune : pas de code à taper (demande du
+    // 10.12.2026). Depuis la page de l'enseignant (« Jouer moi-même ») : la salle choisie dans l'onglet « Salles ».
+    const sProf = PROF && !params.get('salle') ? GARDE.texte(CLE.salle, '') : '';
+    const code = DuelReseau.salleValide(sProf) ? sProf : DuelReseau.salleDuLien(location.search);
     let avatar = GARDE.lire(CLE.avatar, null); if (!(avatar >= 0 && avatar < AVATARS.n)) avatar = Math.floor(Math.random() * AVATARS.n);
     E().innerHTML = '<div class="pan accueil"><h1>' + TITRE + '</h1><div class="st">à pouvoirs · duel de maths à deux</div>' +
       (msg ? '<div class="note">' + msg + '</div>' : '') +
-      (db ? (aCode ? '' : '<label class="ch1">Code de la classe<input type="text" class="code" id="aCode" maxlength="6" autocomplete="off" spellcheck="false" value="' + esc(GARDE.texte(CLE.salle, '')) + '"></label>')
-        : '<div class="note">Pas de salle en ligne pour le moment : tu peux jouer contre le Robot.</div>') +
+      (db ? '' : '<div class="note">Pas de salle en ligne pour le moment : tu peux jouer contre le Robot.</div>') +
       '<label class="ch1">Ton prénom<input type="text" id="aNom" maxlength="16" autocomplete="off" spellcheck="false" value="' + esc(GARDE.texte(CLE.prenom, '')) + '"></label>' +
       '<div class="ch1"><span>Ton avatar</span><div class="avs">' + Array.from({ length: AVATARS.n }, (_, i) => '<button data-a="' + i + '" title="' + AVATARS.noms[i] + '"' + (i === avatar ? ' class="sel"' : '') + '>' + AVATARS.svg(i) + '</button>').join('') + '</div></div>' +
       '<div class="err" id="aErr"></div>' +
@@ -5600,8 +5638,6 @@ const APP = (function () {
       const p = profil(); if (!p) return;
       moi = p;
       if (!db) { salon(); return; }
-      const code = aCode ? codeUrl : String($('#aCode').value || '').toUpperCase().trim();
-      if (!DuelReseau.salleValide(code)) { err('Écris le code de ta classe (6 lettres ou chiffres).'); $('#aCode').focus(); return; }
       const b = $('#aGo'); b.disabled = true; b.textContent = 'Connexion…'; err('');
       let s = null, x = { ok: false, raison: 'hors-ligne' };
       try { s = DuelReseau.salon({ jeu: JEU, salle: code, db }); x = await s.entrer(p); } catch (er) { /* */ }
@@ -5612,7 +5648,7 @@ const APP = (function () {
         else { err('Pas de connexion à la salle. Réessaie, ou joue contre le Robot en attendant.'); $('#aRobot').hidden = false; }
         return;
       }
-      S = s; salle = code; GARDE.ecrire(CLE.salle, code); brancher(); salon();
+      S = s; salle = code; brancher(); salon();
     };
     setTimeout(() => { const n = $('#aNom'); if (n && !n.value && innerWidth > 700) n.focus(); }, 50);
   }
@@ -5644,7 +5680,7 @@ const APP = (function () {
   function salon() {
     fermerDlg(); phase('salon'); MISE.disposer('aucun'); RENDU.vider('moi'); RENDU.vider('enn');
     revanche = false; dernier = null;
-    E().innerHTML = '<div class="pan large salon"><div class="salon-t"><div class="a">' + AVATARS.svg(moi.avatar) + '</div><div class="qui"><b>' + esc(moi.prenom) + '</b><small>' + (S ? 'Salle ' + esc(salle) : 'Hors ligne : duel contre le Robot seulement') + '</small></div>' +
+    E().innerHTML = '<div class="pan large salon"><div class="salon-t"><div class="a">' + AVATARS.svg(moi.avatar) + '</div><div class="qui"><b>' + esc(moi.prenom) + '</b><small>' + (S ? (salle === DuelReseau.SALLE_COMMUNE ? 'Salle commune' : 'Salle ' + esc(salle)) : 'Hors ligne : duel contre le Robot seulement') + '</small></div>' +
       '<button class="btn petit" id="sRegles"><span class="ic">' + ico('aide') + '</span>Règles</button><button class="btn petit" id="sChanger">Changer de prénom</button></div>' +
       (S ? '<div class="rang" id="sHasard"></div>' : '') +
       '<h2>' + (S ? 'Choisis ton adversaire' : 'Ton adversaire') + '</h2><div class="tuiles" id="sListe"></div><div class="st" id="sPied"></div></div>';

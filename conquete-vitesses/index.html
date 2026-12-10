@@ -220,6 +220,10 @@ body.e-prep.sans-col #ecran,body.e-fin.sans-col #ecran{right:0}
 .regle canvas{flex:none;width:3.6em;height:3.2em}
 .regle p{margin:0;font-size:.95em;line-height:1.35}
 .regle b{color:var(--or)}
+.plus{margin-top:.5em;border-top:1px solid var(--bord);padding-top:.5em}
+.plus summary{cursor:pointer;font-weight:800;color:#b9c9d8;list-style-position:inside}
+.plus summary:hover{color:#fff}
+.plus p{margin:.45em 0;font-size:.9em;line-height:1.35}
 
 /* préparation et fin */
 .prep{width:min(36em,100%)}
@@ -3638,15 +3642,19 @@ const CQ = (function () {
   const REGLES = {
     DEPART: 3,            // troupes au départ de chaque manche
     LIBRE: 1,             // coût d'une case libre
-    ADVERSE: 2,           // coût d'une case adverse
-    PROTEGE: 1,           // en plus : case adverse protégée = dans la moitié de l'île de son propriétaire (plus près de son château
-                          // que de l'autre), ou à côté d'une de ses tours ou de son château (ou la tour elle-même) ; ne se cumule pas
-    CHEZ_SOI: 1,          // 1 : la règle « chez soi, on se défend mieux » ci-dessus est active (0 pour les essais)
-    MINES_MAX: 2,         // mines qui comptent pour le gain (+1 troupe par bonne réponse et par mine) : sans plafond, celui qui prend
-                          // de l'avance écrasait l'autre même entre joueurs de même force (simulation du 9.12.2026, CONQUETE.md)
+    // Règles simplifiées le 10.12.2026 (« trop de détails dans les règles, fais quelque chose de plus intuitif. les tours sont
+    // pas claires ») : un seul prix pour une case adverse, plus de tours, 3 mines par île, plus de plafond de mines, plus de
+    // « moitié de l'île ». Les anciens réglages restent possibles pour les essais (CHEZ_SOI, MINES_MAX, tours et flancs de TAILLES).
+    ADVERSE: 3,           // coût d'une case adverse (2 avant le 10.12.2026 : 3 partout garde des duels aussi serrés que l'ancienne
+                          // règle « 2, et 3 dans sa moitié de l'île », simulation du 10.12.2026, CONQUETE.md)
+    PROTEGE: 1,           // en plus, sans le dire dans les règles (le prix est écrit sur la case) : case adverse qui touche le
+                          // château de son propriétaire ; sans cela un château sur deux tombait dans les duels de 5 et 8 min
+    CHEZ_SOI: 0,          // 1 : ancienne règle « dans sa moitié de l'île, une case adverse coûte PROTEGE de plus » (essais)
+    MINES_MAX: 99,        // mines qui comptent pour le gain (+1 troupe par bonne réponse et par mine) : plus de plafond, il n'y a
+                          // que 3 mines par île (une près de chaque château, une au centre)
     // remparts du château : 3 (TAILLES) : chaque attaque en casse un ; au dernier,
     // le château est pris ; une seule attaque par bonne réponse ; remparts réparés dès que plus aucune case adverse ne touche le château
-    CHATEAU: 6,           // coût d'une attaque du château adverse (+ PROTEGE s'il est à côté d'une tour de son propriétaire)
+    CHATEAU: 6,           // coût d'une attaque du château adverse
     COFFRE: 3,            // troupes d'un trésor
     SERIE: [[2, 1], [4, 2], [7, 3]],  // 2 bonnes réponses de suite : +1 ; 4 : +2 ; 7 : +3 (répondre au hasard ne paie pas)
     AIDE_BASE: 3,         // avec l'aide : même gain quel que soit le niveau
@@ -3659,9 +3667,10 @@ const CQ = (function () {
   };
   // cartes : N cases dans les lignes paires, N − 1 dans les impaires, R lignes ; une case au centre (symétrie centrale)
   const TAILLES = {
-    S: { N: 8, R: 7, terre: 39, tours: 1, flancs: 0, coffres: 1, rocs: 1, remparts: 3 },
-    M: { N: 11, R: 9, terre: 59, tours: 1, flancs: 1, coffres: 2, rocs: 2, remparts: 3 },
-    L: { N: 12, R: 11, terre: 81, tours: 2, flancs: 2, coffres: 3, rocs: 3, remparts: 3 },
+    // tours : 0 et flancs : 0 depuis le 10.12.2026 (plus de tours ; 3 mines : le centre et une près de chaque château)
+    S: { N: 8, R: 7, terre: 39, tours: 0, flancs: 0, coffres: 1, rocs: 1, remparts: 3 },
+    M: { N: 11, R: 9, terre: 59, tours: 0, flancs: 0, coffres: 2, rocs: 2, remparts: 3 },
+    L: { N: 12, R: 11, terre: 81, tours: 0, flancs: 0, coffres: 3, rocs: 3, remparts: 3 },
   };
   const process_env = k => (typeof process !== 'undefined' && process.env && process.env[k]) || '';
   function tailleDe(format) {
@@ -3824,7 +3833,8 @@ const CQ = (function () {
     st.carte.cells.forEach(c => { if (c.type === 'mine' && st.prop[c.i] === k) n++; });
     return n;
   }
-  // une case de « role » est protégée : c'est une de ses tours, ou elle touche une de ses tours ou son château
+  // une case de « role » est protégée (PROTEGE de plus) : elle touche son château (ou, réglages d'essai : une de ses tours,
+  // la tour elle-même, sa moitié de l'île)
   function protegee(st, c, role) {
     const k = code(role), cells = st.carte.cells, cell = cells[c];
     if (st.prop[c] !== k) return false;
@@ -4377,9 +4387,8 @@ const CQRendu = (function () {
       else { eclats(x, y, 9, [C.vif, C.clair, '#fff'], 1.5, 0.05); anneau(x, y, C.clair, 1.05, 380); }
       if (fx.sorte === 'mine') {
         const k = CQ.code(fx.role); let n = 0; R.st.carte.cells.forEach(m => { if (m.type === 'mine' && V.prop[m.i] === k) n++; });
-        texte(x, y - R.s * 0.95, n > CQ.REGLES.MINES_MAX ? 'Mine : ' + CQ.REGLES.MINES_MAX + ' comptent au plus' : 'Mine : +1 par réponse', '#ffe27a', 0.95, 1700);
+        texte(x, y - R.s * 0.95, n > CQ.REGLES.MINES_MAX ? 'Mine : ' + CQ.REGLES.MINES_MAX + ' comptent au plus' : 'Mine : +1 troupe par bonne réponse', '#ffe27a', 0.95, 1900);
       }
-      if (fx.sorte === 'tour') texte(x, y - R.s * 1.05, 'Tour : cases protégées', '#fff', 0.95, 1700);
     }
     R.effet = function (fx) {
       if (!R.st || !R.vis) return;
@@ -4481,10 +4490,7 @@ const CQRendu = (function () {
         if (dt < 1 && V.de[i] !== k) { poser(ctx, spTuile(V.de[i]), x, y, 0.5, ay); ctx.globalAlpha = ease(dt * 1.6); poser(ctx, spTuile(k), x, y, 0.5, ay); ctx.globalAlpha = 1; }
         else poser(ctx, spTuile(k), x, y, 0.5, ay);
         if (dt < 1) { ctx.globalAlpha = 0.55 * (1 - dt); cheminHex(ctx, x, y, u * 0.96); ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1; }
-        // case protégée (dans la moitié de son propriétaire, ou à côté d'une de ses tours) : petit liseré
-        if (k && cell.type !== 'chateau' && CQ.protegee({ prop: V.prop, carte: ca }, i, k === 1 ? 'a' : 'b')) {
-          cheminHex(ctx, x, y, u * 0.8); ctx.setLineDash([u * 0.14, u * 0.12]); ctx.lineWidth = Math.max(1, u * 0.045); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.stroke(); ctx.setLineDash([]);
-        }
+        // (plus de liseré sur les cases protégées depuis le 10.12.2026 : le prix est écrit sur chaque case adverse qu'on peut prendre)
         if (abordable) {
           cheminHex(ctx, x, y, u * 0.9); ctx.lineWidth = Math.max(1.5, u * (0.05 + 0.03 * pulse)); ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 + 0.45 * pulse).toFixed(2) + ')'; ctx.stroke();
         }
@@ -4532,7 +4538,7 @@ const CQRendu = (function () {
           }
         }
       }
-      // coût sous la souris, et coût des cases adverses qu'on peut prendre
+      // le prix : sous la souris pour toute case, et toujours écrit sur les cases adverses à portée (pâle s'il manque des troupes)
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const pastille = (x, y, txt, ok, gros) => {
         const r = u * (gros ? 0.3 : 0.24);
@@ -4544,7 +4550,7 @@ const CQRendu = (function () {
         if (!visee || enRoute[i]) continue;
         const ch = cells[i].type === 'chateau';
         if (i === R.survol) pastille(x, y - (ch ? u * 0.05 : 0), String(cib[i]), abordable, true);
-        else if (ch || (k && abordable)) pastille(x + (ch ? 0 : u * 0.0), y + (ch ? u * 0.52 : 0), String(cib[i]), abordable, false);
+        else if (ch || k) pastille(x, y + (ch ? u * 0.52 : 0), String(cib[i]), abordable, false);
       }
 
       // soldats
@@ -5504,8 +5510,8 @@ const App = (function () {
 
   /* ---------------------------------------------------------------- préparation */
   const REGLES3 = [['troupes', 'Chaque <b>bonne réponse</b> te donne des troupes.'],
-    ['libre', 'Clique une case <b>voisine de ton terrain</b> pour la prendre : 1 troupe si elle est libre, 2 si elle est à l’adversaire (3 dans sa moitié de l’île).'],
-    ['chateau', 'Le plus de cases à la fin gagne… ou prends le <b>château adverse</b> : @N attaques de 6 troupes.']];
+    ['prix', 'Clique une case <b>voisine de ton terrain</b> pour la prendre : <b>1 troupe</b> si elle est libre, <b>3</b> si elle est à l’adversaire.'],
+    ['chateau', 'Le plus de cases à la fin gagne… ou casse les @N remparts du <b>château adverse</b> !']];
   function htmlPrep(noms, monRole, options, robot) {
     const lui = CQ.autre(monRole), H = options.handicap;
     const j = r => '<div class="j" style="--c:' + CQRendu.COUL[CQ.code(r)].vif + '">' + CQAvatars.svg(noms[r].avatar, 84) + '<b>' + esc(noms[r].prenom) + '</b><small id="pEtat-' + r + '"></small></div>';
@@ -5689,36 +5695,37 @@ const Regles = (function () {
     const tu = k => F.tuile(x, cx, cy, s, C[k]);
     const badge = (n, bx, by) => { x.beginPath(); x.arc(bx, by, 10, 0, 7); x.fillStyle = '#16293a'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = '#fff'; x.font = '800 13px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, bx, by + 0.5); };
     if (quoi === 'troupes') { tu(1); F.pion(x, cx - 12, cy + 9, 62, C[1]); F.pion(x, cx + 3, cy + 13, 62, C[1]); F.pion(x, cx + 17, cy + 8, 62, C[1]); }
-    else if (quoi === 'libre') { tu(0); badge('1', cx, cy); }
-    else if (quoi === 'adverse') { tu(2); badge('2', cx, cy); }
+    else if (quoi === 'prix') { F.tuile(x, cx - 19, cy, 19, C[0]); badge('1', cx - 19, cy); F.tuile(x, cx + 19, cy, 19, C[2]); badge('3', cx + 19, cy); }
+    else if (quoi === 'fin') { F.tuile(x, cx - 21, cy + 2, 13, C[1]); F.tuile(x, cx, cy - 8, 13, C[1]); F.tuile(x, cx + 3, cy + 12, 13, C[1]); F.tuile(x, cx + 23, cy + 2, 13, C[2]); }
     else if (quoi === 'mine') { tu(0); F.mine(x, cx, cy - 2, s * 0.8); }
-    else if (quoi === 'tour') { tu(0); F.tour(x, cx, cy - 6, s * 1.05); }
     else if (quoi === 'coffre') { tu(0); F.coffre(x, cx, cy - 3, s * 1.1, false); }
     else if (quoi === 'chateau') { tu(2); F.chateau(x, cx, cy - 8, s * 0.92, C[2]); }
     else if (quoi === 'remparts') { for (let k = 0; k < 3; k++) F.bouclier(x, cx - 22 + k * 22, cy - 2, 10, k < 2, C[2]); }
   }
   function vignettes(root) { for (const c of root.querySelectorAll('canvas[data-v]')) vignette(c); }
   const Rg = CQ.REGLES;
+  // Règles courtes (« trop de détails dans les règles, fais quelque chose de plus intuitif », 10.12.2026) : six lignes avec un
+  // dessin, tout le reste est replié sous « Plus de détails » et s'apprend en jouant (prix écrits sur les cases, annonces).
   const LIGNES = [
-    ['troupes', '<b>Bonne réponse</b> = des troupes. Plus la question est difficile, plus elle rapporte (2 à 5 troupes).'],
-    ['libre', 'Clique une case <b>voisine de ton terrain</b> pour la prendre : <b>1 troupe</b> si elle est libre.'],
-    ['adverse', 'Une case de l’adversaire coûte <b>2 troupes</b>, et <b>3 troupes</b> dans sa moitié de l’île (plus près de son château que du tien) : chez soi, on se défend mieux. Ces cases protégées ont un liseré pointillé.'],
-    ['mine', '<b>Mine</b> : chaque mine que tu possèdes donne <b>+1 troupe</b> à chaque bonne réponse (' + Rg.MINES_MAX + ' mines comptent au plus).'],
-    ['tour', '<b>Tour</b> : la tour et les cases qui la touchent sont protégées partout sur l’île : elles coûtent <b>3 troupes</b> à l’adversaire.'],
-    ['coffre', '<b>Trésor</b> : le premier qui prend la case gagne <b>' + Rg.COFFRE + ' troupes</b> d’un coup.'],
-    ['chateau', '<b>Château adverse</b> : une attaque coûte <b>' + Rg.CHATEAU + ' troupes</b> et casse un rempart. Une seule attaque par bonne réponse. Au <b>dernier rempart</b> (il y en a ' + CQ.TAILLES.S.remparts + '), tu gagnes tout de suite !'],
-    ['remparts', 'Ton château est attaqué ? <b>Reprends les cases</b> qui le touchent : tes remparts sont réparés.'],
+    ['troupes', '<b>Bonne réponse</b> = des troupes.'],
+    ['prix', 'Clique une case <b>voisine de ton terrain</b> pour la prendre : <b>1 troupe</b> si elle est libre, <b>' + Rg.ADVERSE + ' troupes</b> si elle est à l’adversaire.'],
+    ['mine', '<b>Mine</b> : +1 troupe à chaque bonne réponse.'],
+    ['coffre', '<b>Trésor</b> : +' + Rg.COFFRE + ' troupes d’un coup.'],
+    ['chateau', '<b>Château adverse</b> : une attaque coûte ' + Rg.CHATEAU + ' troupes et casse un rempart. ' + CQ.TAILLES.S.remparts + ' remparts cassés : tu gagnes tout de suite !'],
+    ['fin', 'À la fin du temps, celui qui a <b>le plus de cases</b> gagne.'],
   ];
   function ouvrir() {
     const P = Jeu.P, aide = P && P.st && P.st.cfg.aide;
     Fenetre.ouvrir('<h3>Règles du jeu</h3><div class="regles">' +
       LIGNES.map(r => '<div class="regle"><canvas data-v="' + r[0] + '"></canvas><p>' + r[1] + '</p></div>').join('') + '</div>' +
-      '<p><b>Série</b> : 2, 4 ou 7 bonnes réponses de suite donnent +1, +2 ou +3 troupes à chaque bonne réponse. Une erreur remet la série à zéro.</p>' +
+      '<details class="plus"' + (aide ? ' open' : '') + '><summary>Plus de détails</summary>' +
+      '<p><b>Gain</b> : une question difficile rapporte plus (2 à 5 troupes). 2, 4 ou 7 bonnes réponses de suite : +1, +2 ou +3 troupes à chaque bonne réponse.</p>' +
       '<p><b>Erreur</b> : la correction reste affichée 5 secondes. Réponse fausse en moins de 3 secondes (clic au hasard) : 8 secondes, puis 12.</p>' +
-      '<p><b>Fin</b> : quand le temps est écoulé, celui qui a le plus de cases gagne (à égalité : le plus de bonnes réponses). En manches : 2 minutes par manche.</p>' +
+      '<p><b>Château</b> : une seule attaque par bonne réponse. Les cases qui touchent un château coûtent ' + (Rg.ADVERSE + Rg.PROTEGE) + ' troupes. Ton château est attaqué ? Reprends les cases qui le touchent : tes remparts sont réparés.</p>' +
+      '<p><b>Égalité</b> à la fin du temps : le plus de bonnes réponses gagne. En manches : 2 minutes par manche.</p>' +
       '<p' + (aide ? ' style="color:#ffe9a8"' : '') + '><b>Avec l’aide</b> (si les deux joueurs l’ont cochée) : chacun a des questions à son niveau, toutes valent ' + Rg.AIDE_BASE + ' troupes, et celui qui est mené reçoit un bonus de rattrapage (+1 à +4 troupes par bonne réponse).</p>' +
-      '<p class="note">Clavier : <kbd>1</kbd> à <kbd>4</kbd> pour répondre, <kbd>F</kbd> plein écran, <kbd>R</kbd> règles. La calculatrice prend le clavier quand tu cliques dessus (Échap pour le rendre).</p>' +
-      '<div class="actions"><button class="b1" id="rOk">Fermer</button></div>', { nom: 'regles', classe: 'large' });
+      '<p class="note">Clavier : <kbd>1</kbd> à <kbd>4</kbd> pour répondre, <kbd>F</kbd> plein écran, <kbd>R</kbd> règles. La calculatrice prend le clavier quand tu cliques dessus (Échap pour le rendre).</p></details>' +
+      '<div class="actions"><button class="b1" id="rOk">Fermer</button></div>', { nom: 'regles' });
     vignettes($('#modale'));
     $('#rOk').onclick = () => Fenetre.fermer();
   }

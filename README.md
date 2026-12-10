@@ -19,3 +19,4 @@ Sans lien, la page affiche : « Demande le lien à ton enseignant. »
 - `bataille-de-maths/` : jeu « Bataille de maths » façon Age of War (opérations sur les fractions) ; un joueur, sur ordinateur, à la souris.
 - `alibi-vitesses/` : jeu d’enquête « Alibi » en 3D (vitesses, distances, durées et conversions, 11e) ; chaque élève reçoit sa propre version (numéro en petit en bas du menu).
 - `zoom-puissances-de-10/` : jeu « Zoom, de l’atome à l’Univers » (puissances de 10, écriture scientifique et propriétés des puissances) ; 1 à 3 élèves par ordinateur, les mots s’affichent en français et dans la langue de chaque élève.
+- `bataille-navale-vitesses/` : jeu « Bataille navale » à pouvoirs, en duel à deux ordinateurs (vitesses, distances, durées et conversions, 11e) ; les élèves entrent dans la salle de leur classe avec le lien donné par leur enseignant.

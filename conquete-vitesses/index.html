@@ -158,7 +158,6 @@ body.e-prep.sans-col #ecran,body.e-fin.sans-col #ecran{right:0}
 .champ label,.lib{font-weight:800;font-size:.82em;color:var(--doux);text-transform:uppercase;letter-spacing:.05em}
 .champ input{background:#0c1822;border:2px solid var(--bord);border-radius:.6em;padding:.45em .7em;font-size:1.15em;font-weight:700;outline:none;width:100%}
 .champ input:focus{border-color:var(--or)}
-#fCode{text-transform:uppercase;letter-spacing:.25em;text-align:center}
 .avs{display:grid;grid-template-columns:repeat(6,1fr);gap:.45em}
 .avs button{background:none;border:3px solid transparent;border-radius:50%;padding:0;aspect-ratio:1;display:grid;place-items:center;transition:transform .1s}
 .avs button svg{width:100%;height:100%}
@@ -266,6 +265,7 @@ body.e-prep.sans-col #ecran,body.e-fin.sans-col #ecran{right:0}
 .salle{display:flex;align-items:center;gap:.6em;background:var(--pan2);border:2px solid var(--bord);border-radius:.7em;padding:.4em .6em;flex-wrap:wrap}
 .salle.on{border-color:var(--or)}
 .salle code{font:800 1.2em ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--or)}
+.salle .commune{font-weight:800;font-size:1.1em;color:var(--or)}
 .salle input{background:#0c1822;border:1px solid var(--bord);border-radius:.4em;padding:.25em .5em;min-width:6em;flex:1}
 .lien{display:flex;gap:.5em;align-items:center;flex-wrap:wrap;margin:.5em 0}
 .lien input{flex:1;min-width:12em;background:#0c1822;border:1px solid var(--bord);border-radius:.4em;padding:.35em .5em;font-size:.85em}
@@ -914,6 +914,10 @@ const DuelReseau = (function () {
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   function codeSalle() { let s = ''; for (let i = 0; i < 6; i++) s += ALPHA[Math.floor(Math.random() * ALPHA.length)]; return s; }
   const salleValide = s => /^[A-HJ-NP-Z2-9]{6}$/.test(String(s || ''));
+  /* Salle commune (sa demande du 10.12.2026 : « pas besoin de mettre un code de classe ») : lien sans ?salle= → cette salle ;
+     la page prof l'affiche par défaut ; les salles par classe restent en option. */
+  const SALLE_COMMUNE = 'DUELS2';
+  const salleDuLien = q => { const m = /[?&]salle=([^&#]*)/.exec(String(q || '')); const c = m ? decodeURIComponent(m[1]).trim().toUpperCase() : ''; return salleValide(c) ? c : SALLE_COMMUNE; };
   function nouvelId() { let s = ''; const a = 'abcdefghijkmnpqrstuvwxyz23456789'; for (let i = 0; i < 12; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
   const clone = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
   function cleNom(p) {
@@ -1013,8 +1017,10 @@ const DuelReseau = (function () {
       const c = { enLigne: true, deco: [], file: [], ecoute: [] };
       c.livrer = f => { c.file.push(f); if (c.file.length === 1) setTimeout(vider, latence); };
       function vider() { const f = c.file.splice(0); for (const g of f) { try { g(); } catch (e) { setTimeout(() => { throw e; }); } } }
-      let dernier = 0;                        // comme Firebase : les écritures d'un même client arrivent dans l'ordre
-      const apres = () => { const t = Math.max(dernier, Date.now() + latence + (gigue ? Math.random() * gigue : 0)); dernier = t; return new Promise(res => setTimeout(res, t - Date.now())); };
+      // comme Firebase : les écritures d'un même client arrivent dans l'ordre (chaîne de promesses : deux minuteries de
+      // même échéance peuvent partir dans le désordre, vu le 10.12.2026 avec gigue 100 : invitation annulée après la suivante)
+      let dernier = 0, chaine = Promise.resolve();
+      const apres = () => { const t = Math.max(dernier, Date.now() + latence + (gigue ? Math.random() * gigue : 0)); dernier = t; chaine = chaine.then(() => new Promise(res => setTimeout(res, Math.max(0, t - Date.now())))); return chaine; };
       function ajoute(p, type, cb) {
         const e = { p, type, cb, client: c };
         if (type === 'value') { e.dernier = undefined; }
@@ -1459,7 +1465,7 @@ const DuelReseau = (function () {
     return '\ufeff' + out.join('\r\n') + '\r\n';
   }
 
-  return { firebase, memoire, salon, codeSalle, salleValide, cleNom, jour, csv };
+  return { firebase, memoire, salon, codeSalle, salleValide, SALLE_COMMUNE, salleDuLien, cleNom, jour, csv };
 })();
 if (typeof module !== 'undefined') module.exports = DuelReseau;
 
@@ -4589,31 +4595,131 @@ const CQRendu = (function () {
 })();
 
 /* ---- avatars.js ---- */
-/* ===================== Conquête : avatars dessinés (identifiant 0 à 11, champ « avatar » de reseau.js) et icônes ===================== */
+/* ===================== Conquête : avatars dessinés (identifiant 0 à 11, champ « avatar » de reseau.js) et icônes =====================
+   Têtes d'animaux « en facettes » (demande du 10.12.2026 : des avatars qui font moins bébé, pour des élèves de 14-15 ans) :
+   pas de gros yeux ronds ni de couleurs pastel, des formes anguleuses, des couleurs franches sur un fond sombre.
+   Chaque tête est une liste de polygones [couleur, points, sorte] dessinés pour la MOITIÉ GAUCHE (x de 0 à 50, sur 100) :
+     sorte absente : recopié en miroir à droite, un peu plus sombre (la lumière vient de la gauche, c'est ce qui fait les facettes) ;
+     sorte 1 : recopié en miroir avec la même couleur (yeux, nez, cornes) ;
+     sorte 2 : dessiné une seule fois (pièce posée sur l'axe).
+   `e` (échelle) et `dy` (décalage) placent la tête entière dans le rond. */
 const CQAvatars = (function () {
   'use strict';
-  const oeil = (x, y, r, c) => '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 4.6) + '" fill="' + (c || '#2b2118') + '"/><circle cx="' + (x - 1.4) + '" cy="' + (y - 1.6) + '" r="' + ((r || 4.6) * 0.34).toFixed(1) + '" fill="#fff"/>';
-  const yeux = (y, e, r, c) => oeil(50 - e, y, r, c) + oeil(50 + e, y, r, c);
+  const sombre = (c, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.substr(i, 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  const miroir = pts => pts.replace(/(-?[\d.]+),(-?[\d.]+)/g, (m, x, y) => (Math.round((100 - x) * 10) / 10) + ',' + y);
+  const poly = (c, pts) => '<polygon points="' + pts + '" fill="' + c + '" stroke="' + c + '" stroke-width=".6" stroke-linejoin="round"/>';
+  const tete = a => { let h = ''; for (const [c, pts, s] of a.p) h += poly(c, pts) + (s === 2 ? '' : poly(s === 1 ? c : sombre(c, 0.8), miroir(pts))); return h; };
+  const NOIR = '#1b1512';
   const L = [
-    { nom: 'Renard', fond: '#ffe2b8', svg: '<path d="M22 14l8 30 16-14zM78 14l-8 30-16-14z" fill="#e8741a"/><path d="M26 22l4 14 8-7zM74 22l-4 14-8-7z" fill="#3a2a1e"/><path d="M50 26c20 0 31 14 31 28 0 8-14 30-31 30S19 62 19 54c0-14 11-28 31-28z" fill="#f08a24"/><path d="M19 56c6 2 16 6 21 16 3 6 6 12 10 12s7-6 10-12c5-10 15-14 21-16-2 12-15 28-31 28S21 68 19 56z" fill="#fff"/>' + yeux(52, 13) + '<ellipse cx="50" cy="71" rx="5.5" ry="4" fill="#2b2118"/>' },
-    { nom: 'Lion', fond: '#fff0b8', svg: '<circle cx="50" cy="52" r="38" fill="#c9791f"/><g fill="#b3661a"><circle cx="50" cy="13" r="9"/><circle cx="24" cy="24" r="9"/><circle cx="76" cy="24" r="9"/><circle cx="12" cy="50" r="9"/><circle cx="88" cy="50" r="9"/><circle cx="22" cy="78" r="9"/><circle cx="78" cy="78" r="9"/><circle cx="50" cy="90" r="9"/></g><circle cx="27" cy="29" r="8" fill="#f2b544"/><circle cx="73" cy="29" r="8" fill="#f2b544"/><circle cx="50" cy="53" r="27" fill="#f7c458"/><ellipse cx="50" cy="65" rx="13" ry="10" fill="#fff3d6"/>' + yeux(49, 12) + '<path d="M44 60h12l-6 7z" fill="#7a4a1e"/><path d="M50 67v5m0 0c-3 3-6 3-8 1m8-1c3 3 6 3 8 1" stroke="#7a4a1e" stroke-width="2" fill="none" stroke-linecap="round"/>' },
-    { nom: 'Ours', fond: '#e8d6c2', svg: '<circle cx="25" cy="27" r="13" fill="#8a5a36"/><circle cx="75" cy="27" r="13" fill="#8a5a36"/><circle cx="25" cy="27" r="6.5" fill="#d9a77e"/><circle cx="75" cy="27" r="6.5" fill="#d9a77e"/><circle cx="50" cy="54" r="33" fill="#9b6840"/><ellipse cx="50" cy="66" rx="16" ry="12.5" fill="#e6c3a0"/>' + yeux(48, 14) + '<ellipse cx="50" cy="60" rx="6.5" ry="4.5" fill="#2b2118"/><path d="M50 64v6m0 0c-3 3-7 3-9 0m9 0c3 3 7 3 9 0" stroke="#2b2118" stroke-width="2.2" fill="none" stroke-linecap="round"/>' },
-    { nom: 'Loup', fond: '#d7e3f0', svg: '<path d="M20 12l6 32 18-16zM80 12l-6 32-18-16z" fill="#6b7686"/><path d="M25 22l3 14 9-8zM75 22l-3 14-9-8z" fill="#f2b8c0"/><path d="M50 24c21 0 32 15 32 29 0 10-16 32-32 32S18 63 18 53c0-14 11-29 32-29z" fill="#8792a3"/><path d="M18 55c8 0 17 5 22 14 4 7 6 16 10 16s6-9 10-16c5-9 14-14 22-14-1 13-16 30-32 30S19 68 18 55z" fill="#f4f6f9"/>' + yeux(51, 13, 4.4, '#2b2118') + '<path d="M44 68h12l-6 7z" fill="#2b2118"/>' },
-    { nom: 'Hibou', fond: '#efe1cf', svg: '<path d="M18 20l14 6-10 12zM82 20l-14 6 10 12z" fill="#7a5230"/><ellipse cx="50" cy="55" rx="34" ry="35" fill="#96683c"/><path d="M26 74c8 10 40 10 48 0-4 12-44 12-48 0z" fill="#c79b6b"/><circle cx="35" cy="47" r="15" fill="#fff"/><circle cx="65" cy="47" r="15" fill="#fff"/><circle cx="35" cy="47" r="15" fill="none" stroke="#e8c99b" stroke-width="3"/><circle cx="65" cy="47" r="15" fill="none" stroke="#e8c99b" stroke-width="3"/>' + oeil(36, 48, 7) + oeil(64, 48, 7) + '<path d="M44 58h12l-6 10z" fill="#f29a1f"/>' },
-    { nom: 'Chat', fond: '#ffd9e1', svg: '<path d="M19 12l5 34 20-18zM81 12l-5 34-20-18z" fill="#3d4352"/><path d="M24 22l3 15 10-9zM76 22l-3 15-10-9z" fill="#f7a8b8"/><ellipse cx="50" cy="56" rx="33" ry="30" fill="#4a5162"/><ellipse cx="38" cy="68" rx="9" ry="7" fill="#f4f6f9"/><ellipse cx="62" cy="68" rx="9" ry="7" fill="#f4f6f9"/><ellipse cx="36" cy="50" rx="6.5" ry="7.5" fill="#b9ef6a"/><ellipse cx="64" cy="50" rx="6.5" ry="7.5" fill="#b9ef6a"/><ellipse cx="36" cy="50" rx="2.3" ry="6" fill="#1c1f27"/><ellipse cx="64" cy="50" rx="2.3" ry="6" fill="#1c1f27"/><path d="M45.5 60h9l-4.500 5z" fill="#f7a8b8"/><path d="M14 62l14 3M14 72l14-2M86 62l-14 3M86 72l-14-2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>' },
-    { nom: 'Lapin', fond: '#cfeee0', svg: '<ellipse cx="36" cy="22" rx="9" ry="24" fill="#f6f3ee" transform="rotate(-8 36 22)"/><ellipse cx="64" cy="22" rx="9" ry="24" fill="#f6f3ee" transform="rotate(8 64 22)"/><ellipse cx="36" cy="24" rx="4" ry="16" fill="#f7b3c2" transform="rotate(-8 36 24)"/><ellipse cx="64" cy="24" rx="4" ry="16" fill="#f7b3c2" transform="rotate(8 64 24)"/><ellipse cx="50" cy="60" rx="30" ry="28" fill="#fbf9f5"/>' + yeux(54, 12) + '<ellipse cx="50" cy="66" rx="4.500" ry="3.2" fill="#f58aa3"/><path d="M50 69v4m0 0c-3 3-6 3-8 1m8-1c3 3 6 3 8 1" stroke="#8a7f78" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="46.500" y="75" width="7" height="7" rx="1.500" fill="#fff" stroke="#c9c1b8" stroke-width="1"/>' },
-    { nom: 'Panda', fond: '#d5ecc2', svg: '<circle cx="24" cy="26" r="13" fill="#23262d"/><circle cx="76" cy="26" r="13" fill="#23262d"/><circle cx="50" cy="55" r="33" fill="#fbfbf9"/><ellipse cx="35" cy="51" rx="10" ry="12" fill="#23262d" transform="rotate(18 35 51)"/><ellipse cx="65" cy="51" rx="10" ry="12" fill="#23262d" transform="rotate(-18 65 51)"/><circle cx="36" cy="50" r="4.200" fill="#fff"/><circle cx="64" cy="50" r="4.200" fill="#fff"/><circle cx="36.500" cy="50.500" r="2.200" fill="#23262d"/><circle cx="63.500" cy="50.500" r="2.200" fill="#23262d"/><ellipse cx="50" cy="66" rx="5.500" ry="4" fill="#23262d"/><path d="M50 70v3m0 0c-3 3-6 3-8 1m8-1c3 3 6 3 8 1" stroke="#23262d" stroke-width="2" fill="none" stroke-linecap="round"/>' },
-    { nom: 'Grenouille', fond: '#fff3b0', svg: '<circle cx="30" cy="30" r="15" fill="#58b947"/><circle cx="70" cy="30" r="15" fill="#58b947"/><ellipse cx="50" cy="60" rx="37" ry="28" fill="#6fcf5a"/><circle cx="30" cy="29" r="10" fill="#fff"/><circle cx="70" cy="29" r="10" fill="#fff"/>' + oeil(31, 30, 5.500) + oeil(69, 30, 5.500) + '<path d="M26 64c10 14 38 14 48 0" stroke="#2f7a25" stroke-width="3.200" fill="none" stroke-linecap="round"/><circle cx="44" cy="52" r="1.800" fill="#2f7a25"/><circle cx="56" cy="52" r="1.800" fill="#2f7a25"/><circle cx="24" cy="62" r="5" fill="#f7a8b8" opacity=".7"/><circle cx="76" cy="62" r="5" fill="#f7a8b8" opacity=".7"/>' },
-    { nom: 'Dragon', fond: '#ffd0c2', svg: '<path d="M24 30l-8-20 20 10zM76 30l8-20-20 10z" fill="#f7e2a0"/><path d="M50 8l5 12h-10zM38 12l4 10h-8zM62 12l4 10h-8z" fill="#c23b2e"/><path d="M50 18c19 0 30 14 30 30 0 6-4 10-6 14 4 4 4 10 0 14-6 8-16 10-24 10s-18-2-24-10c-4-4-4-10 0-14-2-4-6-8-6-14 0-16 11-30 30-30z" fill="#d9483a"/><ellipse cx="50" cy="72" rx="22" ry="13" fill="#ef7a5f"/><ellipse cx="36" cy="46" rx="7" ry="8" fill="#ffe36b"/><ellipse cx="64" cy="46" rx="7" ry="8" fill="#ffe36b"/><ellipse cx="36" cy="46" rx="2.200" ry="6.500" fill="#2b2118"/><ellipse cx="64" cy="46" rx="2.200" ry="6.500" fill="#2b2118"/><circle cx="42" cy="68" r="2.600" fill="#7d1f16"/><circle cx="58" cy="68" r="2.600" fill="#7d1f16"/><path d="M36 78c8 5 20 5 28 0" stroke="#7d1f16" stroke-width="2.400" fill="none" stroke-linecap="round"/>' },
-    { nom: 'Licorne', fond: '#e3d7ff', svg: '<path d="M50 2l7 28H43z" fill="#ffd24a"/><path d="M46 14l9 3M45 21l11 3" stroke="#d9a514" stroke-width="2" stroke-linecap="round"/><path d="M28 24l4 22 14-14zM72 24l-4 22-14-14z" fill="#fbf9f5"/><path d="M24 40c-10 8-12 30-4 44 2-14 6-22 14-28zM30 30c-8-2-14 2-16 8 6-2 12 0 16 4z" fill="#f58ac0"/><path d="M24 46c-6 10-6 24-2 34 2-10 4-18 10-24z" fill="#8fd0ff"/><ellipse cx="52" cy="58" rx="29" ry="30" fill="#fdfcfa"/><ellipse cx="52" cy="76" rx="16" ry="11" fill="#fbe3ec"/>' + oeil(40, 54, 5) + oeil(64, 54, 5) + '<path d="M33 48l-4-3M36 46l-2-4M71 48l4-3M68 46l2-4" stroke="#2b2118" stroke-width="1.800" stroke-linecap="round"/><circle cx="46" cy="76" r="2" fill="#d98aa6"/><circle cx="58" cy="76" r="2" fill="#d98aa6"/>' },
-    { nom: 'Pingouin', fond: '#c9ecff', svg: '<ellipse cx="50" cy="54" rx="33" ry="36" fill="#27364d"/><path d="M50 30c-9-8-22-2-22 14 0 22 10 36 22 36s22-14 22-36c0-16-13-22-22-14z" fill="#fdfcfa"/>' + yeux(47, 11) + '<path d="M41 57h18l-9 11z" fill="#f79a1f"/><path d="M41 57h18l-9 4z" fill="#ffc04a"/><circle cx="31" cy="60" r="5" fill="#f7a8b8" opacity=".7"/><circle cx="69" cy="60" r="5" fill="#f7a8b8" opacity=".7"/>' },
+    { nom: 'Renard', fond: '#1d2f6f', p: [
+      ['#c9561a', '17,5 41,29 22,41'], ['#2e211d', '21,13 36,30 25,37'],
+      ['#f9a044', '50,19 41,29 36,48 50,56'], ['#ec761c', '41,29 22,41 11,55 36,48'],
+      ['#f4ebdf', '11,55 36,48 38,66 27,71'], ['#fffaf2', '27,71 38,66 46,80 44,87'],
+      ['#f08a2a', '36,48 50,56 50,79 46,80 38,66'],
+      [NOIR, '44.5,79.5 50,79.5 50,89 47,87', 1], [NOIR, '26,46 37,49.5 35.5,53 29.5,50.5', 1]] },
+    { nom: 'Loup', fond: '#7a1f2e', p: [
+      ['#566173', '20,4 41,28 24,40'], ['#262c38', '24,13 37,28 27,36'],
+      ['#a7b1c0', '50,18 41,28 37,47 50,54'], ['#7c8798', '41,28 24,40 17,52 37,47'],
+      ['#c5ccd6', '17,52 37,47 38,64 24,75 8,64'], ['#eef1f5', '24,75 38,64 46,80 44,88 33,83'],
+      ['#8f9aab', '37,47 50,54 50,79 46,80 38,64'],
+      ['#1b2029', '44.5,79.5 50,79.5 50,89 47,87', 1],
+      ['#1b2029', '25,43 38,47.5 37.5,49.5 26,45.5', 1], ['#ffc247', '27,45.5 37.5,49 35.5,52.5 29.5,50', 1]] },
+    { nom: 'Ours', fond: '#3c4a5e', e: 0.92, p: [
+      ['#5e3b22', '17,24 23,13 34,11 41,19 37,31 24,33'], ['#3d2515', '24,23 27,18 33,17 35,22 32,27 26,28'],
+      ['#b07a4e', '50,17 37,21 29,44 37,53 50,49'], ['#8f5f39', '37,21 23,32 15,55 29,44'],
+      ['#7d5030', '15,55 29,44 37,53 34,70 26,81 16,69'], ['#684126', '26,81 34,70 40,83 50,85 50,90 36,89'],
+      ['#e6c7a2', '37,53 50,49 50,85 40,83 34,70'],
+      ['#2a1c14', '43,57 50,57 50,67 46,65', 1], ['#2a1c14', '49.2,66 50,66 50,75 49.2,75', 1],
+      ['#21150e', '30,40 37,41.5 36,45.5 31,44', 1]] },
+    { nom: 'Lion', fond: '#4d2a85', p: [
+      ['#8f4a14', '50,3 38,11 28,6 24,19 11,20 14,33 3,43 12,54 5,66 17,72 16,85 30,84 36,95 50,90'],
+      ['#b5661d', '50,11 40,17 31,16 27,27 18,32 20,45 13,54 21,62 21,75 32,76 38,87 50,84'],
+      ['#d98a25', '27,26 35,21 38,31 29,35'],
+      ['#fbcb63', '50,22 37,28 33,46 38,56 50,54'], ['#eda636', '37,28 25,38 23,56 38,56 33,46'],
+      ['#dc9129', '23,56 38,56 40,68 33,74'], ['#c97f20', '33,74 40,68 44,76 50,74 50,87 42,86'],
+      ['#fcecc9', '38,56 50,54 50,74 44,76 40,68'],
+      ['#6b3418', '45,55.5 50,55.5 50,63 48,62', 1], ['#6b3418', '49.3,63 50,63 50,69.5 49.3,69.5', 1], ['#2b1a10', '28,42.5 38,45 37,49 30.5,47.5', 1]] },
+    { nom: 'Tigre', fond: '#0e6a4f', p: [
+      ['#cf6c16', '21,15 31,11 39,23 26,31'], ['#f3e8da', '25,18 30,16 34,23 28,27'],
+      ['#fbab40', '50,15 39,23 34,46 38,56 50,53'], ['#f08a1e', '39,23 26,31 15,49 34,46'],
+      ['#f3e8da', '15,49 34,46 38,56 36,64 23,76 9,65'], ['#fffaf0', '38,56 50,53 50,85 40,84 36,64'],
+      ['#e9dccb', '23,76 36,64 40,84 50,85 50,90 36,90'],
+      ['#a8474f', '45,58 50,58 50,64.5 47.5,63.5', 1], [NOIR, '49.3,64.5 50,64.5 50,71 49.3,71', 1],
+      [NOIR, '50,17 46.5,20 50,31', 1], [NOIR, '42,22.5 45.5,25 42.5,35', 1], [NOIR, '19,41 30,41 20,46', 1],
+      [NOIR, '15.5,50 27,49 17,54.5', 1], [NOIR, '10,62 21,63 12,67.5', 1], [NOIR, '14,69 24,69.5 17,73.5', 1],
+      [NOIR, '27,42 39,46 38.5,48 28,44.5', 1], ['#ffd24a', '29,44.5 38.5,47.5 36.5,51 31,49.5', 1]] },
+    { nom: 'Panthère', fond: '#a3246e', e: 0.9, p: [
+      ['#201f2c', '20,18 30,11 40,22 27,32'], ['#4a3f5e', '25,20 30,16 35,23 28,28'],
+      ['#454259', '50,15 40,22 34,46 39,57 50,54'], ['#32303f', '40,22 27,32 15,50 34,46'],
+      ['#2a2836', '15,50 34,46 39,57 37,66 25,78 13,66'], ['#3a3849', '39,57 50,54 50,84 41,83 37,66'],
+      ['#232230', '25,78 37,66 41,83 50,84 50,90 37,89'],
+      ['#8d7aa8', '44.5,58 50,58 50,66 47.5,65', 1],
+      ['#15141d', '27,42 39,46 38.5,48 28,44.5', 1], ['#8dff7a', '29,44.5 38.5,47.5 36.5,51 31,49.5', 1]] },
+    { nom: 'Aigle', fond: '#1f6fc2', p: [
+      ['#4a2f1b', '0,100 8,72 24,80 44,100'], ['#5c3c24', '8,72 16,60 26,70 24,80'],
+      ['#ffffff', '50,10 35,14 23,28 36,40 50,35'], ['#e9e5dc', '23,28 15,48 21,68 37,63 36,40'],
+      ['#d6d0c3', '21,68 37,63 50,72 50,97 41,88 36,95 30,84 24,90'],
+      ['#f3efe6', '36,40 50,35 50,72 37,63'],
+      ['#3a2a1c', '20,35 40,39 47,49 38,44.5 23,40', 1],
+      ['#ffb300', '27,41 38,44.5 36.5,48.5 30,46.5', 1], ['#1c130c', '31.5,43.3 35.5,44.6 34.8,47 31.8,46', 1],
+      ['#ffc933', '50,39 41,50 43,63 50,61'], ['#e39a12', '43,63 50,61 50,78 47,73'],
+      ['#7a4a0a', '45,54 47.5,53 47.5,56', 1]] },
+    { nom: 'Hibou', fond: '#0f6b6b', p: [
+      ['#4a321f', '19,5 38,22 22,31'],
+      ['#7a5432', '50,16 38,22 22,31 13,53 21,77 37,91 50,93'], ['#8f6540', '50,60 36,66 30,80 38,91 50,93'],
+      ['#ead7b8', '34,36 46,43 46,57 34,64 22,57 22,43'],
+      ['#ffb21e', '34,41.5 41.5,45.8 41.5,54.2 34,58.5 26.5,54.2 26.5,45.8', 1],
+      ['#1d1410', '34,45.5 38,47.7 38,52.3 34,54.5 30,52.3 30,47.7', 1],
+      ['#4a3120', '21,27 50,39 50,47 36,39'],
+      ['#f29a1f', '45,57 50,57 50,71'],
+      ['#c9a77b', '40,76 50,72 50,76 41,80'], ['#c9a77b', '42,83 50,79 50,83 43,87']] },
+    { nom: 'Taureau', fond: '#c2410c', p: [
+      ['#efe3c8', '33,25 17,25 5,7 8,29 28,37'], ['#cdbd9a', '11,18 5,7 8,29 14,31'],
+      ['#2a1f22', '27,36 9,38 13,47 28,45'],
+      ['#4a383c', '50,19 33,25 30,47 50,51'], ['#372a2d', '33,25 27,36 28,45 25,58 30,47'],
+      ['#2e2326', '25,58 30,47 50,51 50,60 30,63'], ['#d2ad93', '30,63 50,60 50,89 36,89 27,79'],
+      ['#3a2a26', '36,73 42,71 43,77 38,79', 1],
+      ['#1a1214', '31,43 39,46 38.5,48 31.5,45.5', 1], ['#ffcf4a', '32.5,45.5 38.5,47.8 37,50.5 33.5,49.5', 1]] },
+    { nom: 'Cerf', fond: '#27613a', dy: 6, p: [
+      ['#eadcbb', '36,30 42,26 33,15 22,11 15,5 14,9 20,16 30,20'], ['#d8c8a2', '33,15 38,20 39,2 36,4'], ['#d8c8a2', '23,11.5 28.5,13.5 28,-1 25,1'],
+      ['#7d4f26', '31,31 11,26 7,35 21,41'], ['#d9a877', '13,30 26,33 20,37 11,34'],
+      ['#d39a5e', '50,23 39,27 36,50 50,56'], ['#b47a42', '39,27 31,31 29,45 36,50'],
+      ['#9a6635', '29,45 36,50 38,72 33,62'], ['#e2b47c', '36,50 50,56 50,80 44,80 38,72'],
+      ['#f3e2c4', '38,72 44,80 50,80 50,90 43,89'],
+      ['#2a1c14', '44.5,81 50,81 50,89 46,88', 1], ['#21150e', '30,41 36.5,42.5 36,47.5 31,46.5', 1]] },
+    { nom: 'Dragon', fond: '#2a2d34', p: [
+      ['#f0e2bd', '33,24 24,3 20,22 26,30'], ['#b8261f', '28,30 10,26 14,36 6,40 16,46 26,44'],
+      ['#f0e2bd', '47,20 50,10 50,22'],
+      ['#f0584a', '50,20 34,24 31,46 50,52'], ['#d63a2f', '34,24 26,32 24,54 31,46'],
+      ['#c22f26', '24,54 31,46 50,52 50,60 34,64'], ['#a8241d', '24,54 34,64 30,80 22,70'],
+      ['#e2473b', '34,64 50,60 50,90 40,90 30,80'],
+      ['#2a0d0a', '38,78 43,76 44,81 40,83', 1],
+      ['#1a0807', '28,41 39,45 38.5,47 29,43.5', 1], ['#ffd23d', '30,43.8 38.5,46.8 36.5,50.5 32,49', 1], ['#1a0807', '33.6,45.2 34.8,45.6 34.4,49.6 33.4,49.2', 1]] },
+    { nom: 'Requin', fond: '#0e86a8', p: [
+      ['#4f6276', '50,4 43,26 50,24'], ['#4f6276', '20,58 3,75 10,79 24,68'],
+      ['#6f8499', '50,22 34,28 22,44 18,60 50,56'], ['#8ba0b4', '50,28 41,36 50,46'],
+      ['#f2f5f7', '18,60 50,56 50,92 34,90 22,78'],
+      ['#3a0d14', '28,68 50,64 50,80 38,80 30,74'],
+      ['#ffffff', '30,69 36,67.5 33.5,73', 1], ['#ffffff', '37.5,67.3 43.5,66 40.5,72', 1], ['#ffffff', '44.5,65.8 50,65 50,66.5 47.5,71', 1],
+      ['#ffffff', '34,79 38,80 36.5,75.5', 1], ['#ffffff', '41,80 46,80 43.5,75.5', 1],
+      [NOIR, '24,48 28,47 29,51 25,52', 1]] }
   ];
-  const ROBOT = { nom: 'Robot', fond: '#dfe6ee', svg: '<path d="M50 6v14" stroke="#5b6474" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="8" r="6" fill="#ff6b5b"/><rect x="8" y="42" width="10" height="20" rx="4" fill="#8f98a8"/><rect x="82" y="42" width="10" height="20" rx="4" fill="#8f98a8"/><rect x="17" y="20" width="66" height="62" rx="15" fill="#b6c0cf"/><rect x="17" y="20" width="66" height="62" rx="15" fill="none" stroke="#5b6474" stroke-width="3"/><rect x="26" y="33" width="48" height="24" rx="10" fill="#1d2733"/><circle cx="38" cy="45" r="6" fill="#58e0ff"/><circle cx="62" cy="45" r="6" fill="#58e0ff"/><circle cx="36.500" cy="43.500" r="1.800" fill="#fff"/><circle cx="60.500" cy="43.500" r="1.800" fill="#fff"/><path d="M36 68h28" stroke="#5b6474" stroke-width="4" stroke-linecap="round"/><path d="M43 64v8M50 64v8M57 64v8" stroke="#5b6474" stroke-width="2"/>' };
+  const ROBOT = { nom: 'Robot', fond: '#3a4250', p: [
+    ['#8f98a8', '48.6,8 50,8 50,20 48.6,20', 1], ['#ff5b4a', '46,3 50,1 50,11 46,9', 1],
+    ['#6d7686', '13,42 20,40 20,62 13,60'],
+    ['#c3ccd9', '50,20 28,20 20,28 20,74 28,82 50,82'], ['#dde3ee', '50,20 28,20 20,28 50,33'],
+    ['#aab4c3', '20,62 50,62 50,82 28,82 20,74'],
+    ['#141b24', '50,36 30,36 26,40 26,54 30,58 50,58', 1],
+    ['#58e0ff', '31,44.5 44,42.5 44,50 31,52', 1],
+    ['#6d7686', '38,66 50,66 50,75 38,75', 1], ['#3a4250', '43.3,66 44.7,66 44.7,75 43.3,75', 1], ['#3a4250', '49.3,66 50,66 50,75 49.3,75', 1]] };
+  for (const a of L.concat(ROBOT)) a.svg = tete(a);
   let uid = 0;
   function svg(i, taille) {
-    const a = i === 'robot' ? ROBOT : L[((+i || 0) % L.length + L.length) % L.length], id = 'cqav' + (++uid);
+    const a = i === 'robot' ? ROBOT : L[((+i || 0) % L.length + L.length) % L.length], id = 'cqav' + (++uid), e = a.e || 0.84, dy = a.dy === undefined ? 2 : a.dy;
     return '<svg class="av" viewBox="0 0 100 100" width="' + (taille || 40) + '" height="' + (taille || 40) + '" aria-label="' + a.nom + '" role="img"><defs><clipPath id="' + id + '"><circle cx="50" cy="50" r="48"/></clipPath></defs>' +
-      '<circle cx="50" cy="50" r="48" fill="' + a.fond + '"/><g clip-path="url(#' + id + ')">' + a.svg + '</g><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="3"/></svg>';
+      '<g clip-path="url(#' + id + ')"><rect width="100" height="100" fill="' + a.fond + '"/><polygon points="0,0 100,0 0,100" fill="#fff" opacity=".08"/><polygon points="100,30 100,100 30,100" fill="#000" opacity=".2"/>' +
+      '<g transform="translate(50 ' + (50 + dy) + ') scale(' + e + ') translate(-50 -50)">' + a.svg + '</g></g>' +
+      '<circle cx="50" cy="50" r="46.5" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3"/></svg>';
   }
   /* icônes (dessinées : aucun caractère qui devient un émoji sur téléphone) */
   const IC = {
@@ -5190,8 +5296,6 @@ const App = (function () {
   function ecranArrivee(message) {
     quitterSalon();
     corps('e-arrivee'); demo();
-    const codeUrl = String(params.get('salle') || '').toUpperCase();
-    const avecCode = !!db && !DuelReseau.salleValide(codeUrl);
     moi.prenom = Stock.texte(CLE_PRENOM, '') || ''; moi.avatar = borne(+Stock.lire(CLE_AVATAR, Math.floor(Math.random() * 12)) || 0, 0, 11);
     let av = '';
     for (let i = 0; i < CQAvatars.n; i++) av += '<button type="button" data-a="' + i + '" title="' + CQAvatars.noms[i] + '" aria-label="' + CQAvatars.noms[i] + '">' + CQAvatars.svg(i, 64) + '</button>';
@@ -5199,7 +5303,6 @@ const App = (function () {
       '<form class="pan" id="fArr" autocomplete="off">' +
       '<div class="champ"><label for="fPrenom">Ton prénom</label><input id="fPrenom" maxlength="16" spellcheck="false" autocomplete="off" value="' + esc(moi.prenom) + '"></div>' +
       '<div><span class="lib">Ton avatar</span><div class="avs" id="fAvs">' + av + '</div></div>' +
-      (avecCode ? '<div class="champ"><label for="fCode">Code de la classe</label><input id="fCode" maxlength="6" spellcheck="false" autocomplete="off" placeholder="ABC123" value="' + esc(codeUrl) + '"></div>' : '') +
       '<div class="err" id="fErr">' + esc(message || '') + '</div>' +
       '<button class="b1" id="bEntrer" type="submit">' + (db ? 'Entrer' : 'Jouer contre le Robot') + '</button>' +
       (db ? '' : '<div class="note">Pas de connexion à la classe pour l’instant : seul le duel contre le Robot est possible.</div>') +
@@ -5210,10 +5313,18 @@ const App = (function () {
     choisir(moi.avatar);
     $('#fAvs').onclick = e => { const b = e.target.closest('button'); if (b) choisir(+b.dataset.a); };
     if ($('#bPleinA')) $('#bPleinA').onclick = () => Plein.basculer();
-    $('#fArr').onsubmit = e => { e.preventDefault(); entrer(avecCode ? $('#fCode').value : codeUrl); };
+    $('#fArr').onsubmit = e => { e.preventDefault(); entrer(); };
     if (!moi.prenom) setTimeout(() => { const f = $('#fPrenom'); if (f) f.focus(); }, 50);
   }
-  async function entrer(code) {
+  // Pas de code à taper (« pas besoin de mettre un code de classe », 10.12.2026) : la salle vient du lien. Lien simple =
+  // salle commune ; `?salle=CODE` valide = salle d'une classe (créée en option dans la page prof). Dans la page prof ouverte
+  // sans code, c'est la salle choisie dans l'espace prof : l'enseignant entre là où sont ses élèves.
+  function salleArrivee() {
+    if (typeof PROF !== 'undefined' && PROF && typeof Prof !== 'undefined' && Prof.salle && !/[?&]salle=/.test(location.search)) return Prof.salle();
+    return DuelReseau.salleDuLien(location.search);
+  }
+  const nomSalle = c => c === DuelReseau.SALLE_COMMUNE ? 'Salle commune' : 'Salle ' + c;
+  async function entrer() {
     const err = t => { $('#fErr').textContent = t; $('#bEntrer').disabled = false; };
     const prenom = $('#fPrenom').value.replace(/\s+/g, ' ').trim().slice(0, 16);
     if (prenom.length < 2) return err('Écris ton prénom (2 lettres au moins).');
@@ -5222,15 +5333,13 @@ const App = (function () {
     try { localStorage.setItem(CLE_PRENOM, prenom); } catch (e) { /* sans mémoire */ }
     Stock.ecrire(CLE_AVATAR, moi.avatar);
     if (!db) { S = null; return ecranSalon(); }
-    code = String(code || '').toUpperCase().replace(/\s/g, '');
-    if (!DuelReseau.salleValide(code)) return err('Code de la classe : 6 lettres ou chiffres, donnés en classe.');
     $('#bEntrer').disabled = true; $('#fErr').textContent = 'Connexion…';
-    salle = code;
+    salle = salleArrivee();
     const s = DuelReseau.salon({ jeu: JEU, salle, db });
     let r;
     try { r = await s.entrer({ prenom, avatar: moi.avatar }); } catch (e) { r = { ok: false, raison: 'hors-ligne' }; }
     if (!r.ok) {
-      if (r.raison === 'pris') return err('Ce prénom est déjà pris dans la classe : ajoute une lettre ou un chiffre.');
+      if (r.raison === 'pris') return err('Ce prénom est déjà pris : ajoute une lettre ou un chiffre.');
       if (r.raison === 'hors-ligne') { S = null; toast('Pas de connexion : seul le Robot est disponible', 5000); return ecranSalon(); }
       return err('Écris ton prénom.');
     }
@@ -5259,7 +5368,7 @@ const App = (function () {
     corps('e-salon'); demo();
     duel = null; prep = null;
     E().innerHTML = '<div class="salon"><div class="pan">' +
-      '<div class="moi">' + CQAvatars.svg(moi.avatar, 60) + '<div><b>' + esc(moi.prenom) + '</b><div class="note">' + (S ? 'Salle ' + esc(salle) : 'Hors ligne') + '</div></div></div>' +
+      '<div class="moi">' + CQAvatars.svg(moi.avatar, 60) + '<div><b>' + esc(moi.prenom) + '</b><div class="note">' + (S ? esc(nomSalle(salle)) : 'Hors ligne') + '</div></div></div>' +
       '<div class="gros">' +
       (S ? '<button class="b1" id="sHasard"><span data-ic="des"></span>Adversaire au hasard</button>' : '') +
       '<button class="' + (S ? 'b2' : 'b1') + '" id="sRobot">Jouer contre le Robot</button>' +
@@ -5566,7 +5675,7 @@ const App = (function () {
   }
 
   return { demarrer, ecranArrivee, ecranSalon, ecranFin, demo, corps, defaut, hasardGraine,
-    get db() { return db; }, get S() { return S; }, get moi() { return moi; }, get salle() { return salle; }, get ecran() { return ecran; }, JEU, params };
+    get db() { return db; }, get S() { return S; }, salleArrivee, get moi() { return moi; }, get salle() { return salle; }, get ecran() { return ecran; }, JEU, params };
 })();
 
 /* ===================== règles du jeu (fenêtre, touche R) et petits dessins ===================== */

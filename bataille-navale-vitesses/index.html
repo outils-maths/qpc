@@ -85,6 +85,9 @@ body.e-duel #jeu,body.e-prep #jeu{visibility:visible}
 .etq{transition:opacity .2s;pointer-events:none!important;font-weight:900;color:#fff;font-size:1rem;text-shadow:0 1px 0 #0b3a66,0 2px 6px rgba(0,30,70,.6);white-space:nowrap;display:flex;align-items:center;gap:.4rem;justify-content:center}
 .etq .tirs{display:inline-flex;gap:.15rem;margin-left:.3rem}
 .etq small{font-weight:700;opacity:.9;font-size:.82em}
+.etq .voir{pointer-events:auto!important;display:inline-flex;align-items:center;gap:.25rem;border:0;border-radius:999px;padding:.14rem .6rem .14rem .42rem;font:inherit;font-size:.8em;font-weight:800;color:#0b3a66;background:rgba(255,255,255,.94);box-shadow:0 2px 0 rgba(0,30,70,.4);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:none}
+.etq .voir .ic{width:1.1em;height:1.1em}
+.etq .voir.on,.etq .voir:active{background:#ffd24a;transform:translateY(2px);box-shadow:none}
 #carte{--z:1;--fq:1.3rem;--fc:1.14rem;--hc:3.1rem;background:#fffffff5;border-radius:1.1rem;box-shadow:0 .5rem 1.6rem rgba(0,30,70,.35);padding:calc(.8rem*var(--z)) calc(.9rem*var(--z));display:flex;flex-direction:column;gap:calc(.55rem*var(--z));overflow:hidden}
 #carte[data-e=faux]{--fq:1.05rem;--fc:1rem;--hc:2.2rem}
 #carte[data-s="1"]{--z:.9}#carte[data-s="2"]{--z:.81}#carte[data-s="3"]{--z:.73}#carte[data-s="4"]{--z:.66}#carte[data-s="5"]{--z:.6}#carte[data-s="6"]{--z:.55}
@@ -238,7 +241,9 @@ body.annonce.e-duel #eEnn{opacity:0}
 /* écrans (accueil, salon, fin, prof) */
 #ecran{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:4rem .8rem .8rem;overflow:auto}
 body.e-accueil #ecran,body.e-salon #ecran,body.e-fin #ecran,body.e-prof #ecran{display:flex}
-body.e-fin #ecran{background:rgba(5,30,60,.45);z-index:31}
+/* l'écran laisse passer les clics autour de son panneau (sinon « Règles » et « Plein écran » de la barre ne répondaient pas à l'arrivée) */
+#ecran{pointer-events:none}#ecran>*{pointer-events:auto}
+body.e-fin #ecran{background:rgba(5,30,60,.45);z-index:31;pointer-events:auto}
 .pan{background:#fffffff7;border-radius:1.4rem;box-shadow:0 1rem 3rem rgba(0,30,70,.45);padding:1.3rem 1.5rem;max-width:min(96vw,46rem);width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:.8rem;animation:monte .45s both}
 .pan.large{max-width:min(97vw,66rem)}
 .pan h1{margin:0;text-align:center;font-size:2.7rem;line-height:1;font-weight:900;color:#fff;-webkit-text-stroke:.09em #0b3a66;paint-order:stroke fill;text-shadow:0 .09em 0 #0b3a66;letter-spacing:.01em}
@@ -307,6 +312,7 @@ body.e-fin #ecran{background:rgba(5,30,60,.45);z-index:31}
 .guide ul{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:.2rem}
 .guide .pvs{display:grid;grid-template-columns:auto 1fr;gap:.4rem .7rem;align-items:center}
 .guide .pvs .ic{width:2rem;height:2rem;color:#f08a24}
+.guide .pvs{margin-top:.5rem;gap:.55rem .7rem}.guide>p{font-size:1.05rem}
 
 /* fin */
 .fin .tete{display:flex;align-items:center;justify-content:center;gap:1rem}
@@ -4156,6 +4162,10 @@ const RENDU = (function () {
   const G = { moi: grille(), enn: grille() };
   let secousse = 0, eclair = 0, fxSale = false;
   let mode = { k: null }, survol = null, surClic = null, surPlacement = null, glisse = null, vagues = [];
+  // Ma flotte cachée pendant le duel (demande du 10.12.2026 : les élèves jouent dans la même salle, le voisin peut regarder
+  // l'écran) : on = mes navires encore à flot ne sont plus dessinés (restent les tirs reçus et les épaves, que l'adversaire
+  // connaît déjà) ; voir = l'élève maintient « Voir » ; v = voile affiché, de 0 (navires visibles) à 1 (cachés).
+  const cache = { on: false, voir: false, v: 0, appui: false };
   const reduit = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function grille() { return { vu: new Array(N * N).fill(INC), tv: new Array(N * N).fill(-99), rep: new Array(N * N).fill(false), navires: [], lueur: 0 }; }
@@ -4215,6 +4225,8 @@ const RENDU = (function () {
       if (a.maj) a.maj(p, dt);
       if (p >= 1) { A.splice(i, 1); if (a.fin) a.fin(); }
     }
+    const cv1 = cache.on && !cache.voir ? 1 : 0;
+    cache.v += (cv1 - cache.v) * Math.min(1, dtR * 14); if (Math.abs(cv1 - cache.v) < .02) cache.v = cv1;
     ambiance(dt);
     dessiner(dt);
     dessinerFx(dt);
@@ -4389,7 +4401,7 @@ const RENDU = (function () {
         ctx.fillStyle = '#c8ff3a'; ctx.strokeStyle = '#27400a'; ctx.lineWidth = Math.max(1.2, c * .04); rr(ctx, -c * .15, -c * .15, c * .3, c * .3, c * .05); ctx.fill(); ctx.stroke(); ctx.restore();
         if (g.rep[k]) { ctx.fillStyle = '#27400a'; ctx.font = '800 ' + c * .22 + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('+', x, y + c * .01); }
       } else if (s === TOU) {
-        if (cote === 'enn') { ctx.fillStyle = 'rgba(40,26,24,.82)'; rr(ctx, x - c * .36, y - c * .36, c * .72, c * .72, c * .14); ctx.fill(); ctx.strokeStyle = 'rgba(255,140,60,.8)'; ctx.lineWidth = Math.max(1.2, c * .04); ctx.stroke(); }
+        if (cote === 'enn' || cache.v > .5) { ctx.fillStyle = 'rgba(40,26,24,.82)'; rr(ctx, x - c * .36, y - c * .36, c * .72, c * .72, c * .14); ctx.fill(); ctx.strokeStyle = 'rgba(255,140,60,.8)'; ctx.lineWidth = Math.max(1.2, c * .04); ctx.stroke(); }
         else { ctx.fillStyle = 'rgba(20,16,14,.55)'; ctx.beginPath(); ctx.arc(x, y, c * .3, 0, TAU); ctx.fill(); }
         flamme(ctx, x, y + c * .16, c * .2 * pop, k * 1.7);
       }
@@ -4403,6 +4415,7 @@ const RENDU = (function () {
         const p = Math.min(1, (now - nv.tc) / 1.6);
         o.pal = PAL.epave; o.alpha = 1 - .42 * p; o.ech = 1 - .06 * p; o.sansEcume = p > .5; o.fixe = true;
       } else if (nv.fant) { o.alpha = .15 + .6 * Math.min(1, (now - nv.tf) / .8); o.sansEcume = false; }
+      else if (cote === 'moi' && cache.v > 0) { if (cache.v >= .98) continue; o.alpha = 1 - cache.v; }      // flotte cachée
       if (nv.pop) { const p = Math.min(1, (now - nv.pop) / .35); o.ech = (o.ech || 1) * (.6 + .4 * rebond(p)); o.alpha = (o.alpha == null ? 1 : o.alpha) * Math.min(1, p * 2); }
       navire(ctx, z, nv, o);
       if (nv.coule) {                                  // épave : un peu d'eau par-dessus, des bulles
@@ -4471,7 +4484,8 @@ const RENDU = (function () {
         const sur = survol && survol.k === 'navire' && survol.id === nv.id, c = zM.c;
         ctx.save(); ctx.strokeStyle = sur ? '#fff' : '#5be37d'; ctx.lineWidth = Math.max(2.5, c * (sur ? .1 : .07)); ctx.globalAlpha = sur ? 1 : .6 + .4 * Math.sin(now * 6);
         ctx.shadowColor = '#5be37d'; ctx.shadowBlur = c * .3;
-        rr(ctx, zM.gx + nv.x * c + c * .04, zM.gy + nv.y * c + c * .04, (nv.h ? nv.t : 1) * c - c * .08, (nv.h ? 1 : nv.t) * c - c * .08, c * .2); ctx.stroke(); ctx.restore();
+        BN.cases(nv).forEach((k, i) => { if (!nv.touche[i]) return; rr(ctx, zM.gx + (k % N) * c + c * .06, zM.gy + Math.floor(k / N) * c + c * .06, c * .88, c * .88, c * .2); ctx.stroke(); });
+        ctx.restore();
       }
     }
     if (m === 'placement' && glisse && zM) {
@@ -4583,7 +4597,7 @@ const RENDU = (function () {
     const q = centreC(cote, c);
     let x0, y0;
     const tireurs = G[cote === 'enn' ? 'moi' : 'enn'].navires.filter(n => !n.coule && !n.fant);
-    if (zs && tireurs.length && cote === 'enn') { const nv = tireurs[Math.floor(Math.random() * tireurs.length)], cs = BN.cases(nv), k = cs[Math.floor(Math.random() * cs.length)]; const p = centreC('moi', k); x0 = p.x; y0 = p.y; }
+    if (zs && tireurs.length && cote === 'enn' && !cache.on) { const nv = tireurs[Math.floor(Math.random() * tireurs.length)], cs = BN.cases(nv), k = cs[Math.floor(Math.random() * cs.length)]; const p = centreC('moi', k); x0 = p.x; y0 = p.y; }
     else if (zs) { x0 = zs.gx + zs.c * N * (.2 + Math.random() * .6); y0 = zs.gy + zs.c * N * (.2 + Math.random() * .6); }
     else { x0 = cote === 'enn' ? -30 : W + 30; y0 = H * .5; }
     // départ : éclair et fumée
@@ -4784,7 +4798,7 @@ const RENDU = (function () {
     const p = pos(e);
     if (glisse) { glisser(p); return; }
     let s = sous(p.x, p.y);
-    if (mode.k === 'repa') { const nv = navireSous(s); s = nv && !nv.coule && nv.touche.some(Boolean) ? { k: 'navire', id: nv.id } : null; }
+    if (mode.k === 'repa') { const nv = navireSous(s); s = nv && !nv.coule && nv.touche[BN.cases(nv).indexOf(s.c)] ? { k: 'navire', id: nv.id } : null; }      // une case touchée seulement
     survol = s; curseur();
   }
   function appuie(e) {
@@ -4799,11 +4813,13 @@ const RENDU = (function () {
       try { cv.setPointerCapture(e.pointerId); } catch (er) { /* */ }
       curseur(); return;
     }
+    // flotte cachée : appuyer sur ma grille la montre tant qu'on appuie
+    if (cache.on && s && s.k === 'case' && s.cote === 'moi' && mode.k !== 'repa') { cache.voir = true; cache.appui = true; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* */ } return; }
     if (!surClic) return;
     if (mode.k === 'tir' && s && s.k === 'case' && s.cote === 'enn' && ciblable(s.c)) surClic({ k: 'tir', x: s.x, y: s.y, c: s.c });
     else if (mode.k === 'radar' && s && s.k === 'case' && s.cote === 'enn') surClic({ k: 'radar', x: Math.max(1, Math.min(N - 2, s.x)), y: Math.max(1, Math.min(N - 2, s.y)) });
     else if (mode.k === 'torpille' && s && s.k === 'fleche') surClic({ k: 'torpille', l: s.l, i: s.i, s: s.s });
-    else if (mode.k === 'repa') { const nv = navireSous(s); if (nv && !nv.coule && nv.touche.some(Boolean)) surClic({ k: 'repa', id: nv.id }); }
+    else if (mode.k === 'repa') { const nv = navireSous(s); if (nv && !nv.coule && nv.touche[BN.cases(nv).indexOf(s.c)]) surClic({ k: 'repa', id: nv.id }); }
   }
   function libre(nv, x, y, h) {
     const t = { id: nv.id, t: nv.t, x, y, h };
@@ -4819,6 +4835,7 @@ const RENDU = (function () {
     g.ok = libre(nv, g.cx, g.cy, nv.h);
   }
   function lache(e) {
+    if (cache.appui) { cache.appui = false; cache.voir = false; }
     if (!glisse) return;
     const g = glisse, nv = g.nv; glisse = null;
     if (!g.bouge) { tourner(nv, g.c0); }
@@ -4843,6 +4860,7 @@ const RENDU = (function () {
     set mode(m) { mode = m || { k: null }; survol = null; if (cv) curseur(); }, get mode() { return mode; },
     set surClic(f) { surClic = f; }, set surPlacement(f) { surPlacement = f; },
     set vitesse(v) { vit = v; }, get vitesse() { return vit; },
+    cacher(b) { cache.on = !!b; if (!b) { cache.voir = false; cache.appui = false; } }, voir(b) { cache.voir = !!b && cache.on; }, get cache() { return cache; },
     lueur(cote) { G[cote].lueur = 1; }, secouer(f) { secousse = Math.max(secousse, f); },
     get G() { return G; }, get Z() { return Z; }, get maintenant() { return now; }, PAL, formeNavire,
   };
@@ -5003,7 +5021,7 @@ const DUEL = (function () {
   function recaler() {
     if (!e || !V) return;
     if (e.phase === 'fin') { terminer({}); return; }
-    phase('duel'); MISE.disposer('spect');
+    phase('duel'); MISE.disposer('spect'); RENDU.cacher(false);
     if (e.phase === 'bataille') { RENDU.caler('moi', e.j[V.moi], true); RENDU.caler('enn', e.j[V.lui], true); } else { RENDU.vider('moi'); RENDU.vider('enn'); }
     majEtiquettes(); majBarre(); moins(tic); tic = plus(250, ticDuel);
   }
@@ -5077,8 +5095,16 @@ const DUEL = (function () {
     $('.man', c).innerHTML = dur ? 'Navires coulés<br><small>' + texteFormat(e.format) + '</small>' : 'Manche ' + e.manche + '<br><small>' + texteFormat(e.format) + '</small>';
     $('.moi', c).textContent = sa; $('.lui', c).textContent = sb;
   }
+  // « Ma flotte » avec le bouton à maintenir pour la revoir (elle est cachée dès « Prêt ! », voir RENDU.cacher)
+  function etqMoi() {
+    $('#eMoi').innerHTML = '<span>Ma flotte</span><button class="voir" id="bVoir" title="Maintiens appuyé pour voir ta flotte (ou la touche V)"><span class="ic">' + ico('oeil') + '</span>Voir</button>';
+    const b = $('#bVoir'), fin = () => { RENDU.voir(false); b.classList.remove('on'); };
+    b.onpointerdown = ev => { ev.preventDefault(); RENDU.voir(true); b.classList.add('on'); try { b.setPointerCapture(ev.pointerId); } catch (er) { /* */ } };
+    b.onpointerup = fin; b.onpointercancel = fin; b.onlostpointercapture = fin; b.oncontextmenu = ev => ev.preventDefault();
+  }
+  function voir(oui) { if (!e || !V || V.spectateur) return false; RENDU.voir(oui); const b = $('#bVoir'); if (b) b.classList.toggle('on', !!oui && RENDU.cache.on); return RENDU.cache.on; }
   function majEtiquettes() {
-    $('#eMoi').innerHTML = V.spectateur ? '<span>Flotte ' + esc(de(nom(V.moi))) + '</span><small class="stA"></small>' : 'Ma flotte';
+    if (V.spectateur) $('#eMoi').innerHTML = '<span>Flotte ' + esc(de(nom(V.moi))) + '</span><small class="stA"></small>'; else etqMoi();
     $('#eEnn').innerHTML = '<span>Flotte ' + esc(de(nom(V.lui))) + '</span><small class="stA"></small>';
     statut(V.lui, statutAdv);
   }
@@ -5123,7 +5149,7 @@ const DUEL = (function () {
     const m = $('.msg', pan);
     if (pouvoirSel === 'radar') m.textContent = 'Clique sur la zone à sonder.';
     else if (pouvoirSel === 'torpille') m.textContent = 'Clique sur une flèche au bord de la grille.';
-    else if (pouvoirSel === 'repa') m.textContent = 'Clique sur ton navire à réparer.';
+    else if (pouvoirSel === 'repa') m.textContent = 'Clique sur une case touchée du navire à réparer.';
     else if (J.jauge >= BN.JAUGE) m.textContent = 'Jauge pleine : choisis !';
     else { const r = BN.JAUGE - J.jauge; m.textContent = 'Encore ' + r + (r > 1 ? ' bonnes réponses' : ' bonne réponse'); }
     const s = $('#eEnn .jgA'); if (s) s.remove();
@@ -5268,6 +5294,7 @@ const DUEL = (function () {
   function ouvrirPlacement() {
     if (!e || e.phase !== 'placement') return;
     finEnCours = false; pretEnvoye = false; pouvoirSel = null; pris = new Set(); Q = null; ui = 'attente';
+    RENDU.cacher(false);
     if (V.spectateur) { phase('duel'); MISE.disposer('spect'); RENDU.vider('moi'); RENDU.vider('enn'); majEtiquettes(); majBarre(); return; }
     phase('prep');
     MISE.disposer('prep');
@@ -5291,9 +5318,9 @@ const DUEL = (function () {
   function dessinerPrep() {
     const m1 = e.manche === 1, res = V.d && !V.local, o = V.options || {};
     const regles = '<ul class="regles">' +
-      '<li><span class="ic">' + ico('navire') + '</span><span>Cache tes 4 navires : <b>glisse</b>-les, <b>clique</b> pour les tourner.</span></li>' +
-      '<li><span class="ic">' + ico('cible') + '</span><span>Chaque <b>bonne réponse</b> donne un <b>tir</b>. Touché ? Tu rejoues !</span></li>' +
-      '<li><span class="ic">' + ico('eclair') + '</span><span>3 bonnes réponses remplissent la jauge : <b>radar</b>, <b>torpille</b> ou <b>réparation</b>.</span></li></ul>';
+      '<li><span class="ic">' + ico('navire') + '</span><span>Place tes 4 navires : <b>glisse</b>, <b>clique</b> pour tourner.</span></li>' +
+      '<li><span class="ic">' + ico('cible') + '</span><span><b>Bonne réponse</b> = un <b>tir</b>. Touché ? Tu rejoues !</span></li>' +
+      '<li><span class="ic">' + ico('eclair') + '</span><span><b>3 bonnes réponses</b> = un <b>pouvoir</b>.</span></li></ul>';
     let h = '<h2>' + (m1 ? 'Préparation' : e.format.type === 'duree' ? 'Nouvelles flottes' : 'Manche ' + e.manche) + '</h2>' +
       '<div class="vs"><div class="a">' + AVATARS.svg(V.avatars[V.lui]) + '</div><div><div>Contre ' + esc(leNom(V.lui)) + '</div><div class="et" id="pEtat"></div></div></div>' +
       '<div class="fmt"><span class="ic">' + ico(e.format.type === 'duree' ? 'horloge' : 'drapeau') + '</span>' + texteFormat(e.format) + (m1 ? '' : ' · ' + e.score[V.moi] + ' – ' + e.score[V.lui]) + '</div>';
@@ -5328,7 +5355,7 @@ const DUEL = (function () {
   function pret() {
     if (!e || pretEnvoye || e.phase !== 'placement') return;
     pretEnvoye = true; maFlotte = RENDU.flotte(); RENDU.mode = null;
-    $('#eMoi').innerHTML = 'Ma flotte';
+    RENDU.cacher(true); etqMoi();                      // flotte placée : cachée aux regards du voisin
     if (e.manche === 1 && V.d && !V.local) { const a = $('#pAide input'); V.d.preparer({ aide: !!(a && a.checked), pret: true }); }   // la flotte part quand les deux sont prêts (surDebut)
     else envoyerFlotte({});
     majPrep();
@@ -5344,7 +5371,7 @@ const DUEL = (function () {
     phase('duel');
     MISE.disposer(V.spectateur ? 'spect' : 'duel');
     if (V.spectateur) { RENDU.poser('moi', e.j[V.moi].flotte); RENDU.poser('enn', e.j[V.lui].flotte); }
-    else { RENDU.poser('moi', e.j[V.moi].flotte); RENDU.vider('enn'); dessinerPouvoirs(); }
+    else { RENDU.poser('moi', e.j[V.moi].flotte); RENDU.cacher(true); RENDU.vider('enn'); dessinerPouvoirs(); if (f.manche === 1 && !V.auto) toast('Ta flotte est cachée : appuie dessus pour la voir', '', 'oeil'); }
     majEtiquettes(); majBarre(); majPouvoirs(); statut(V.lui, '');
     attente('<div class="gros">' + (e.format.type === 'duree' ? (f.manche === 1 ? 'C’est parti' : 'Nouvelles flottes') : 'Manche ' + f.manche) + '</div><div class="sous">Prépare-toi…</div>');
     if (calc && f.manche === 1) calc.effacer();
@@ -5392,6 +5419,7 @@ const DUEL = (function () {
       if (!e) return;
       attente('');
       const gagne = f.gagnant === V.moi, dur = e.format.type === 'duree';
+      if (!V.spectateur) { RENDU.cacher(false); $('#eMoi').innerHTML = 'Ma flotte'; }      // manche finie : les deux flottes se montrent
       if (!V.spectateur && f.flottes) RENDU.reveler(f.flottes[V.lui] || []);
       const sc = dur ? BN.points(e, V.moi) + ' – ' + BN.points(e, V.lui) : f.score[V.moi] + ' – ' + f.score[V.lui];
       if (V.spectateur) geant(dur ? 'Flotte coulée !' : 'Manche ' + f.manche, nomH(f.gagnant) + ' gagne', { g3: nomH(V.moi) + ' ' + sc + ' ' + nomH(V.lui), d: 3600 });
@@ -5516,7 +5544,7 @@ const DUEL = (function () {
     nLocal = 0; enVol = 0; fileEv.length = 0; pilotes = {}; durees = []; prepEtat = null; hcEtat = {}; dernierPub = 0; statutAdv = '';
     etatBanque = {}; nbRep = 0; rapides = 0; moiStat = { n: 0, bonnes: 0, t: 0 };
     niveau = V.auto ? 2 : Math.max(1, Math.min(4, +GARDE.lire(CLE.niveau, BANQUE.niveau.depart) || BANQUE.niveau.depart));
-    RENDU.surClic = clic; RENDU.vider('moi'); RENDU.vider('enn');
+    RENDU.surClic = clic; RENDU.cacher(false); RENDU.vider('moi'); RENDU.vider('enn');
     $('#joMoi').dataset.pour = ''; $('#joAdv').dataset.pour = ''; $('#centre').innerHTML = ''; $('#pouv').innerHTML = '';
     if (!calc && typeof DuelCalc !== 'undefined') calc = DuelCalc.monter($('#calc'));
     if (calc) { calc.autoriser(true); calc.effacer(); }
@@ -5545,7 +5573,7 @@ const DUEL = (function () {
     for (const c of ['a', 'b']) if (pilotes[c]) pilotes[c].arreter();
     pilotes = {};
     if (V && V.d) { try { V.d.quitter(); } catch (er) { /* */ } }
-    e = null; V = null; ui = 'attente'; RENDU.mode = null; RENDU.vitesse = 1; surFin = null;
+    e = null; V = null; ui = 'attente'; RENDU.mode = null; RENDU.cacher(false); RENDU.vitesse = 1; surFin = null;
     const gg = $('#geant'); if (gg) gg.remove();
     RENDU.nettoyer(); sansAnnonce();
   }
@@ -5566,7 +5594,7 @@ const DUEL = (function () {
   function retaille() { if (!V) return; MISE.disposer(); serrer(); }
   // (contrôles) pose une question donnée
   function montrer(q) { if (!e || !Q) return; Q = { q, t0: performance.now(), repondu: false }; ui = 'question'; afficherQuestion(); majMode(); }
-  return { ouvrir, fermer, abandonner, touche, retaille, vitesse, repondre, tirer, choisirPouvoir, lancerPouvoir, pret, montrer,
+  return { ouvrir, fermer, abandonner, touche, voir, retaille, vitesse, repondre, tirer, choisirPouvoir, lancerPouvoir, pret, montrer,
     get e() { return e; }, get V() { return V; }, get ui() { return ui; }, get Q() { return Q; }, get calc() { return calc; }, get enCours() { return !!e; } };
 })();
 
@@ -5833,21 +5861,13 @@ const APP = (function () {
   }
 
   /* ---------- règles, quitter ---------- */
+  // l'essentiel seulement (demande du 10.12.2026 : « les règles sont trop longues, reste à l'essentiel »)
   function regles() {
     dlg('<h2>Règles du jeu</h2><div class="guide">' +
-      '<h3>But</h3><p>Coule les 4 navires de ton adversaire avant qu’il coule les tiens.</p>' +
-      '<h3>Jouer</h3><ul><li>Réponds à la question<span class="clav"> (clic, ou touches <kbd>1</kbd> à <kbd>4</kbd>)</span>. Bonne réponse : tu gagnes un <b>tir</b>.</li>' +
-      '<li>Clique sur une case de la flotte ennemie. <b>Touché ? Tu rejoues !</b> Dans l’eau : nouvelle question.</li>' +
-      '<li>Réponse fausse : la correction s’affiche 5 secondes. Si tu réponds au hasard, trop vite, l’attente s’allonge.</li>' +
-      '<li>Vous jouez tous les deux en même temps : il faut être rapide, mais surtout juste.</li></ul>' +
-      '<h3>Pouvoirs</h3><p>3 bonnes réponses remplissent la jauge. Choisis alors un pouvoir :</p><div class="pvs">' +
-      '<span class="ic">' + ico('radar') + '</span><p><b>Radar</b> : sonde une zone de 3 × 3 cases. Les cases de navire sont repérées en vert.</p>' +
-      '<span class="ic">' + ico('torpille') + '</span><p><b>Torpille</b> : traverse une ligne ou une colonne et touche jusqu’à 2 cases de navire.</p>' +
-      '<span class="ic">' + ico('cle') + '</span><p><b>Réparation</b> : répare en entier un de tes navires touchés (pas coulé).</p></div>' +
-      '<h3>Gagner</h3><ul><li><b>Manches</b> : une manche se gagne en coulant toute la flotte. Si elle dure, les tirs sont doubles après 3 minutes, triples après 5.</li>' +
-      '<li><b>Durée</b> : à la fin du temps, le plus de navires coulés gagne. Égalité : le plus de cases touchées, puis mort subite.</li></ul>' +
-      '<h3>Aide (si vous la cochez tous les deux)</h3><p>Chacun a des questions à son niveau, et celui qui est en retard reçoit des bonus de rattrapage (jauge et tirs en plus).</p>' +
-      '<p class="clav"><b>Clavier</b> : <kbd>1</kbd> à <kbd>4</kbd> pour répondre, <kbd>F</kbd> plein écran, <kbd>Échap</kbd> pour annuler un pouvoir. La calculatrice prend le clavier après un clic dessus.</p>' +
+      '<p>Coule les 4 navires de ton adversaire avant qu’il coule les tiens.</p><div class="pvs">' +
+      '<span class="ic">' + ico('cible') + '</span><p><b>Bonne réponse = un tir.</b> Touché ? Tu rejoues !</p>' +
+      '<span class="ic">' + ico('eclair') + '</span><p><b>3 bonnes réponses = un pouvoir</b> : radar (sonde une zone), torpille (traverse une ligne) ou réparation.</p>' +
+      '<span class="ic">' + ico('oeil') + '</span><p><b>Ta flotte est cachée</b> : appuie dessus pour la voir.</p></div>' +
       '</div><div class="rang"><button class="btn or" id="dNon">Fermer</button></div>');
     $('#dNon').onclick = fermerDlg;
   }
@@ -5896,10 +5916,13 @@ const APP = (function () {
     const t = ev.target, saisie = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
     if (saisie) { if (ev.key === 'Enter') APP.entree(); else if (ev.key === 'Escape' && APP.echap()) ev.preventDefault(); return; }
     if (ev.key === 'f' || ev.key === 'F') { pleinEcran(); ev.preventDefault(); return; }
+    if ((ev.key === 'v' || ev.key === 'V') && DUEL.enCours) { if (!ev.repeat) DUEL.voir(true); ev.preventDefault(); return; }      // maintenir V : voir ma flotte cachée
     if (ev.key === 'Escape') { if (APP.echap()) ev.preventDefault(); return; }
     if (!$('#dlg').hidden) return;
     if (DUEL.touche(ev.key)) ev.preventDefault();
   });
+  addEventListener('keyup', ev => { if ((ev.key === 'v' || ev.key === 'V') && DUEL.enCours) DUEL.voir(false); });
+  addEventListener('blur', () => { if (DUEL.enCours) DUEL.voir(false); });
   $('#bPlein').onclick = pleinEcran; $('#bRegles').onclick = APP.regles; $('#bQuit').onclick = APP.quitter; $('#bCalc').onclick = MISE.basculerCalc;
   APP.demarrer();
 })();

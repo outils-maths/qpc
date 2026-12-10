@@ -147,6 +147,10 @@ body:not(.e-arrivee):not(.e-salon) .prof-b{display:none}
 body.e-arrivee #ecran,body.e-salon #ecran{display:flex;background:radial-gradient(ellipse at center,rgba(8,18,27,.62),rgba(8,18,27,.22))}
 body.e-prep #ecran,body.e-fin #ecran{display:flex;left:0;right:var(--col);top:var(--hb);background:rgba(8,18,27,.5)}
 body.e-prep.sans-col #ecran,body.e-fin.sans-col #ecran{right:0}
+/* en préparation et à la fin, le voile ne prend pas les clics : dessous, le bouton « Plein écran » du bandeau doit répondre
+   (un z-index sur le bandeau ne suffit pas : il reste dans la pile de la zone de la carte) */
+body.e-prep #ecran,body.e-fin #ecran{pointer-events:none}
+body.e-prep #ecran>*,body.e-fin #ecran>*{pointer-events:auto}
 .pan{background:rgba(18,34,48,.96);border:1px solid var(--bord);border-radius:1em;box-shadow:0 20px 60px rgba(0,0,0,.5);padding:1em 1.2em;max-width:100%}
 .titre{font-weight:900;font-size:4.6em;letter-spacing:.04em;line-height:1.1;margin:0;text-align:center;filter:drop-shadow(0 .05em 0 #6b4300) drop-shadow(0 .12em .25em rgba(0,0,0,.5))}
 .titre span{display:inline-block;background:linear-gradient(#fff3bf,#ffcf3f 55%,#f59a1b);-webkit-background-clip:text;background-clip:text;color:transparent;animation:vague 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}

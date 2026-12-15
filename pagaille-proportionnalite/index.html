@@ -74,6 +74,7 @@ input[type=text]{font:inherit;font-size:1.25rem;font-weight:bold;width:100%;padd
 #hud,#h-place,#h-haut,#hq-texte,#hq-choix,#hq-tab,#h-retour .fr,#h-centre{direction:ltr}
 body[dir=rtl] #h-place,body[dir=rtl] #h-retour b,body[dir=rtl] #h-retour .tr,body[dir=rtl] #h-retour i,body[dir=rtl] #h-etat div,body[dir=rtl] #h-bonus span,body[dir=rtl] #h-fil div,body[dir=rtl] #h-centre{direction:rtl}
 #resultats .bas{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding-top:16px}
+#compte2{font-size:1.3rem;font-weight:bold;color:#ffd84a}
 .appelle{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:8px 6px 4px}
 #maplace{font-size:1.5rem;font-weight:bold;color:#ffd84a;margin:.1em 0 .5em}
 /* ---- en course ---- */
@@ -5111,6 +5112,7 @@ const TEXTES = (function () {
     hors_ligne: ['Pas de connexion au jeu en ligne : tu cours contre les robots.', 'No connection to the online game: you race against the robots.', 'Sin conexión al juego en línea: corres contra los robots.', 'Немає з’єднання з онлайн-грою: ти змагаєшся з роботами.', 'اتصال به بازی آنلاین برقرار نیست: با ربات‌ها مسابقه می‌دهی.'],
     pas_ouvert: ['Le jeu en ligne n’est pas encore ouvert : tu cours contre les robots.', 'The online game is not open yet: you race against the robots.', 'El juego en línea todavía no está abierto: corres contra los robots.', 'Онлайн-гру ще не відкрито: ти змагаєшся з роботами.', 'بازی آنلاین هنوز باز نشده: با ربات‌ها مسابقه می‌دهی.'],
     langue: ['Langue', 'Language', 'Idioma', 'Мова', 'زبان'],
+    partir_maint: ['Partir maintenant', 'Start now', 'Empezar ahora', 'Почати зараз', 'همین حالا شروع کن'],
     tu_pars_suite: ['Tu pars à la manche suivante.', 'You start in the next round.', 'Sales en la próxima ronda.', 'Ти стартуєш у наступному раунді.', 'در دور بعد شروع می‌کنی.'],
     balade: ['Promène-toi et essaie les jeux en attendant le départ.', 'Walk around and try the games while you wait for the start.', 'Pasea y prueba los juegos mientras esperas la salida.', 'Гуляй і пробуй ігри, поки чекаєш на старт.', 'تا شروع مسابقه قدم بزن و بازی‌ها را امتحان کن.'],
     balade_regle: ['La course part 15 secondes après le dernier prêt.', 'The race starts 15 seconds after the last “Ready”.', 'La carrera empieza 15 segundos después del último «Listo/a».', 'Забіг почнеться через 15 секунд після останнього «Готово».', 'مسابقه 15 ثانیه بعد از آخرین «آماده‌ام» شروع می‌شود.'],
@@ -5457,7 +5459,7 @@ if (typeof module !== 'undefined') module.exports = QUESTIONS;
 <script>
 /* ===================== Pagaille : les pancartes (dessinées dans des canvas, puis posées dans le décor) =====================
    question(cv, q, n, total) : la grande pancarte au-dessus d'une porte (1024 × 512) : texte (q.t), sa traduction en dessous en plus
-                               petit (q.tt, jeu des classes d'accueil), tableau éventuel (q.tab), figure éventuelle à droite (q.fig)
+                               petit (q.tt, jeu en plusieurs langues), tableau éventuel (q.tab), figure éventuelle à droite (q.fig)
    reponse(cv, v, choix, etat, trad) : la pancarte d'une voie (512 × 512) : bandeau de la couleur de la voie avec la lettre, puis la
                                  réponse (un texte ou un petit graphique) et sa traduction ; etat : '' | 'bon' (cadre vert, coche) | 'faux' (grisé, croix)
    lettre(cv, v) : la lettre peinte au sol ; nom(cv, prénom) : l'étiquette au-dessus d'un élève ; banniere(cv, texte) ; attente(cv) : « ? »
@@ -5700,6 +5702,10 @@ if (typeof module !== 'undefined') module.exports = PANNEAUX;
    Sa règle (14.12.2026) : « quand un élève clique sur prêt, le jeu attend 15 secondes avant de lancer ; si quelqu'un rejoint
    entretemps ça réinitialise les 15 secondes ; quand personne n'a rejoint dans les dernières 15 secondes ça lance la partie.
    un élève qui n'a pas rejoint peut rejoindre à la fin d'une manche (càd max 3 minutes d'attente) ».
+   Sa règle du 15.12.2026 pour la suite : « entre chaque manche on attend le dernier joueur (sauf si ça dépasse le temps max). la
+   classe repart ensemble, pas besoin de recliquer sur pret après chaque manche » : celui qui vient de courir reste prêt (S.rester),
+   et la manche suivante part toute seule D.entre après la fin (le temps du podium et du classement). La pause du prof arrête ce
+   compte à rebours ; il repart quand le prof reprend le jeu.
    Aucun serveur de jeu : chaque étape (compte à rebours, départ, fin de manche) est une TRANSACTION sur etat, que n'importe quel
    ordinateur de la salle peut faire ; une seule réussit, tout le monde suit le résultat.
    Données sous v1/pagaille/<salle>/ :
@@ -5717,7 +5723,7 @@ if (typeof module !== 'undefined') module.exports = PANNEAUX;
 const SALLE = (function () {
   'use strict';
   const POINTS = [25, 21, 18, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1];
-  const DELAIS = { attente: 15000, solo: 3000, decompte: 5000, max: 240, marge: 90, reprise: 600000 };       // ms, ms, secondes de course, ticks entre la décision de finir et la fin, ms pendant lesquelles un élève qui revient retrouve ses points
+  const DELAIS = { attente: 15000, solo: 3000, entre: 30000, decompte: 5000, max: 240, marge: 90, reprise: 600000 };       // ms après le dernier « Prêt » (seul : solo), ms entre la fin d'une manche et le départ suivant, ms du « 3, 2, 1 », secondes de course, ticks entre la décision de finir et la fin, ms pendant lesquelles un élève qui revient retrouve ses points
   const NB_MAX = 20, GRILLE = 30;
   const jour = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const cleNom = p => String(p || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 24) || 'x';      // toutes les écritures (olena, олена, سارا)
@@ -5801,6 +5807,15 @@ const SALLE = (function () {
       }));
     };
     S.plusPret = function () { if (!S.pret) return; S.pret = false; sur(db.update(base + 'joueurs/' + id, { pr: 0 })); };
+    /* je viens de courir : je reste prêt pour la manche suivante, sans rien cliquer (même pendant une pause du prof : je repartirai avec les autres) */
+    S.rester = function () { if (!S.present || S.pret) return; S.pret = true; sur(db.update(base + 'joueurs/' + id, { pr: 1 })); };
+    /* seul dans la salle : inutile d'attendre, la manche suivante part tout de suite */
+    S.seul = () => Object.keys(S.joueurs).length <= 1;
+    S.partirSeul = function () {
+      if (!S.pret || S.cfg.bloque || !S.seul()) return;
+      const t = S.maintenant();
+      sur(db.transaction(base + 'etat', cur => { if (!cur || cur.ph !== 'compte' || cur.dl <= t) return undefined; cur.dl = t; return cur; }));
+    };
 
     /* ---- le battement : à appeler quelques fois par seconde ; fait avancer la salle quand c'est l'heure ---- */
     let occupe = 0;
@@ -5808,9 +5823,12 @@ const SALLE = (function () {
     S.battre = function () {
       if (ferme || S.refuse || (occupe && horloge() - occupe < 3000)) return;
       const e = S.etat, t = S.maintenant();
-      if (e.ph === 'compte' && t >= e.dl && (S.pret || o.prof)) lancer();
-      else if (e.ph === 'attente' && S.pret && !o.prof) {         // j'étais prêt pendant une manche : je relance le compte à rebours
-        const dl = t + (o.solo ? D.solo : D.attente);
+      if (e.ph === 'compte' && S.cfg.bloque) { if (S.pret || o.prof) suspendre(); }      // pause du prof : le compte à rebours s'arrête
+      else if (e.ph === 'compte' && t >= e.dl && (S.pret || o.prof)) lancer();
+      else if (e.ph === 'attente' && S.pret && !o.prof && !S.cfg.bloque) {
+        /* je suis prêt et rien n'est lancé (je viens de courir, j'attendais la fin d'une manche, ou le prof reprend le jeu) : je lance le
+           compte à rebours. Après une manche : D.entre après sa fin, la même heure sur tous les ordinateurs. */
+        const dl = Math.max(t + (o.solo ? D.solo : D.attente), e.fin && e.fin.t0 ? e.fin.t0 + e.fin.kf / 0.06 + D.entre : 0);
         prise();
         sur(db.transaction(base + 'etat', cur => { cur = cur || { ph: 'attente', m: 0 }; if (cur.ph !== 'attente') return undefined; cur.ph = 'compte'; cur.dl = dl; return cur; })).then(libre);
       } else if (e.ph === 'course') {
@@ -5827,7 +5845,12 @@ const SALLE = (function () {
       for (const j of Object.keys(part)) { const jo = S.joueurs[j]; if (!jo || jo.enc !== S.etat.m) continue; n++; if (!S.arr[j] || S.arr[j].k == null) return false; }
       return n > 0;
     }
+    function suspendre() {
+      prise();
+      sur(db.transaction(base + 'etat', cur => { if (!cur || cur.ph !== 'compte') return undefined; cur.ph = 'attente'; delete cur.dl; return cur; })).then(libre);
+    }
     function lancer() {
+      if (S.cfg.bloque) return;
       const liste = prets().slice(0, GRILLE);
       const t = S.maintenant(), part = {}; liste.forEach((j, i) => { part[j] = i; });
       const g = Math.floor(Math.random() * 2147483647) + 1, cfg = S.cfg, nb = o.nbCartes || 15;
@@ -5865,11 +5888,11 @@ const SALLE = (function () {
     S.finCourse = function () { if (!enCours) return; enCours = false; if (S.present) sur(db.update(base + 'joueurs/' + id, { enc: 0 })); };
     S.enCours = () => enCours;
     /* mes points de la manche : une seule fois par manche */
-    S.compter = function (m, pts) {
-      const moi = S.pts[id], j = jour(S.maintenant());
-      if (!S.etat.fin || (moi && moi.j === j && moi.s === S.etat.fin.t0)) return false;
+    S.compter = function (m, pts, t0) {                          // t0 : l'heure du « partez » de cette manche (sinon celle de la dernière manche finie)
+      const moi = S.pts[id], j = jour(S.maintenant()), cle = t0 || (S.etat.fin && S.etat.fin.t0);
+      if (!cle || (moi && moi.j === j && moi.s === cle)) return false;
       const avant = moi && moi.j === j ? moi.n || 0 : 0;
-      sur(db.set(base + 'pts/' + id, { p: profil ? profil.p : '?', n: avant + pts, j, m, s: S.etat.fin.t0 }));
+      sur(db.set(base + 'pts/' + id, { p: profil ? profil.p : '?', n: avant + pts, j, m, s: cle }));
       if (profil) sur(db.update(base + 'stats/' + j + '/' + cleNom(profil.p), { p: profil.p, c: db.INC(1), pts: db.INC(pts) }));
       return true;
     };
@@ -5942,7 +5965,7 @@ const JEU = (function () {
   let phase = 'accueil';                                         // langues | accueil | salon | balade (je me promène dans une zone) | course | resultats | prof
   let lobby = null;                                              // hors course : { k, moi (mon personnage dans la zone), zone 'd' ou 'a', distants }
   let ballons = [];                                              // les ballons des zones du parcours chargé
-  const souris = { dx: 0, dy: 0, glisse: false, sans: false, refus: 0 };      // la souris tourne la caméra
+  const souris = { dx: 0, dy: 0, glisse: false, sans: false, refus: 0, reprendre: false, discret: -1e9 };      // la souris tourne la caméra
   let panneauxCourse = [], retourLangue = '';
   let course = null;                                             // la manche en cours (jouée ou regardée)
   let demo = null;                                               // « Jouer tout seul » : { vitesse, tv (horloge), Sprof }
@@ -5987,6 +6010,7 @@ const JEU = (function () {
     if (CFG.salle && salleCode === DuelReseau.SALLE_COMMUNE) salleCode = CFG.salle;     // chaque jeu sa salle commune : deux classes qui jouent à deux jeux ne se mélangent pas
     if (params.get('fond') === 'memoire' && +params.get('max') > 0) SALLE.DELAIS.max = +params.get('max');   // essais : manches courtes
     if (params.get('fond') === 'memoire' && +params.get('attente') > 0) SALLE.DELAIS.solo = +params.get('attente');   // essais : le temps de se promener avant le départ
+    if (params.get('fond') === 'memoire' && +params.get('entre') > 0) SALLE.DELAIS.entre = +params.get('entre');      // essais : le temps entre la fin d'une manche et le départ suivant
     const cfg = typeof DUEL_CONFIG !== 'undefined' ? DUEL_CONFIG : {};
     if (params.get('fond') === 'memoire' || !cfg.databaseURL) { horsLigne = true; db = fondMemoire(); }
     else { try { db = DuelReseau.firebase(cfg); } catch (e) { horsLigne = true; db = fondMemoire(); } }
@@ -6110,7 +6134,9 @@ const JEU = (function () {
     $('changer').onclick = $('changer2').onclick = $('changer3').onclick = () => { retour = phase === 'resultats' ? 'resultats' : 'salon'; montrer('accueil'); };   // on reste « prêt » pendant qu'on se change
     $('jouer-zone').onclick = () => { if (!course && W && W.za) { entrerBalade('a'); verrouiller(); $('vue').focus(); } };
     $('bal-res').onclick = () => { if (lobby) lobby.moi = null; montrer('resultats'); majGeneral(); majSalon(); };
-    $('pret').onclick = $('suivante').onclick = $('bal-pret').onclick = () => { S.direPret(); majSalon(); $('vue').focus(); if (S.pret) { verrouiller(); allerOuIlFaut(); } };
+    $('pret').onclick = $('bal-pret').onclick = () => { S.direPret(); majSalon(); $('vue').focus(); if (S.pret) { allerOuIlFaut(); if (phase === 'balade') verrouiller(); } };
+    /* sous le classement : « Prêt pour la manche suivante » pour celui qui n'est pas resté prêt ; « Partir maintenant » pour celui qui est seul dans la salle */
+    $('suivante').onclick = () => { if (S.pret) { S.partirSeul(); majSalon(); return; } S.direPret(); majSalon(); if (S.pret) { allerOuIlFaut(); if (phase === 'balade') { verrouiller(); $('vue').focus(); } } };
     $('plein').onclick = pleinEcran;
     $('lg-bouton').onclick = () => { if (phase === 'accueil' || phase === 'salon') { retourLangue = phase; montrer('langues'); } };
     if (CFG.langues) for (const l of TEXTES.LANGUES) {
@@ -6118,7 +6144,7 @@ const JEU = (function () {
       b.onclick = () => choisirLangue(l[0]); $('lg-choix').appendChild(b);
     }
   }
-  /* la langue de l'écran (le jeu des classes d'accueil seulement) : tous les textes marqués data-t, les listes, le sens d'écriture */
+  /* la langue de l'écran (le jeu en plusieurs langues seulement) : tous les textes marqués data-t, les listes, le sens d'écriture */
   /* le sens d'écriture de la langue de l'élève (les textes traduits le suivent ; le français et les calculs restent de gauche à droite) */
   const sens = () => TEXTES.rtl ? 'rtl' : 'ltr';
   /* Les lettres écrites sur les touches du jeu, selon le clavier de l'élève (ses messages du 15.12.2026 : « le jeu sera utilisé sur
@@ -6193,17 +6219,23 @@ const JEU = (function () {
     if (S.cfg.bloque) texte = T('pause_long');
     else if (e.ph === 'compte') texte = T('depart_dans', Math.max(0, Math.ceil((e.dl - t) / 1000)));
     else if (enCourse && !(course && !course.spectateur)) texte = T('manche_encours', chrono(Math.min(SALLE.DELAIS.max, SALLE.DELAIS.max - (t - e.t0) / 1000)));
-    $('compte').textContent = texte; $('compte2').textContent = e.ph === 'compte' || (enCourse && phase === 'resultats' && !course) ? texte : '';
-    $('compte0').textContent = S.pret && e.ph === 'compte' ? T('tu_es_pret') + ' ' + texte : S.pret ? T('tu_es_pret') : '';
+    const dit = !!S.cfg.bloque || e.ph === 'compte';              // il y a quelque chose à annoncer : la pause, ou le départ qui approche
+    $('compte').textContent = texte; $('compte2').textContent = dit || (enCourse && phase === 'resultats' && !course) ? texte : '';
+    $('compte0').textContent = S.pret && dit ? T('tu_es_pret') + ' ' + texte : S.pret ? T('tu_es_pret') : '';
     const enA = !!lobby && lobby.zone === 'a';
-    $('bal-etat').textContent = enA || enCourse ? texte : e.ph === 'compte' ? texte : T('tu_es_pret');
-    $('bal-txt').textContent = enA ? '' : enCourse ? T('tu_pars_suite') + ' ' + T('balade') : T('balade') + (e.ph === 'compte' || horsLigne ? '' : ' ' + T('balade_regle'));
-    $('bal-pret').hidden = $('bal-res').hidden = !enA; $('changer3').hidden = enA;
+    $('bal-etat').textContent = enA || enCourse || dit ? texte : T('tu_es_pret');
+    $('bal-txt').textContent = enA ? '' : enCourse ? T('tu_pars_suite') + ' ' + T('balade') : T('balade') + (dit || horsLigne ? '' : ' ' + T('balade_regle'));
+    $('bal-pret').hidden = !enA || S.pret; $('bal-res').hidden = !enA; $('changer3').hidden = enA;      // resté prêt après la manche : rien à cliquer
     $('bal-pret').disabled = S.pret || !!S.cfg.bloque; $('bal-pret').textContent = S.cfg.bloque ? T('pause') : T('pret_suite') + ' '; if (!S.cfg.bloque) { const kb = document.createElement('kbd'); kb.textContent = T('t_entree'); $('bal-pret').appendChild(kb); }      // la souris est prise par la caméra : la touche Entrée fait le bouton
     for (const b of [$('pret'), $('suivante')]) {
       b.disabled = S.pret || !!S.cfg.bloque;
       b.textContent = S.cfg.bloque ? T('pause') : S.pret ? (enCourse ? T('inscrit') : T('pret_oui')) : b.id === 'pret' ? T('pret') : T('pret_suite');
     }
+    /* sous le classement, celui qui vient de courir est resté prêt (15.12.2026 : « pas besoin de recliquer sur pret après chaque manche ») :
+       pas de bouton, seulement « Départ dans … s » ; seul dans la salle, il peut partir sans attendre */
+    const seul = S.pret && e.ph === 'compte' && !S.cfg.bloque && S.seul();
+    $('suivante').hidden = S.pret && !enCourse && !seul;
+    if (seul) { $('suivante').disabled = false; $('suivante').textContent = T('partir_maint'); }
     $('salon-sous').textContent = horsLigne ? T('salon_robots') : T('salon_regle');
     if (phase !== 'salon') return;
     const ul = $('liste'), ids = Object.keys(S.joueurs).sort((a, b) => String(S.joueurs[a].p).localeCompare(String(S.joueurs[b].p)));
@@ -6256,6 +6288,9 @@ const JEU = (function () {
     const e = S.etat, sansMoi = e.ph === 'course' && !(e.part && e.part[monId] != null);
     if (course && !(course.spectateur && S.pret && sansMoi)) return;
     const enA = phase === 'balade' && lobby && lobby.moi && lobby.zone === 'a';
+    /* après une manche, je reste prêt sans rien cliquer (sa règle du 15.12.2026 à 19 h 33 : « la classe repart ensemble, pas besoin de
+       recliquer sur pret après chaque manche ») : je lis mon classement ou je joue dans la zone d'arrivée jusqu'au départ de tous */
+    if (S.pret && e.ph !== 'course' && (phase === 'resultats' || enA)) return;
     if (S.pret && (e.ph !== 'course' || sansMoi) && (phase === 'salon' || phase === 'resultats' || phase === 'balade')) {
       if (course) quitterCourse(true);                           // je regardais la manche
       const n = CARTES.LISTE.length, cs = ((carteSuivante() | 0) % n + n) % n;
@@ -6370,6 +6405,9 @@ const JEU = (function () {
 
   /* ---------------------------------------------------------------- une manche */
   function commencerCourse(e, spectateur) {
+    /* la manche suivante part alors que je suis encore sur le podium de la précédente (le prof a cliqué « Lancer la manche maintenant »,
+       ou mon ordinateur traîne) : mes points de la manche finie sont comptés quand même */
+    if (course && course.clos && course.moi && !course.spectateur && !(PROF && !demo)) { const cl = classementFinal(); for (const x of cl) if (x.id === monId) S.compter(course.m, x.pts, course.t0); }
     quitterCourse(true);
     chargerCarte(e.carte);
     NOYAU.reposer(W);
@@ -6377,7 +6415,7 @@ const JEU = (function () {
     for (const o of ballons) ZONES.engager(o.B);
     const ids = Object.keys(e.part).sort((a, b) => e.part[a] - e.part[b]), nEl = ids.length;
     course = { m: e.m, g: e.g, t0: e.t0, k: 0, kf: SALLE.DELAIS.max * 60, part: e.part, rob: e.rob, spectateur, bots: [], botsD: [], distants: {}, moi: null, porte: 0, bonus: null, questions: null,
-      fini: false, finie: false, clos: false, envoi: 0, dernierPos: '', attrapeK: 0, immunK: 0, rang: 1, nb: 0, kRang: -99, retourFin: 0, pilote: !!demo, suivi: null, departVu: -1, reponses: [], podium: null };
+      fini: false, finie: false, clos: false, envoi: 0, dernierPos: '', attrapeK: 0, immunK: 0, rang: 1, nb: 0, kRang: -99, retourFin: 0, pilote: !!demo, suivi: null, departVu: -1, reponses: [], podium: null, actif: false };
     Object.assign(course, { bk: 0, kp: 0, peaux: [], roqs: [], evBots: [], immunB: {}, cogK: {}, botSlot: {} });
     if (e.rob) for (let s = nEl; s < SALLE.NB_MAX; s++) {
       const c = ROBOTS.creer(s, e.g, (s - nEl + 0.5) / (SALLE.NB_MAX - nEl)); NOYAU.depart(W, c);
@@ -6401,6 +6439,7 @@ const JEU = (function () {
       preparerPorte(0); preparerPorte(1);
       if (course.pilote) choisirPilote();
       S.partir();
+      if (souris.reprendre) { souris.reprendre = false; verrouiller(true); }      // la souris tournait la caméra à la manche d'avant : on la reprend sans clic, si le navigateur veut bien
       barreProgression();
       $('h-bonus').hidden = true; $('h-question').hidden = true; $('h-retour').hidden = true; $('h-fil').textContent = ''; $('h-etat').textContent = ''; $('hud').classList.remove('frein', 'elan');
     }
@@ -6805,6 +6844,10 @@ const JEU = (function () {
     /* le podium (son choix du 15.12.2026) : les trois premiers montent sur les marches de la zone d'arrivée, quelques secondes,
        avant le classement */
     const cr = course;
+    /* « la classe repart ensemble, pas besoin de recliquer sur pret après chaque manche » (15.12.2026 à 19 h 33) : celui qui vient de courir
+       reste prêt. Pas celui qui n'a touché à rien de toute la manche (ordinateur abandonné) : sinon chaque manche durerait le temps maximal. */
+    if (c && !cr.spectateur && !demo && cr.actif) S.rester();
+    if (c && !cr.spectateur) souris.reprendre = document.pointerLockElement === $('vue');
     libererSouris(); $('h-question').hidden = true; $('h-retour').hidden = true; centre('');
     setTimeout(() => {
       if (course !== cr) return;
@@ -6819,7 +6862,7 @@ const JEU = (function () {
     const kf = course.kf, l = [], c = course.moi;
     if (c) l.push({ id: monId, slot: c.slot, fin: c.fin >= 0 && c.fin <= kf ? c.fin : -1, prog: c.prog, nom: profil.p });
     course.bots.forEach(b => l.push({ id: null, slot: b.slot, fin: b.fin >= 0 && b.fin <= kf ? b.fin : -1, prog: b.prog }));
-    for (const id of Object.keys(course.distants)) { const d = course.distants[id], a = S.arr[id]; l.push({ id, slot: d.slot, nom: d.nom, fin: a && a.k != null && a.k <= kf + 60 ? a.k : -1, prog: a && a.pr != null ? a.pr : d.prog }); }
+    for (const id of Object.keys(course.distants)) { const d = course.distants[id], a = S.arr[id] || (d.fin >= 0 ? { k: d.fin } : null); l.push({ id, slot: d.slot, nom: d.nom, fin: a && a.k != null && a.k <= kf + 60 ? a.k : -1, prog: a && a.pr != null ? a.pr : d.prog }); }
     return SALLE.classement(l);
   }
   /* pendant le podium : les trois premiers sont dessinés sur les marches, face à l'entrée */
@@ -6835,7 +6878,7 @@ const JEU = (function () {
   function resultats() {
     const spect = course.spectateur, cl = classementFinal(), m = course.m, nom = CARTES.LISTE[carteNo].nom, rep = course.reponses, questions = course.questions;
     let moi = null; for (const x of cl) if (x.id === monId) moi = x;
-    if (moi && !spect) S.compter(m, moi.pts);
+    if (moi && !spect) S.compter(m, moi.pts, course.t0);
     const robots = cl.filter(x => !x.id).length;
     quitterCourse(true);
     if (PROF && !demo) { cam.neuf = true; ouvrirLobby(); JEU.surFin && JEU.surFin(cl, nom); return; }
@@ -6900,6 +6943,7 @@ const JEU = (function () {
     } else if (c && course.departVu !== 0) { course.departVu = 0; centre(T('partez'), '', 900); }
     let n = K - course.k; if (n > 600) n = 600; if (n < 0) n = 0;
     const e = c && !course.pilote && !course.podium ? entrees() : null;
+    if (e && (e.mx || e.mz || e.saut || appuis.plonge)) course.actif = true;      // l'élève est bien devant son ordinateur
     for (let i = 0; i < n; i++) {
       const k = ++course.k;
       if (course.bots.length) ROBOTS.tickTous(W, course.bots, k);
@@ -7090,10 +7134,11 @@ const JEU = (function () {
   /* ---------------------------------------------------------------- clavier, souris */
   /* La souris tourne la caméra : le pointeur est capturé (un clic dans le jeu, ou le bouton « Prêt ») ; Échap le rend. Là où le
      navigateur refuse la capture : on tourne en gardant le bouton droit enfoncé, ou avec Q et E. */
-  function verrouiller() {
+  function verrouiller(discret) {
     const cv = $('vue');
     if (souris.sans || PROF || !cv.requestPointerLock || document.pointerLockElement === cv) return;
-    try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { souris.refus++; if (souris.refus > 2) { souris.sans = true; majAides(); } }); } catch (e) { souris.sans = true; }
+    if (discret) souris.discret = performance.now();            // demande sans clic (départ automatique) : un refus ne compte pas, il reste « clique dans le jeu »
+    try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { if (performance.now() - souris.discret < 2500) return; souris.refus++; if (souris.refus > 2) { souris.sans = true; majAides(); } }); } catch (e) { if (!discret) souris.sans = true; }
   }
   function libererSouris() { souris.glisse = false; if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }
   /* les petites aides du bas de l'écran : les touches (toujours quand je cours), « clique dans le jeu » tant que la souris n'est pas prise */
@@ -7137,7 +7182,7 @@ const JEU = (function () {
       }
     });
     document.addEventListener('pointerlockchange', majAides);
-    document.addEventListener('pointerlockerror', () => { souris.refus++; if (souris.refus > 2) souris.sans = true; majAides(); });
+    document.addEventListener('pointerlockerror', () => { if (performance.now() - souris.discret < 2500) { majAides(); return; } souris.refus++; if (souris.refus > 2) souris.sans = true; majAides(); });
     cv.addEventListener('contextmenu', e => e.preventDefault());
   }
 
@@ -7170,7 +7215,7 @@ const JEU = (function () {
   /* ---------------------------------------------------------------- départ */
   function demarrer() {
     const cv = $('vue');
-    /* la langue (jeu des classes d'accueil) : ?langue=uk dans le lien, sinon celle déjà choisie dans cet onglet (page rechargée), sinon on la demande : à chaque ouverture du jeu, car les ordinateurs passent d'un élève à l'autre */
+    /* la langue (jeu en plusieurs langues) : ?langue=uk dans le lien, sinon celle déjà choisie dans cet onglet (page rechargée), sinon on la demande : à chaque ouverture du jeu, car les ordinateurs passent d'un élève à l'autre */
     let lg = '', aDemander = false;
     if (CFG.langues && !PROF) { lg = params.get('langue') || memo(sessionStorage, 'pagaille.langue') || ''; if (TEXTES.ORDRE.indexOf(lg) < 0) { lg = ''; aDemander = true; } }
     TEXTES.choisir(lg || 'fr');

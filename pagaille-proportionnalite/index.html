@@ -63,7 +63,6 @@ input[type=text]{font:inherit;font-size:1.25rem;font-weight:bold;width:100%;padd
 #balade{position:fixed;left:50%;top:12px;transform:translateX(-50%);max-width:min(720px,70vw);background:rgba(15,22,32,.88);border:2px solid #3fe07f;border-radius:14px;padding:9px 18px 10px;text-align:center;z-index:4}
 #bal-etat{display:block;font-size:1.25rem;color:#8ff0b2}#bal-txt{display:block;font-size:.95rem;color:#dfe5ec;margin:2px 0 7px}#balade button{font-size:.9rem;padding:.35em .9em}
 #souris{position:fixed;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(15,22,32,.82);border:2px solid #ffd84a;border-radius:11px;padding:6px 15px;font-size:.98rem;font-weight:bold;pointer-events:none;z-index:3;text-align:center}
-#souris.calme{border-color:transparent;background:rgba(15,22,32,.5);font-weight:normal;font-size:.82rem;color:#c9d0d8}
 #langues{left:50%;transform:translate(-50%,-50%);width:min(560px,92vw);text-align:center;z-index:8}
 #langues h1{font-size:2.2rem}#langues p{margin:.15em 0;color:#c2ccd7;font-size:1.02rem}
 #langues .gr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 6px}
@@ -135,7 +134,7 @@ input[type=text]{font-size:1.1rem;padding:.35em .6em}button.gros{font-size:1.15r
   <div id="h-fil"></div>
 </div>
 <div id="h-centre" hidden></div>
-<div id="h-touches" hidden><span><b class="tk"><kbd data-code="KeyW">W</kbd> <kbd data-code="KeyA">A</kbd> <kbd data-code="KeyS">S</kbd> <kbd data-code="KeyD">D</kbd></b> <i data-t="t_courir">ou flèches : courir</i></span><span><b class="tk"><kbd data-t="t_espace">Espace</kbd></b> <i data-t="t_sauter">sauter</i></span><span><b class="tk"><kbd data-t="t_maj">Maj</kbd></b> <i data-t="t_plonger">plonger ou attraper</i></span><span><i data-t="t_souris">Souris (ou Q, E) : tourner la caméra</i></span></div>
+<div id="h-touches" hidden><span><b class="tk"><kbd data-code="KeyW">W</kbd> <kbd data-code="KeyA">A</kbd> <kbd data-code="KeyS">S</kbd> <kbd data-code="KeyD">D</kbd></b> <i data-t="t_courir">ou flèches : courir</i></span><span><b class="tk"><kbd data-t="t_espace">Espace</kbd></b> <i data-t="t_sauter">sauter</i></span><span><b class="tk"><kbd data-t="t_maj">Maj</kbd></b> <i data-t="t_plonger">plonger</i></span><span><b class="tk"><kbd data-t="t_clic">Clic gauche</kbd></b> <i data-t="t_attraper">attraper, s’accrocher</i></span><span><i data-t="t_souris">Souris : tourner la caméra</i></span></div>
 <div id="souris" hidden></div>
 <div id="balade" hidden><b id="bal-etat"></b><span id="bal-txt"></span><button class="appel" id="bal-pret" hidden>Prêt pour la manche suivante</button><button class="calme" id="bal-res" data-t="classement" hidden>Classement</button><button class="calme" id="changer3" data-t="changer">Changer d’apparence</button></div>
 
@@ -168,8 +167,8 @@ input[type=text]{font-size:1.1rem;padding:.35em .6em}button.gros{font-size:1.15r
   <h3 style="margin-top:6px" data-t="dans_salle">Dans la salle</h3><ul id="liste"></ul>
   <h3 data-t="comment">Comment jouer</h3>
   <ul class="regles">
-    <li><span class="tl"><b class="tk"><kbd data-code="KeyW">W</kbd> <kbd data-code="KeyA">A</kbd> <kbd data-code="KeyS">S</kbd> <kbd data-code="KeyD">D</kbd></b> <span data-t="t_courir">ou flèches : courir</span></span> <span class="tl"><b class="tk"><kbd data-t="t_espace">Espace</kbd></b> <span data-t="t_sauter">sauter</span></span> <span class="tl"><b class="tk"><kbd data-t="t_maj">Maj</kbd></b> <span data-t="t_plonger">plonger ou attraper</span></span></li>
-    <li data-t="t_souris">Souris (ou Q, E) : tourner la caméra</li>
+    <li><span class="tl"><b class="tk"><kbd data-code="KeyW">W</kbd> <kbd data-code="KeyA">A</kbd> <kbd data-code="KeyS">S</kbd> <kbd data-code="KeyD">D</kbd></b> <span data-t="t_courir">ou flèches : courir</span></span> <span class="tl"><b class="tk"><kbd data-t="t_espace">Espace</kbd></b> <span data-t="t_sauter">sauter</span></span> <span class="tl"><b class="tk"><kbd data-t="t_maj">Maj</kbd></b> <span data-t="t_plonger">plonger</span></span></li>
+    <li><span class="tl"><b class="tk"><kbd data-t="t_clic">Clic gauche</kbd></b> <span data-t="t_attraper">attraper, s’accrocher</span></span> <span class="tl" data-t="t_souris">Souris : tourner la caméra</span></li>
   </ul>
   </div>
 </div>
@@ -1540,10 +1539,10 @@ const NOYAU = (function () {
   const ELAN = 1.4, FREIN = 0.7;                                  // bonus « turbo » (bonne réponse) / mauvaise réponse (élèves seulement)
   const FREIN_FORT = 0.35;                                        // mauvaise réponse à la DERNIÈRE question (frein = 2) : il ne reste qu'une trentaine de mètres, il faut que ça compte
   const VIT = 7.0, G = 24, SAUT = 8.8, VMAXCHUTE = 38;
-  const MODE = { NORMAL: 0, PLONGE: 1, GLISSE: 2, RELEVE: 3, CULBUTE: 4 };
-  const EV = { SAUT: 1, ATTERRI: 2, CHOC: 4, PLONGE: 8, REAPPARU: 16, REBOND: 32, FINI: 64, PARECHOC: 128, TURBO: 256, APLATI: 512, FAUX: 1024 };
+  const MODE = { NORMAL: 0, PLONGE: 1, GLISSE: 2, RELEVE: 3, CULBUTE: 4, ACCROCHE: 5 };
+  const EV = { SAUT: 1, ATTERRI: 2, CHOC: 4, PLONGE: 8, REAPPARU: 16, REBOND: 32, FINI: 64, PARECHOC: 128, TURBO: 256, APLATI: 512, FAUX: 1024, PRISE: 2048 };
   const CHAMPS = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'dx', 'dz', 'sol', 'nx', 'ny', 'nz', 'gs', 'sf', 'coy', 'jb', 'mode', 'tm', 'saut', 'pj', 'pd', 'tenu', 'colle', 'turbo',
-    'bouclier', 'ressort', 'elan', 'frein', 'inv', 'dcd', 'kcd', 'cp', 'gi', 'prog', 'lat', 'gyy', 'chutes', 'sous', 'fin', 'slot', 'kv', 'ev', 'rs', 'pvx', 'pvy', 'pvz', 'air', 'plat', 'av', 'pl', 'gv0', 'gv1', 'gt', 'gk', 'td'];
+    'bouclier', 'ressort', 'elan', 'frein', 'inv', 'dcd', 'kcd', 'cp', 'gi', 'prog', 'lat', 'gyy', 'chutes', 'sous', 'fin', 'slot', 'kv', 'ev', 'rs', 'pvx', 'pvy', 'pvz', 'air', 'plat', 'av', 'pl', 'gv0', 'gv1', 'gt', 'gk', 'td', 'ak', 'ag', 'ah', 'as', 'aox', 'aoz', 'asx', 'asz', 'acd'];
   /* de quel côté tombe un coureur poussé dans la direction (vx, vz), par rapport à là où il regarde :
      1 en arrière (sur le dos), 2 en avant (à plat ventre), 3 et 4 sur le côté (4 : vers sa droite du dessin, −dz, dx). Sert au dessin. */
   function cote(c, vx, vz) { const f = vx * c.dx + vz * c.dz, s = vz * c.dx - vx * c.dz; return (f < 0 ? -f : f) >= (s < 0 ? -s : s) ? (f >= 0 ? 2 : 1) : (s >= 0 ? 4 : 3); }
@@ -1553,7 +1552,7 @@ const NOYAU = (function () {
   function perso(slot) {
     return { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, dx: 0, dz: 1, sol: false, nx: 0, ny: 1, nz: 0, gs: null, sf: 0, coy: 99, jb: 0, mode: 0, tm: 0, saut: false, pj: false, pd: false,
       tenu: 0, colle: 0, turbo: 0, bouclier: 0, ressort: 0, elan: 0, frein: 0, inv: 0, dcd: 0, kcd: 0, cp: 0, gi: 0, prog: 0, lat: 0, gyy: 0, chutes: 0, sous: 0, fin: -1, slot: slot | 0, kv: 1, ev: 0, rs: 1,
-      pvx: 0, pvy: 0, pvz: 0, air: 0, plat: 0, av: 0, pl: 0, gv0: 0, gv1: 0, gt: 1, gk: 0, td: 0 };
+      pvx: 0, pvy: 0, pvz: 0, air: 0, plat: 0, av: 0, pl: 0, gv0: 0, gv1: 0, gt: 1, gk: 0, td: 0, ak: 0, ag: 0, ah: 0, as: 0, aox: 0, aoz: 0, asx: 0, asz: 0, acd: 0 };
   }
   function copier(a, b) { for (let i = 0; i < CHAMPS.length; i++) { const k = CHAMPS[i]; b[k] = a[k]; } return b; }
 
@@ -1643,13 +1642,13 @@ const NOYAU = (function () {
     }
     c.x = p.x + p.rx * lat - p.fx * rec; c.y = p.y + 0.05; c.z = p.z + p.rz * lat - p.fz * rec;
     c.vx = c.vy = c.vz = 0; c.dx = p.fx; c.dz = p.fz; c.sol = false; c.gs = null; c.mode = 0; c.tm = 0; c.coy = 99; c.jb = 0; c.saut = false;
-    c.tenu = 0; c.colle = 0; c.sous = 0; c.pvx = c.pvy = c.pvz = 0; c.air = 0; c.plat = 0; c.av = 0; c.pl = 0; c.td = 0;
+    c.tenu = 0; c.colle = 0; c.sous = 0; c.pvx = c.pvy = c.pvz = 0; c.air = 0; c.plat = 0; c.av = 0; c.pl = 0; c.td = 0; c.ak = 0; c.ag = 0;
     c.gi = p.gi; suivre(W, c, false);
   }
   function depart(W, c) {                                     // sur la grille de départ
     const d = W.dep[c.slot % W.dep.length], p = W.cps[0];
     c.cp = 0; c.x = d.x; c.y = d.y + 0.05; c.z = d.z; c.vx = c.vy = c.vz = 0; c.dx = p.fx; c.dz = p.fz; c.gi = 0; c.fin = -1; c.mode = 0; c.sol = false; c.gs = null;
-    c.chutes = 0; c.sous = 0; c.prog = 0; c.inv = 0; c.turbo = 0; c.colle = 0; c.tenu = 0; c.bouclier = 0; c.ressort = 0; c.elan = 0; c.frein = 0; c.av = 0; c.pl = 0; c.td = 0; c.tm = 0;
+    c.chutes = 0; c.sous = 0; c.prog = 0; c.inv = 0; c.turbo = 0; c.colle = 0; c.tenu = 0; c.bouclier = 0; c.ressort = 0; c.elan = 0; c.frein = 0; c.av = 0; c.pl = 0; c.td = 0; c.tm = 0; c.ak = 0; c.ag = 0; c.acd = 0;
     suivre(W, c, true);
   }
 
@@ -1727,15 +1726,116 @@ const NOYAU = (function () {
     }
   }
 
+  /* ---------------------------------------------------------------- s'accrocher à un rebord et remonter dessus
+     Demande du 15.12.2026 : « clic gauche pour attraper des joueurs ou s'accrocher à des rembardes pour remonter dessus ».
+     En l'air, bouton tenu (paramètre attrape de pas) : si le DESSUS d'une forme fixe est à portée de bras, le personnage s'y accroche,
+     pend un instant, puis se hisse et se retrouve debout dessus. À portée de bras :
+       - le dessus est entre ACC.bas (0,4 m) et ACC.haut (1,3 m) au-dessus des pieds ; plus haut, il ne l'atteint pas ;
+       - le bord est à moins de 0,84 m du centre du personnage (0,42 m devant le corps), d'abord là où il regarde, puis tout autour
+         (8 directions : on se rattrape aussi au bord d'où l'on vient de tomber) ;
+       - il a la place de pendre de tout son long (rien sous lui jusqu'à ACC.mains = 1,45 m sous le dessus : on ne s'accroche pas à
+         la rambarde de la piste où l'on court) et de se tenir debout en haut (rien jusqu'à ACC.libre = 1,6 m au-dessus) ;
+       - le dessus continue 0,2 m derrière le bord et 0,25 m de chaque côté (une rambarde oui, un poteau non) ;
+       - ni trampoline, ni forme qui frappe, ni pare-chocs, ni presse ; formes FIXES seulement (les plateformes qui bougent ne se
+         saisissent pas : la réponse est la même sur tous les ordinateurs, à tout instant).
+     Ensuite : il pend au moins ACC.susp ticks (mains au niveau du dessus : pieds à dessus − 1,45 ; lâcher le bouton = il lâche et ne
+     peut pas se raccrocher avant ACC.delai ticks), puis se hisse tout seul (ACC.monte ticks tout droit, ACC.avance ticks vers l'avant)
+     et finit debout, 0,2 m derrière le bord : 0,75 s en tout, plus lent qu'un saut réussi, bien mieux qu'une chute. Un obstacle qui le
+     frappe le fait tomber comme d'habitude. Champs : ak (ticks pendu), ag (ticks de montée, 0 = pendu), ah (hauteur du dessus),
+     as (hauteur debout), aox, aoz (où il pend), asx, asz (où il se tiendra), acd (délai avant de se raccrocher).
+     Rien ici ne change un personnage qui ne tient pas le bouton : les robots ne s'accrochent jamais, leurs trajectoires sont intactes. */
+  const ACC = { bas: 0.4, haut: 1.3, mains: 1.45, libre: 1.6, susp: 8, monte: 24, avance: 12, delai: 24, pas: 0.16 };
+  const ACC_D = [0.54, 0.69, 0.84], R45 = 0.7071067811865476;
+  let DFS = null;
+  function dessusFixe(W, px, pz, ymax) {                       // le plus haut dessus FIXE sur la verticale (px, pz), sous ymax (ymax si une forme le traverse) ; DFS : la forme
+    const C = W.cell, a = Math.floor((px - W.ox) / C), b = Math.floor((pz - W.oz) / C);
+    DFS = null;
+    if (a < 0 || b < 0 || a >= W.nx || b >= W.nz) return -1e9;
+    const L = W.cs[a + b * W.nx]; let haut = -1e9;
+    if (L) for (let n = 0; n < L.length; n++) {
+      const s = L[n]; if (px < s.minx || px > s.maxx || pz < s.minz || pz > s.maxz || s.miny > ymax) continue;
+      const h = hauteurForme(s, px, pz, ymax); if (h > haut) { haut = h; DFS = s; }
+    }
+    return haut;
+  }
+  function rebordVers(W, c, ux, uz) {                          // un rebord à saisir dans la direction (ux, uz) ? Si oui, remplit ah, as, aox, aoz, asx, asz
+    const y1 = c.y + ACC.haut;
+    let d0 = 0.3, d1 = 0, H = -1e9;
+    for (let i = 0; i < 3; i++) {
+      const d = ACC_D[i], h = dessusFixe(W, c.x + ux * d, c.z + uz * d, y1);
+      if (h >= y1 - 1e-6) return false;                        // une paroi plus haute que les bras
+      if (h >= c.y + ACC.bas) { H = h; d1 = d; break; }
+      d0 = d;
+    }
+    if (d1 === 0) return false;
+    const s = DFS; if (s.sf === 4 || s.hit > 0 || s.bump > 0 || s.ecrase) return false;
+    for (let i = 0; i < 4; i++) {                              // le bord, à 2 cm près
+      const d = (d0 + d1) * 0.5, h = dessusFixe(W, c.x + ux * d, c.z + uz * d, y1);
+      if (h >= H - 0.06 && h < y1 - 1e-6) d1 = d; else d0 = d;
+    }
+    const ox = c.x + ux * (d1 - RAYON - 0.02), oz = c.z + uz * (d1 - RAYON - 0.02);      // où il pend : le corps contre la paroi
+    if (dessusFixe(W, ox, oz, H - 0.3) > H - ACC.mains) return false;                     // pas la place de pendre de tout son long
+    const sx = c.x + ux * (d1 + 0.2), sz = c.z + uz * (d1 + 0.2);                         // où il se tiendra debout
+    const hs = dessusFixe(W, sx, sz, H + ACC.libre);
+    if (hs > H + 0.25 || hs < H - 0.25) return false;                                     // quelque chose au-dessus, ou un dessus trop étroit
+    const f = DFS; if (f && (f.sf === 4 || f.hit > 0 || f.bump > 0 || f.ecrase)) return false;
+    for (let e = -1; e <= 1; e += 2) {                         // le dessus continue de chaque côté (une rambarde oui, un poteau non)
+      const h = dessusFixe(W, sx - uz * 0.25 * e, sz + ux * 0.25 * e, hs + 0.3);
+      if (h > hs + 0.25 || h < hs - 0.3) return false;
+    }
+    c.ah = H; c.as = hs + 0.03; c.aox = ox; c.aoz = oz; c.asx = sx; c.asz = sz;
+    return true;
+  }
+  function saisir(W, c) {                                      // en l'air, bouton tenu : cherche un rebord, d'abord devant, puis autour
+    const x = c.dx, z = c.dz;
+    for (let i = 0; i < 8; i++) {
+      let ux, uz;
+      if (i === 0) { ux = x; uz = z; } else if (i === 1) { ux = (x - z) * R45; uz = (x + z) * R45; } else if (i === 2) { ux = (x + z) * R45; uz = (z - x) * R45; }
+      else if (i === 3) { ux = -z; uz = x; } else if (i === 4) { ux = z; uz = -x; } else if (i === 5) { ux = -(x + z) * R45; uz = (x - z) * R45; }
+      else if (i === 6) { ux = (z - x) * R45; uz = -(x + z) * R45; } else { ux = -x; uz = -z; }
+      if (!rebordVers(W, c, ux, uz)) continue;
+      c.mode = MODE.ACCROCHE; c.ak = 0; c.ag = 0; c.dx = ux; c.dz = uz; c.vx = c.vy = c.vz = 0; c.sol = false; c.gs = null; c.saut = false; c.jb = 0; c.av = 0; c.pl = 0; c.td = 0;
+      c.ev |= EV.PRISE;
+      return true;
+    }
+    return false;
+  }
+  /* un pas d'un personnage accroché : pendu (il rejoint sa place, mains au niveau du dessus), puis il se hisse */
+  function suspendu(W, c, tient, k, n) {
+    const yb = c.ah - ACC.mains;
+    c.vx = c.vy = c.vz = 0; c.sol = false; c.gs = null; c.saut = false; c.coy = 99; c.air = 0; c.pvx = c.pvy = c.pvz = 0; c.sous = 0;
+    if (c.ag === 0) {
+      if (!tient) { c.mode = MODE.NORMAL; c.ak = 0; c.acd = ACC.delai; return; }      // il lâche
+      const ex = c.aox - c.x, ey = yb - c.y, ez = c.aoz - c.z, e = Math.sqrt(ex * ex + ey * ey + ez * ez), p = ACC.pas * n;
+      if (e <= p) { c.x = c.aox; c.y = yb; c.z = c.aoz; } else { c.x += ex / e * p; c.y += ey / e * p; c.z += ez / e * p; }
+      c.ak += n;
+      if (c.ak >= ACC.susp && e <= p) c.ag = 1;
+    } else {
+      const g = c.ag, M = ACC.monte, A = ACC.avance;
+      if (g <= M) { const f = g / M, q = f * f * (3 - 2 * f); c.x = c.aox; c.z = c.aoz; c.y = yb + (c.as - yb) * q; }
+      else { let f = (g - M) / A; if (f > 1) f = 1; c.y = c.as; c.x = c.aox + (c.asx - c.aox) * f; c.z = c.aoz + (c.asz - c.aoz) * f; }
+      c.ag += n; c.ak += n;
+      if (g >= M + A) { c.mode = MODE.NORMAL; c.ak = 0; c.ag = 0; c.acd = 12; c.coy = 0; }      // debout sur le rebord
+    }
+    collisions(W, c, k);
+    if (c.mode === MODE.CULBUTE) { c.ak = 0; c.ag = 0; c.acd = ACC.delai; }             // frappé par un obstacle : il tombe
+    else if (c.mode === MODE.ACCROCHE) c.sol = false;
+  }
+  /* où en est un personnage accroché, pour le dessin : 0 tant qu'il pend, puis de 0 à 1 pendant qu'il se hisse */
+  function grimpe(c) { return c.mode === MODE.ACCROCHE && c.ag > 0 ? Math.min(1, c.ag / (ACC.monte + ACC.avance)) : 0; }
+
   /* un pas de simulation : n ticks d'un coup (1 dans le jeu, 2 dans les prévisions des robots).
-     mx, mz : direction voulue dans le monde (longueur ≤ 1) ; saut, plonge : touches tenues ; k : tick d'arrivée du pas. */
-  function pas(W, c, mx, mz, saut, plonge, k, n) {
+     mx, mz : direction voulue dans le monde (longueur ≤ 1) ; saut, plonge : touches tenues ; k : tick d'arrivée du pas ;
+     attrape (facultatif) : bouton « attraper, s'accrocher » tenu (voir plus haut ; jamais pour les robots). */
+  function pas(W, c, mx, mz, saut, plonge, k, n, attrape) {
     const dt = n * DT;
     c.ev = 0;
     const js = saut && !c.pj, ps = plonge && !c.pd; c.pj = saut; c.pd = plonge;
     if (c.tenu > 0) c.tenu -= n; if (c.colle > 0) c.colle -= n; if (c.turbo > 0) c.turbo -= n; if (c.bouclier > 0) c.bouclier -= n; if (c.ressort > 0) c.ressort -= n;
     if (c.inv > 0) c.inv -= n; if (c.dcd > 0) c.dcd -= n; if (c.kcd > 0) { c.kcd -= n; if (c.kcd < 0) c.kcd = 0; }
     if (c.inv < 0) c.inv = 0; if (c.dcd < 0) c.dcd = 0; if (c.plat > 0) c.plat -= n;
+    if (c.acd > 0) { c.acd -= n; if (c.acd < 0) c.acd = 0; }
+    if (c.mode === MODE.ACCROCHE) { suspendu(W, c, !!attrape, k, n); suivre(W, c, false); return; }
     if (js) c.jb = 9; else if (c.jb > 0) c.jb -= n;
     let sol = c.sol; const avantSol = sol;
     // vitesse du sol sous les pieds (plateforme mobile, tapis roulant)
@@ -1870,6 +1970,8 @@ const NOYAU = (function () {
       }
       if (c.sf === 5 && c.turbo < 95) { if (c.turbo < 60) c.ev |= EV.TURBO; c.turbo = 95; }
     } else { c.coy += n; c.air += n; }
+    // bouton « s'accrocher » tenu, en l'air : un rebord à portée de bras ?
+    if (attrape && c.mode === MODE.NORMAL && !c.sol && c.acd === 0 && c.tenu <= 0 && c.plat <= 0) saisir(W, c);
     // guide, points de passage, chute, arrivée
     suivre(W, c, c.sol && (k & 31) === (c.slot & 31));
     if (c.sol) {
@@ -1921,9 +2023,9 @@ const NOYAU = (function () {
   }
 
   return { PI, TAU, DT, dsin, dcos, frac, hasard, alea, forme, boiteEnglobante, poser, monde, ajouterGuide, finir, touche, perso, copier, pas, suivre, pointGuide, placer, depart,
-    solSous, hauteurForme, proches, neutre, peser, reposer, renverser, cote, placeLibre, MODE, EV, RAYON, HAUT, VIT, G, SAUT, CHAMPS, ELAN, FREIN, FREIN_FORT,
+    solSous, hauteurForme, proches, neutre, peser, reposer, renverser, cote, placeLibre, grimpe, saisir, dessusFixe, ACC, MODE, EV, RAYON, HAUT, VIT, G, SAUT, CHAMPS, ELAN, FREIN, FREIN_FORT,
     get PGX() { return PGX; }, get PGY() { return PGY; }, get PGZ() { return PGZ; }, get PGI() { return PGI; },
-    get NC() { return NC; }, CAND };
+    get NC() { return NC; }, get DFS() { return DFS; }, CAND };
 })();
 if (typeof module !== 'undefined') module.exports = NOYAU;
 
@@ -3558,11 +3660,11 @@ const CARTES = (function () {
   const PALETTES = [
     palette(),
     palette({ sol: h('#cfeaff'), sol2: h('#8fcdf2'), cote: h('#5b86b5'), bord: h('#2f6fb0'), mur: h('#ffffff'), pilier: h('#3d5a80'), glace: h('#c9f1ff'), bois: h('#7d98b3'),
-      ciel: [h('#2466c4'), h('#a9d8ff'), h('#eef8ff')], brume: h('#dcefff'), soleil: [-0.4, 0.75, 0.5] }),
+      ciel: [h('#2466c4'), h('#a9d8ff'), h('#eef8ff')], brume: h('#dcefff'), soleil: [-0.4, 0.75, 0.5], mer: h('#1f5f9c') }),
     palette({ sol: h('#e6dcc3'), sol2: h('#f2c230'), cote: h('#6b6f7a'), bord: h('#33363f'), mur: h('#f4f1e6'), pilier: h('#3b3f4a'), tapis: h('#3d4254'), bois: h('#8d8f96'), danger: h('#e2442f'),
       ciel: [h('#4d6078'), h('#b4c1cd'), h('#f1e3c4')], brume: h('#d5d4cf'), soleil: [0.5, 0.7, -0.3], nuages: h('#eef0f2') }),
     palette({ sol: h('#ffe9b0'), sol2: h('#4fd1c5'), cote: h('#d6a25a'), bord: h('#1a8f8a'), mur: h('#fff7e0'), pilier: h('#0e6e78'), bois: h('#b9793d'),
-      ciel: [h('#0f8fd6'), h('#9be7f5'), h('#e9fff7')], brume: h('#c8f3f0'), soleil: [0.3, 0.85, 0.4] }),
+      ciel: [h('#0f8fd6'), h('#9be7f5'), h('#e9fff7')], brume: h('#c8f3f0'), soleil: [0.3, 0.85, 0.4], mer: h('#0e86b8') }),
     palette({ sol: h('#ffd4a0'), sol2: h('#f08a4a'), cote: h('#a4532a'), bord: h('#7a3418'), mur: h('#ffe9c9'), pilier: h('#5a2d1a'), bois: h('#9c5a2c'), aide: h('#2fb7c9'),
       ciel: [h('#3b89d6'), h('#ffd9a0'), h('#ffeccc')], brume: h('#ffe2bd'), soleil: [-0.55, 0.6, 0.35] }),
     palette({ sol: h('#e6ccff'), sol2: h('#ff9e5e'), cote: h('#7a55a6'), bord: h('#3c2a66'), mur: h('#fbeaff'), pilier: h('#2e2250'), bois: h('#8a5a7a'),
@@ -3915,17 +4017,22 @@ const RENDU = (function () {
   const N = typeof NOYAU !== 'undefined' ? NOYAU : null;
   let gl = null, cv = null, logiciel = false, echelle = 1, ombres = false, ombresPossibles = false;
   let pLit, pLitO, pOmb, pTex, pPlat, pCiel;
-  let W = null, pal = null, blocs = [], decor = [], ballons = [], surfaces = [], vents = [], ventilos = [], cibles = [];
+  let W = null, pal = null, blocs = [], decor = [], decor2 = [], ballons = [], surfaces = [], vents = [], ventilos = [], cibles = [];
   const VP = new Float32Array(16), OVP = new Float32Array(16), PL = new Float32Array(24);
   const cam = { x: 0, y: 0, z: 0, fx: 0, fy: 0, fz: 1, rx: 1, ry: 0, rz: 0, ux: 0, uy: 1, uz: 0, tanx: 1, tany: 0.577 };
-  const MAXV = 150000, MAXP = 14000, NL = 10, NS = 12, NP = 9;
+  const MAXV = 240000, MAXP = 20000, NL = 10, NS = 12, NP = 9;
   const lot = { f: new Float32Array(MAXV * NL), n: 0 };          // triangles éclairés mobiles (position, normale, couleur, brillance)
   const plat = { f: new Float32Array(MAXP * NP), n: 0 };          // triangles transparents (position, couleur + opacité, repère du rond)
   const qd = new Float32Array(6 * 5);                            // un panneau (2 triangles, position + uv)
   let vLot, vPlat, vQuad, vCiel, texFleches = null, texAnneaux = null, texBlanc = null;
   let fbOmbre = null, texOmbre = null, TO = 1024;
+  /* Chaîne d'image (ses demandes du 15.12.2026 : « tu peux améliorer grandement les graphismes », « les ordis de l'école ont plus de
+     puissance que ça, tu peux faire plus intensif sans qu'on perde de fps ») : la scène est dessinée dans une texture, puis finie en
+     plein écran : halo des zones claires (au quart et au huitième de taille), courbe de tons, couleurs plus riches, vignettage,
+     lissage des bords. Coupée par défaut sur une carte graphique logicielle ; ?effets=oui / ?effets=non dans le lien la force. */
+  let pFin = null, pClair = null, pFlou = null, pLisse = null, pCreux = null, effets = false, effetsPossibles = false, riche = false, cib = null, extProf = null, occlusion = false;
   const part = [];                                                // particules
-  let lum = null, stats = { blocs: 0, tri: 0, corps: 0, ombres: 0 };
+  let lum = null, stats = { blocs: 0, tri: 0, corps: 0, ombres: 0, effets: 0 }, bas = -60;
   let mat = 0.35;                                                 // brillance des triangles écrits par T3, boite, cylindre, boule
 
   /* ---------------------------------------------------------------- petits outils */
@@ -4053,9 +4160,13 @@ const RENDU = (function () {
         }
         c *= mix(uTerre, uCiel, n.y * 0.5 + 0.5) + uSolC * (dif * dif * s);
         vec3 h = normalize(uSol + v);
-        float sp = pow(max(dot(n, h), 0.0), 42.0) * g * s * step(0.0, nl), rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-        c += uSolC * sp * 1.15 + uCiel * rim * (0.07 + 0.3 * g) * (0.45 + 0.55 * n.y);
-        gl_FragColor = vec4(mix(c, uBrumeC, vG.z), 1.0);
+        /* matière « jouet brillant » : un reflet net et un reflet large, un liseré clair sur les bords (plus fort à contre-jour) */
+        float nh = max(dot(n, h), 0.0), sp = (pow(nh, 70.0) * 1.25 + pow(nh, 14.0) * 0.16) * g * s * step(0.0, nl), rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+        float contre = pow(max(dot(-v, uSol), 0.0), 3.0);
+        c += uSolC * sp * 1.2 + (uCiel * (0.08 + 0.32 * g) + uSolC * contre * 0.35) * rim * (0.45 + 0.55 * n.y);
+        vec3 bc = uBrumeC + uSolC * pow(contre, 2.5) * 0.3;         // la brume du lointain se réchauffe du côté du soleil
+        float clair = max(c.r, max(c.g, c.b));
+        gl_FragColor = vec4(mix(c, bc, vG.z), clamp(sp * 1.1 + 0.16 * smoothstep(0.82, 1.1, clair), 0.0, 1.0) * (1.0 - vG.z));
       }`;
   function init(canvas, o) {
     o = o || {};
@@ -4072,6 +4183,11 @@ const RENDU = (function () {
     gl = cv.getContext('webgl', opts) || cv.getContext('experimental-webgl', opts);
     if (!gl) return false;
     echelle = logiciel ? 0.6 : 1;
+    /* les effets « riches » (chaîne d'image, ciel détaillé) : oui sur une vraie carte graphique, non sur une carte logicielle (tous
+       nos contrôles automatiques : ils gardent leur vitesse) ; o.effets ou ?effets=oui / non dans le lien décide à leur place */
+    let veut = o.effets;
+    try { if (veut == null && typeof location !== 'undefined') { const q = new URLSearchParams(location.search).get('effets'); if (q === 'oui') veut = true; else if (q === 'non') veut = false; } } catch (e) { /* pas de lien : choix automatique */ }
+    riche = veut === true || (veut !== false && !logiciel);
     const AL = ['aP', 'aN', 'aC', 'aT', 'aM'];
     pLit = prog(VS_LIT, FS_LIT, AL);
     pTex = prog(`attribute vec3 aP; attribute vec2 aT; uniform mat4 uVP; uniform vec3 uCam; uniform float uBrume; uniform vec2 uDec;
@@ -4083,11 +4199,65 @@ const RENDU = (function () {
       `varying vec4 vC; varying vec2 vT; void main() { float a = vC.a; if (vT.x > -1.5) a *= 1.0 - smoothstep(0.45, 1.0, length(vT)); gl_FragColor = vec4(vC.rgb, a); }`, ['aP', 'aC', 'aT']);
     pCiel = prog(`attribute vec2 aP; uniform vec3 uF, uR, uU; uniform vec2 uTan; varying vec3 vD;
       void main() { vD = uF + uR * aP.x * uTan.x + uU * aP.y * uTan.y; gl_Position = vec4(aP, 0.999, 1.0); }`,
-      `uniform vec3 uC0, uC1, uC2, uBrumeC, uSol, uNu; uniform float uNuit, uT; varying vec3 vD;
+      `uniform vec3 uC0, uC1, uC2, uBrumeC, uSol, uNu, uCam, uMerC; uniform float uNuit, uT, uBas, uMer; varying vec3 vD;
       float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float bruit(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+      #ifdef RICHE
+      /* Ciel détaillé (demande du 15.12.2026 : « améliorer grandement les graphismes ») : soleil avec halo (lune et étoiles la nuit), deux
+         couches de nuages éclairées du côté du soleil, crêtes de montagnes dans la brume, et SOUS l'horizon une mer de nuages (ou un
+         océan qui scintille, selon le décor) : le parcours ne flotte plus dans le vide. Tout est calculé ici, sans un triangle de plus. */
+      float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * bruit(p); p = p * 2.03 + vec2(17.3, 9.1); a *= 0.5; } return s * 1.0667; }
       void main() {
-        vec3 d = normalize(vD); float h = d.y;
+        vec3 d = normalize(vD); float h = d.y, hh = max(h, 0.0), s = max(dot(d, uSol), 0.0), lueur = 0.0, jour = 1.0 - uNuit;
+        vec3 dore = vec3(1.0, 0.93, 0.76);
+        vec3 c = mix(mix(uC2, uC1, smoothstep(0.0, 0.22, hh)), uC0, smoothstep(0.15, 0.8, hh));
+        c += dore * (pow(s, 5.0) * 0.12 + pow(s, 40.0) * 0.2) * (1.0 - 0.7 * uNuit);
+        float disque = smoothstep(0.99905, 0.9994, s);
+        if (uNuit > 0.5) {
+          vec3 g = floor(d * 110.0); float e = fract(sin(dot(g, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+          float et = step(0.9935, e) * smoothstep(0.02, 0.25, h) * (0.65 + 0.35 * sin(uT * 2.0 + e * 400.0));
+          c += vec3(0.9, 0.95, 1.0) * et; lueur += et * 0.5;
+          c = mix(c, vec3(0.94, 0.96, 1.0), disque * 0.95); c += vec3(0.45, 0.55, 0.9) * pow(s, 90.0) * 0.3; lueur += disque * 0.6;
+        } else { c += dore * (disque * 1.2 + pow(s, 400.0) * 0.5); lueur += disque + pow(s, 150.0) * 0.5; }
+        if (h > 0.0) {
+          vec2 p = d.xz / (h + 0.16);
+          float n1 = fbm(p * 1.1 + vec2(uT * 0.010, uT * 0.004)), n2 = fbm(p * 0.45 + vec2(-uT * 0.006, uT * 0.003) + 7.0);
+          float bord = smoothstep(0.0, 0.2, h), v1 = smoothstep(0.55, 0.82, n1) * bord * 0.5, v2 = smoothstep(0.5, 0.7, n2) * bord * 0.85;
+          vec3 nu = uNu * (1.0 - 0.3 * uNuit), clair = nu + dore * pow(s, 6.0) * 0.3 * jour, sombre = mix(nu, c, 0.5) * 0.92;
+          c = mix(c, mix(sombre, clair, smoothstep(0.52, 0.86, n2)), v2);
+          c = mix(c, clair, v1);
+          lueur *= 1.0 - max(v1, v2);
+          vec2 az = normalize(d.xz + vec2(1e-5, 0.0));
+          float m1 = 0.02 + 0.085 * fbm(az * 2.2 + 3.0), m2 = 0.01 + 0.05 * fbm(az * 4.3 + 11.0);
+          float k1 = 1.0 - smoothstep(m1 - 0.004, m1, h), k2 = 1.0 - smoothstep(m2 - 0.003, m2, h);
+          c = mix(c, mix(uBrumeC, mix(uBrumeC, uC0, 0.42), clamp(h / m1, 0.0, 1.0)), k1);
+          c = mix(c, mix(uBrumeC, mix(uBrumeC, uC0 * 0.72, 0.62), clamp(h / m2, 0.0, 1.0)), k2);
+          lueur *= 1.0 - max(k1, k2);
+        } else {
+          float t = (uBas - uCam.y) / min(h, -0.0001), loin = 1.0 - exp(-max(t, 0.0) * 0.0011);
+          vec2 P = uCam.xz + d.xz * t; vec3 m;
+          if (uMer > 0.5) {
+            vec2 q = P * 0.022 + vec2(uT * 0.03, uT * 0.017);
+            float a = fbm(q), ax = fbm(q + vec2(0.6, 0.0)), az = fbm(q + vec2(0.0, 0.6));
+            vec3 n = normalize(vec3((a - ax) * 1.7, 1.0, (a - az) * 1.7)), r = reflect(d, n);
+            float fr = pow(1.0 - max(-h, 0.0), 4.0), ec = pow(max(dot(r, uSol), 0.0), 80.0);
+            m = mix(uMerC * (0.72 + 0.56 * a), mix(uC1, uC0, clamp(r.y, 0.0, 1.0)), 0.22 + 0.6 * fr) + dore * ec * 1.3 * jour;
+            lueur = ec * jour;
+          } else {
+            vec2 q = P * 0.0065 + vec2(uT * 0.004, uT * 0.002);
+            float a = fbm(q), b = fbm(q + uSol.xz * 0.3), l = clamp(0.6 + (a - b) * 3.0, 0.0, 1.0);
+            vec3 nu = uNu * (1.0 - 0.3 * uNuit);
+            m = mix(mix(nu, uC0, 0.36) * 0.86, nu * 1.03, l);
+            m = mix(m, mix(uC1, uC0, 0.55) * (1.0 - 0.25 * uNuit), (1.0 - smoothstep(0.3, 0.5, a)) * 0.55);
+            lueur = 0.0;
+          }
+          c = mix(m, mix(uC2, uBrumeC, smoothstep(0.0, -0.1, h)), loin);
+          lueur *= 1.0 - loin;
+        }
+        gl_FragColor = vec4(c, clamp(lueur, 0.0, 1.0));
+      }
+      #else
+      void main() {        vec3 d = normalize(vD); float h = d.y;
         vec3 c = h > 0.0 ? mix(mix(uC2, uC1, smoothstep(0.0, 0.22, h)), uC0, smoothstep(0.15, 0.8, h)) : mix(uC2, uBrumeC, smoothstep(0.0, -0.25, h));
         float s = max(dot(d, uSol), 0.0);
         if (h > 0.03) {                                             // voiles de nuages très hauts, qui glissent lentement
@@ -4097,8 +4267,79 @@ const RENDU = (function () {
         }
         c += (1.0 - uNuit * 0.6) * (vec3(1.0, 0.96, 0.82) * smoothstep(0.9993, 0.9997, s) * 0.9 + vec3(1.0, 0.93, 0.75) * (pow(s, 220.0) * 0.5 + pow(s, 12.0) * 0.2));
         if (uNuit > 0.5) { vec3 g = floor(d * 90.0); float e = fract(sin(dot(g, vec3(12.9898, 78.233, 37.719))) * 43758.5453); c += vec3(step(0.992, e) * smoothstep(0.02, 0.2, h) * 0.8); }
-        gl_FragColor = vec4(c, 1.0);
-      }`, ['aP']);
+        gl_FragColor = vec4(c, 0.0);
+      }
+      #endif`, ['aP'], riche ? '#define RICHE\n' : '');
+    // chaîne d'image : quatre petits programmes plein écran (un échec de compilation ou de texture : on s'en passe)
+    effetsPossibles = false;
+    try {
+      const VE = `attribute vec2 aP; varying vec2 vT; void main() { vT = aP * 0.5 + 0.5; gl_Position = vec4(aP, 0.0, 1.0); }`;
+      pClair = prog(VE, `uniform sampler2D uS; uniform vec2 uPx; uniform float uSeuil; varying vec2 vT;
+        void main() {
+          vec3 c = (texture2D(uS, vT + uPx * vec2(-1.0, -1.0)).rgb + texture2D(uS, vT + uPx * vec2(1.0, -1.0)).rgb + texture2D(uS, vT + uPx * vec2(-1.0, 1.0)).rgb + texture2D(uS, vT + uPx * vec2(1.0, 1.0)).rgb) * 0.25;
+          float a = (texture2D(uS, vT + uPx * vec2(-1.0, -1.0)).a + texture2D(uS, vT + uPx * vec2(1.0, -1.0)).a + texture2D(uS, vT + uPx * vec2(-1.0, 1.0)).a + texture2D(uS, vT + uPx * vec2(1.0, 1.0)).a) * 0.25;
+          gl_FragColor = vec4(c * a * uSeuil, 1.0);                 // la quatrième composante de la scène : ce qui rayonne (soleil, reflets, surfaces très claires)
+        }`, ['aP']);
+      pFlou = prog(VE, `uniform sampler2D uS; uniform vec2 uDir; varying vec2 vT;
+        void main() {
+          vec3 c = texture2D(uS, vT).rgb * 0.227027;
+          c += (texture2D(uS, vT + uDir * 1.3846).rgb + texture2D(uS, vT - uDir * 1.3846).rgb) * 0.316216;
+          c += (texture2D(uS, vT + uDir * 3.2308).rgb + texture2D(uS, vT - uDir * 3.2308).rgb) * 0.070270;
+          gl_FragColor = vec4(c, 1.0);
+        }`, ['aP']);
+      /* occlusion ambiante d'écran, à demi-taille : là où un point est en retrait de ses voisins (pied d'un obstacle, coin, creux, sous un
+         personnage), la lumière du ciel arrive moins. On compare la profondeur du point à celle de six paires de voisins opposés : sur
+         une surface plane les deux écarts s'annulent, dans un creux ils s'ajoutent. Demande la texture de profondeur (sinon on s'en passe). */
+      pCreux = prog(VE, `uniform sampler2D uS; uniform vec2 uR; varying vec2 vT;
+        float prof(vec2 t) { return 450.0 / (900.25 - (2.0 * texture2D(uS, t).r - 1.0) * 899.75); }
+        void main() {
+          float zc = prof(vT);
+          if (zc > 110.0) { gl_FragColor = vec4(1.0); return; }
+          vec2 g = floor(mod(gl_FragCoord.xy, 4.0)); float ang = (g.x * 0.25 + g.y * 0.0625) * 3.14159, occ = 0.0;
+          vec2 r = min(uR / zc, vec2(0.09));
+          for (int i = 0; i < 6; i++) {
+            float a = ang + float(i) * 0.5236, k = 0.3 + 0.7 * fract(float(i) * 0.618 + g.y * 0.25);
+            vec2 o = vec2(cos(a), sin(a)) * r * k;
+            float d1 = zc - prof(vT + o), d2 = zc - prof(vT - o);
+            d1 *= 1.0 - smoothstep(0.3, 0.8, d1); d2 *= 1.0 - smoothstep(0.3, 0.8, d2);      // un objet loin devant (un ruban, un personnage) ne fait pas d'ombre ici : son effet s'éteint en douceur de 0,3 à 0,8 m
+            occ += clamp((d1 + d2 - 0.012 * zc) / 0.5, 0.0, 1.0);
+          }
+          gl_FragColor = vec4(vec3(1.0 - occ / 6.0), 1.0);
+        }`, ['aP']);
+      pFin = prog(VE, `uniform sampler2D uS, uB1, uB2, uA; uniform float uHalo, uVig, uCreux; uniform vec2 uPa; varying vec2 vT;
+        void main() {
+          vec3 c = texture2D(uS, vT).rgb;
+          if (uCreux > 0.0) {                                       // l'occlusion, moyennée sur 4 × 4 points exactement (quatre lectures posées sur les coins des points : son tramage disparaît)
+            vec2 q = floor(vT / uPa + 0.5) * uPa;
+            float ao = (texture2D(uA, q + uPa * vec2(-1.0, -1.0)).r + texture2D(uA, q + uPa * vec2(1.0, -1.0)).r + texture2D(uA, q + uPa * vec2(-1.0, 1.0)).r + texture2D(uA, q + uPa * vec2(1.0, 1.0)).r) * 0.25;
+            c *= mix(vec3(1.0), vec3(ao * ao) * vec3(0.94, 0.97, 1.06) + vec3(0.0, 0.0, 0.0), uCreux) + (1.0 - ao) * vec3(0.05, 0.07, 0.14) * uCreux;
+          }
+          c += (texture2D(uB1, vT).rgb * 0.55 + texture2D(uB2, vT).rgb * 0.75) * uHalo;       // halo des zones claires
+          vec3 e = max(c - 0.72, 0.0); c = min(c, 0.72) + 0.28 * (1.0 - exp(-e / 0.28));      // les clairs s'arrondissent au lieu de saturer
+          c = mix(c, c * c * (3.0 - 2.0 * c), 0.3);                                           // un peu plus de contraste
+          float g = dot(c, vec3(0.299, 0.587, 0.114)); c = max(mix(vec3(g), c, 1.2), 0.0);    // couleurs un peu plus riches
+          vec2 q = (vT - 0.5) * vec2(1.0, 0.86); c *= 1.0 - uVig * smoothstep(0.4, 0.86, length(q));      // coins légèrement assombris
+          gl_FragColor = vec4(c, 1.0);
+        }`, ['aP']);
+      pLisse = prog(VE, `uniform sampler2D uS; uniform vec2 uPx; varying vec2 vT;
+        void main() {                                             // lissage des bords (FXAA court)
+          vec3 L = vec3(0.299, 0.587, 0.114);
+          vec3 cM = texture2D(uS, vT).rgb;
+          float nw = dot(texture2D(uS, vT + vec2(-1.0, -1.0) * uPx).rgb, L), ne = dot(texture2D(uS, vT + vec2(1.0, -1.0) * uPx).rgb, L),
+            sw = dot(texture2D(uS, vT + vec2(-1.0, 1.0) * uPx).rgb, L), se = dot(texture2D(uS, vT + vec2(1.0, 1.0) * uPx).rgb, L), m = dot(cM, L);
+          float lmin = min(m, min(min(nw, ne), min(sw, se))), lmax = max(m, max(max(nw, ne), max(sw, se)));
+          vec2 dir = vec2(-((nw + ne) - (sw + se)), (nw + sw) - (ne + se));
+          float red = max((nw + ne + sw + se) * 0.03125, 0.0078125), inv = 1.0 / (min(abs(dir.x), abs(dir.y)) + red);
+          dir = clamp(dir * inv, vec2(-8.0), vec2(8.0)) * uPx;
+          vec3 a = 0.5 * (texture2D(uS, vT + dir * (1.0 / 3.0 - 0.5)).rgb + texture2D(uS, vT + dir * (2.0 / 3.0 - 0.5)).rgb);
+          vec3 b = a * 0.5 + 0.25 * (texture2D(uS, vT - dir * 0.5).rgb + texture2D(uS, vT + dir * 0.5).rgb);
+          float lb = dot(b, L);
+          gl_FragColor = vec4(lb < lmin || lb > lmax ? a : b, 1.0);
+        }`, ['aP']);
+      extProf = gl.getExtension('WEBGL_depth_texture');
+      effetsPossibles = true;
+    } catch (e) { effetsPossibles = false; }
+    effets = effetsPossibles && riche; occlusion = effets && !!extProf;
     // ombres portées : la profondeur vue du soleil, rangée dans une image (4 nombres de 8 bits : marche partout)
     ombresPossibles = false;
     try {
@@ -4231,7 +4472,7 @@ const RENDU = (function () {
     gl.bufferData(gl.ARRAY_BUFFER, plat.f.subarray(0, plat.n * NP), gl.DYNAMIC_DRAW);
     attributs(3);
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, NP * 4, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, NP * 4, 12); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, NP * 4, 28);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
     gl.drawArrays(gl.TRIANGLES, 0, plat.n);
     gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
     plat.n = 0;
@@ -4392,8 +4633,8 @@ const RENDU = (function () {
     return englobe(tampon(v, idx), v);
   }
   function monde(Wn) {
-    for (const b of blocs.concat(decor, ballons)) { gl.deleteBuffer(b.vb); gl.deleteBuffer(b.ib); }
-    blocs = []; decor = []; ballons = []; surfaces = []; vents = []; ventilos = []; part.length = 0;
+    for (const b of blocs.concat(decor, decor2, ballons)) { gl.deleteBuffer(b.vb); gl.deleteBuffer(b.ib); }
+    blocs = []; decor = []; decor2 = []; ballons = []; surfaces = []; vents = []; ventilos = []; part.length = 0;
     W = Wn; pal = W.visu.pal;
     for (const bl of W.visu.blocs) { const o = tampon(bl.v, bl.i); o.cx = bl.cx; o.cy = bl.cy; o.cz = bl.cz; o.rad = bl.rad; blocs.push(o); }
     cibles = [];
@@ -4405,6 +4646,7 @@ const RENDU = (function () {
     // mer de nuages sous le parcours et nuages au loin (boules lisses, par paquets)
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (let i = 0; i < W.gn; i++) { x0 = Math.min(x0, W.gx[i]); x1 = Math.max(x1, W.gx[i]); z0 = Math.min(z0, W.gz[i]); z1 = Math.max(z1, W.gz[i]); y0 = Math.min(y0, W.gy[i]); y1 = Math.max(y1, W.gy[i]); }
+    bas = y0 - 62;                                                // la mer de nuages (ou l'océan) du ciel détaillé : loin sous le point le plus bas du parcours
     graine = 12345 + W.gn;
     const nu = pal.nuages, paquets = {};
     const nb = Math.round(((x1 - x0 + 500) * (z1 - z0 + 500)) / 5200);
@@ -4435,13 +4677,112 @@ const RENDU = (function () {
       const R = 6 + hz() * 6, o = montgolfiere(cx, y0 + 8 + hz() * (y1 - y0 + 42), cz, R, VIFS[Math.floor(hz() * VIFS.length)], hz() < 0.6 ? [0.97, 0.96, 0.93] : VIFS[Math.floor(hz() * VIFS.length)]);
       o.ph = hz() * 6.28; o.amp = 0.8 + hz() * 1.2; ballons.push(o); q++;
     }
+    habillage(x0, x1, z0, z1, y0);
+  }
+  /* L'habillage du parcours (demande du 15.12.2026 : « améliorer grandement les graphismes ») : rien que du dessin, aucune collision, et
+     toujours HORS du passage. Des piliers sous la piste, qui descendent jusqu'à la mer de nuages (le parcours ne flotte plus dans le
+     vide) ; des mâts à fanion de chaque côté, reliés par des guirlandes ; des îles au loin. Tout est placé à partir du guide du
+     parcours, avec le hasard à graine du dessin : le même décor chez tout le monde. Jamais de texte. */
+  function anneaux(v, idx, x, z, ys, rs, cols, seg) {             // un fût fait d'anneaux (du haut vers le bas), une couleur par anneau
+    for (let j = 0; j < ys.length - 1; j++) {
+      const pente = (rs[j + 1] - rs[j]) / Math.max(0.01, Math.abs(ys[j] - ys[j + 1])), l = Math.sqrt(1 + pente * pente);
+      for (let i = 0; i < seg; i++) {
+        const base = v.length / NS;
+        for (const q of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]) { const a = q[0] / seg * 6.2832, ca = Math.cos(a), sa = Math.sin(a), c = cols[q[1]]; v.push(x + ca * rs[q[1]], ys[q[1]], z + sa * rs[q[1]], ca / l, pente / l, sa / l, c[0], c[1], c[2], -1000, 0, 0); }
+        idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+      }
+    }
+  }
+  function habillage(x0, x1, z0, z1, y0) {
+    if (!N || !W.gs) return;
+    const paquets = {}, lot2 = (x, z) => { const cle = Math.floor(x / 200) + ':' + Math.floor(z / 200); return paquets[cle] || (paquets[cle] = { v: [], i: [] }); };
+    const mel = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    const fond = pal.mer ? mel(pal.mer, pal.brume, 0.35) : pal.nuages, fut = mel(pal.pilier || [0.3, 0.33, 0.4], [1, 1, 1], 0.12), clair = pal.mur || [0.95, 0.95, 0.95], accent = pal.bord || [0.9, 0.3, 0.4];
+    const objets = W.visu.objets.filter(o => o.t === 'pancarte' || o.t === 'banniere'), mobiles = W.dy || [];
+    // la place est-elle libre de tout obstacle qui bouge et loin des pancartes ?
+    const libre = (x, y, z, r) => {
+      for (const b of mobiles) if (x > b.sminx - r && x < b.smaxx + r && z > b.sminz - r && z < b.smaxz + r && y + 5 > b.sminy && y - 2 < b.smaxy) return false;
+      for (const o of objets) { const dx = o.c[0] - x, dz = o.c[2] - z; if (dx * dx + dz * dz < (o.w / 2 + 2.5) * (o.w / 2 + 2.5)) return false; }
+      return true;
+    };
+    const sur = i => { const t = W.gs[i]; return t; };
+    stats.piliers = 0; stats.mats = 0; stats.refus = [0, 0, 0, 0, 0, 0];
+    // piliers : tous les 27 m environ, là où le guide est sur du sol fixe et où rien d'autre ne passe dessous
+    let suivant = 9;
+    for (let i = 1; i < W.gn - 2; i++) {
+      if (sur(i) < suivant) continue;
+      const x = W.gx[i], z = W.gz[i], sol = N.solSous(W, x, W.gy[i] + 0.6, z, 0);
+      if (W.gb[i] || !(sol > W.gy[i] - 1.2) || W.gw[i] < 1.1) continue;
+      if (N.solSous(W, x, sol - 2.2, z, 0) > -1e8 || !libre(x, sol - 3, z, 1.2)) continue;      // un autre étage, un obstacle dessous : pas de pilier ici
+      suivant = sur(i) + 24 + hz() * 6; stats.piliers++;
+      const P = lot2(x, z), r = Math.min(1.25, Math.max(0.6, W.gw[i] * 0.34)), h0 = sol - 0.25, hb = Math.min(bas, h0 - 12), H = h0 - hb;
+      anneaux(P.v, P.i, x, z, [h0, h0 - 0.55, h0 - 1.5, h0 - 1.75, h0 - 2.0, h0 - H * 0.55, hb], [r * 2.3, r * 2.1, r * 1.12, r * 1.28, r, r * 0.9, r * 0.84],
+        [clair, clair, fut, accent, fut, mel(fut, fond, 0.35), fond], 10);
+    }
+    // mâts à fanion, un côté puis l'autre, et guirlandes entre deux mâts voisins du même côté
+    const dernier = [null, null]; let cote = 0, kf = 0; suivant = 16;
+    for (let i = 1; i < W.gn - 2; i++) {
+      if (sur(i) < suivant || sur(i) > W.total - 14) continue;
+      suivant = sur(i) + 6.5 + hz() * 1.5; cote = 1 - cote;
+      const sg = cote ? 1 : -1, y = W.gy[i];
+      let lb = W.gw[i] + 0.3;                                      // le vrai bord de la dalle : on s'écarte du guide jusqu'à ne plus avoir de sol dessous
+      while (lb < W.gw[i] + 4 && N.solSous(W, W.gx[i] + W.grx[i] * lb * sg, y + 6, W.gz[i] + W.grz[i] * lb * sg, 0) > y - 4) lb += 0.25;
+      const lat = (lb + 0.22) * sg, x = W.gx[i] + W.grx[i] * lat, z = W.gz[i] + W.grz[i] * lat;
+      const bord = N.solSous(W, W.gx[i] + W.grx[i] * (W.gw[i] - 0.5) * sg, y + 0.6, W.gz[i] + W.grz[i] * (W.gw[i] - 0.5) * sg, 0);
+      const refus = W.gb[i] ? 0 : (W.gf[i] & 24) ? 1 : !(bord > y - 1.2) ? 2 : Math.abs(W.gty[i]) > 0.3 ? 3 : N.solSous(W, x, y + 6, z, 0) > y - 4 ? 4 : !libre(x, y, z, 1.6) ? 5 : -1;
+      if (refus >= 0) { stats.refus[refus]++; dernier[cote] = null; continue; }
+      stats.mats++;
+      const P = lot2(x, z), col = VIFS[(kf++ * 3 + (W.gn & 7)) % VIFS.length], haut = y + 3.5;
+      anneaux(P.v, P.i, x, z, [haut, y - 0.7], [0.055, 0.075], [clair, clair], 5);
+      anneaux(P.v, P.i, x, z, [haut + 0.24, haut + 0.12, haut], [0.02, 0.13, 0.02], [accent, accent, accent], 6);            // pomme du mât
+      anneaux(P.v, P.i, x - W.grx[i] * 0.22 * sg, z - W.grz[i] * 0.22 * sg, [y - 0.3, y - 0.55], [0.3, 0.26], [fut, fut], 6);     // l'attache au flanc de la piste
+      // le fanion : un triangle des deux côtés, tourné vers l'arrière de la piste
+      const tx = -W.gtx[i], tz = -W.gtz[i], f = (a, b, c, co) => { const base = P.v.length / NS; for (const q of [a, b, c]) P.v.push(q[0], q[1], q[2], 0.25 * sg * W.grx[i], 0.93, 0.25 * sg * W.grz[i], co[0], co[1], co[2], -1000, 0, 0); P.i.push(base, base + 1, base + 2, base, base + 2, base + 1); };
+      f([x, haut - 0.08, z], [x, haut - 0.78, z], [x + tx * 1.15, haut - 0.5, z + tz * 1.15], col);
+      const d = dernier[cote];
+      if (d && Math.hypot(d.x - x, d.z - z) < 21 && Math.abs(d.y - haut) < 2.5) {       // guirlande : une corde qui pend, des petits triangles de couleur
+        const n = 15, pt = k => { const u = k / n, c = 4 * u * (1 - u); return [d.x + (x - d.x) * u, d.y + (haut - d.y) * u - 0.1 - c * 0.8, d.z + (z - d.z) * u]; };
+        for (let k = 0; k < n; k++) {
+          const a = pt(k), b = pt(k + 1);
+          f([a[0], a[1] + 0.03, a[2]], [a[0], a[1] - 0.03, a[2]], [b[0], b[1], b[2]], clair);
+          if (k > 0) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; f(a, b, [m[0], m[1] - 0.36, m[2]], VIFS[(k + kf) % VIFS.length]); }
+        }
+      }
+      dernier[cote] = { x, y: haut, z };
+    }
+    for (const cle in paquets) { const P = paquets[cle]; if (P.i.length && P.v.length / NS < 65000) decor2.push(englobe(tampon(P.v, P.i), P.v)); }
+    // îles au loin : un dessus d'herbe, un dessous de roche, quelques-unes avec un arbre rond
+    const nbI = 7 + Math.floor(hz() * 4), V = [], I = [];
+    for (let q = 0, essais = 0; q < nbI && essais < 120; essais++) {
+      const a = hz() * 6.2832, dist = 150 + hz() * 260, cx = (x0 + x1) / 2 + Math.cos(a) * ((x1 - x0) / 2 + dist), cz = (z0 + z1) / 2 + Math.sin(a) * ((z1 - z0) / 2 + dist);
+      const R = 16 + hz() * 26, cy = y0 - 25 + hz() * 70, herbe = pal.nuit ? [0.16, 0.3, 0.32] : mel([0.42, 0.72, 0.36], pal.sol2 || [0.5, 0.8, 0.4], 0.25), roche = pal.nuit ? [0.15, 0.16, 0.3] : mel([0.5, 0.42, 0.36], pal.cote || [0.5, 0.4, 0.3], 0.4);
+      for (const tr of ICO) {
+        const base = V.length / NS;
+        for (const p of tr) {
+          const dessus = p[1] > 0, yy = dessus ? p[1] * 0.2 : p[1] * (1.25 + 0.5 * Math.sin(p[0] * 5 + p[2] * 3 + q)), k = dessus ? 1 : 0.75 + 0.25 * (1 + p[1]), c = dessus ? herbe : roche;
+          const ny = dessus ? 1.6 : p[1] * 0.5, nl = Math.sqrt(p[0] * p[0] + ny * ny + p[2] * p[2]) || 1;
+          V.push(cx + p[0] * R, cy + yy * R, cz + p[2] * R, p[0] / nl, ny / nl, p[2] / nl, c[0] * k, c[1] * k, c[2] * k, -1000, 0, 0);
+        }
+        I.push(base, base + 1, base + 2);
+      }
+      if (hz() < 0.7) {                                            // un arbre : un tronc, une boule de feuilles
+        const ax = cx + (hz() - 0.5) * R * 0.6, az = cz + (hz() - 0.5) * R * 0.6, ay = cy + R * 0.16, hh = R * 0.42, tronc = [0.45, 0.3, 0.18], feuille = pal.nuit ? [0.14, 0.34, 0.3] : [0.3, 0.62, 0.3];
+        anneaux(V, I, ax, az, [ay + hh, ay], [R * 0.035, R * 0.05], [tronc, tronc], 5);
+        for (const tr of ICO) { const base = V.length / NS; for (const p of tr) { const k = 0.8 + 0.2 * p[1]; V.push(ax + p[0] * hh * 0.55, ay + hh * 1.2 + p[1] * hh * 0.5, az + p[2] * hh * 0.55, p[0], p[1], p[2], feuille[0] * k, feuille[1] * k, feuille[2] * k, -1000, 0, 0); } I.push(base, base + 1, base + 2); }
+      }
+      q++;
+    }
+    if (I.length) decor.push(englobe(tampon(V, I), V));
   }
 
   /* ---------------------------------------------------------------- particules */
   /* sorte : 'poussiere', 'etoile', 'confetti', 'trainee', 'goutte' ; n grains autour du point */
   const CONF = [[0.95, 0.3, 0.4], [1, 0.8, 0.2], [0.3, 0.7, 1], [0.4, 0.9, 0.5], [0.85, 0.4, 0.9]];
   function eclat(sorte, x, y, z, n, col) {
-    for (let i = 0; i < n && part.length < 520; i++) {
+    // avec les effets riches, les éclats sont plus généreux (poussière, étoiles, confettis) et on en garde davantage à la fois
+    const max = riche ? 1500 : 520;
+    if (riche && sorte !== 'trainee' && sorte !== 'goutte') n = Math.ceil(n * (sorte === 'confetti' ? 1.8 : 1.6));
+    for (let i = 0; i < n && part.length < max; i++) {
       const a = Math.random() * 6.2832;
       if (sorte === 'poussiere') { const v = 1 + Math.random() * 1.6; part.push({ x, y: y + 0.1, z, vx: Math.cos(a) * v, vy: 0.5 + Math.random(), vz: Math.sin(a) * v, t: 0, d: 0.55, g: 0.6, s: 0.2, c: col || [0.97, 0.95, 0.9], grossit: 2.2, al: 0.55, rond: true }); }
       else if (sorte === 'confetti') { const v = 2.5 + Math.random() * 4; part.push({ x, y: y + 0.9, z, vx: Math.cos(a) * v, vy: 3 + Math.random() * 5, vz: Math.sin(a) * v, t: 0, d: 1.7, g: 10, s: 0.09 + Math.random() * 0.05, c: col || CONF[i % 5], grossit: 0, al: 1, rond: false, tourne: 6 + Math.random() * 10 }); }
@@ -4457,6 +4798,65 @@ const RENDU = (function () {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * echelle;
     const w = Math.max(160, Math.round(cv.clientWidth * dpr)), h = Math.max(90, Math.round(cv.clientHeight * dpr));
     if (w !== largeur || h !== hauteur) { cv.width = largeur = w; cv.height = hauteur = h; }
+  }
+  /* les textures où la chaîne d'image dessine : la scène (avec sa profondeur), l'image finie, deux paires pour le halo (quart, huitième) */
+  function cible(w, h, prof) {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    let rb = null, tp = null;
+    if (prof) {
+      if (extProf) {                                               // profondeur fine (24 bits ou plus), lisible ensuite comme une texture
+        tp = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tp);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tp, 0);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, null, 0); gl.deleteTexture(tp); tp = null; extProf = null; }
+      }
+      if (!tp) {                                                   // sinon un tampon de profondeur ordinaire (24 bits avec le pochoir)
+        rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_STENCIL, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, rb);
+      }
+    }
+    return { f, t, rb, tp, w, h, ok: gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE };
+  }
+  function libereCible(c) { if (!c) return; gl.deleteFramebuffer(c.f); gl.deleteTexture(c.t); if (c.rb) gl.deleteRenderbuffer(c.rb); if (c.tp) gl.deleteTexture(c.tp); }
+  function ciblesImage(w, h) {
+    if (cib && cib.w === w && cib.h === h) return true;
+    if (cib) for (const k of ['scene', 'fin', 'a1', 'b1', 'a2', 'b2', 'ao']) libereCible(cib[k]);
+    const w4 = Math.max(8, w >> 2), h4 = Math.max(8, h >> 2), w8 = Math.max(4, w >> 3), h8 = Math.max(4, h >> 3);
+    cib = { w, h, scene: cible(w, h, true), fin: cible(w, h, false), a1: cible(w4, h4, false), b1: cible(w4, h4, false), a2: cible(w8, h8, false), b2: cible(w8, h8, false), ao: cible(Math.max(8, w >> 1), Math.max(8, h >> 1), false) };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    for (const k of ['scene', 'fin', 'a1', 'b1', 'a2', 'b2', 'ao']) if (!cib[k].ok) { effetsPossibles = false; effets = false; return false; }
+    if (!cib.scene.tp) occlusion = false;
+    return true;
+  }
+  /* la fin de l'image : zones claires → flou (quart puis huitième) → composition (halo, tons, couleurs, vignettage) → lissage → écran */
+  function finir() {
+    const S = cib.scene, tri = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const vers = (P, c) => { gl.bindFramebuffer(gl.FRAMEBUFFER, c ? c.f : null); gl.viewport(0, 0, c ? c.w : largeur, c ? c.h : hauteur); gl.useProgram(P.p); gl.uniform1i(P.u.uS, 0); };
+    gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vCiel); attributs(1); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    vers(pClair, cib.a1); gl.bindTexture(gl.TEXTURE_2D, S.t); gl.uniform2f(pClair.u.uPx, 1 / S.w, 1 / S.h); gl.uniform1f(pClair.u.uSeuil, pal.nuit ? 1.25 : 1); tri();
+    vers(pFlou, cib.b1); gl.bindTexture(gl.TEXTURE_2D, cib.a1.t); gl.uniform2f(pFlou.u.uDir, 1 / cib.a1.w, 0); tri();
+    vers(pFlou, cib.a1); gl.bindTexture(gl.TEXTURE_2D, cib.b1.t); gl.uniform2f(pFlou.u.uDir, 0, 1 / cib.a1.h); tri();
+    vers(pFlou, cib.a2); gl.bindTexture(gl.TEXTURE_2D, cib.a1.t); gl.uniform2f(pFlou.u.uDir, 1 / cib.a2.w, 0); tri();
+    vers(pFlou, cib.b2); gl.bindTexture(gl.TEXTURE_2D, cib.a2.t); gl.uniform2f(pFlou.u.uDir, 0, 1 / cib.a2.h); tri();
+    const creux = occlusion && !!S.tp;
+    if (creux) { vers(pCreux, cib.ao); gl.bindTexture(gl.TEXTURE_2D, S.tp); gl.uniform2f(pCreux.u.uR, 0.6 / (2 * cam.tanx), 0.6 / (2 * cam.tany)); tri(); }
+    vers(pFin, cib.fin); gl.bindTexture(gl.TEXTURE_2D, S.t);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, cib.ao.t); gl.uniform1i(pFin.u.uA, 3); gl.uniform1f(pFin.u.uCreux, creux ? 0.85 : 0); gl.uniform2f(pFin.u.uPa, 1 / cib.ao.w, 1 / cib.ao.h);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cib.a1.t); gl.uniform1i(pFin.u.uB1, 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cib.b2.t); gl.uniform1i(pFin.u.uB2, 2);
+    gl.activeTexture(gl.TEXTURE0); gl.uniform1f(pFin.u.uHalo, pal.nuit ? 0.95 : 0.6); gl.uniform1f(pFin.u.uVig, 0.24); tri();
+    vers(pLisse, null); gl.bindTexture(gl.TEXTURE_2D, cib.fin.t); gl.uniform2f(pLisse.u.uPx, 1 / cib.w, 1 / cib.h); tri();
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.CULL_FACE);
+    stats.effets = creux ? 2 : 1;
   }
   const PR = new Float32Array(16), VU = new Float32Array(16), ZERO = [0, 0, 0];
   let foyer = [0, 0, 0];
@@ -4582,7 +4982,7 @@ const RENDU = (function () {
   function image(sc) {
     taille();
     const t = sc.t || 0, dt = Math.min(0.1, Math.max(0, t - tPrec)); tPrec = t;
-    stats.blocs = 0; stats.tri = 0; stats.corps = 0; stats.ombres = ombres ? 1 : 0;
+    stats.blocs = 0; stats.tri = 0; stats.corps = 0; stats.ombres = ombres ? 1 : 0; stats.effets = 0;
     const asp = largeur / hauteur, fov = (sc.cam.fov || 62) * Math.PI / 180;
     cam.tany = Math.tan(fov / 2); cam.tanx = cam.tany * asp;
     perspective(PR, fov, asp, 0.25, 900);
@@ -4613,6 +5013,8 @@ const RENDU = (function () {
       gl.enable(gl.CULL_FACE);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
+    const fini = effets && ciblesImage(largeur, hauteur);                // chaîne d'image : la scène est dessinée dans une texture
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fini ? cib.scene.f : null);
     gl.viewport(0, 0, largeur, hauteur);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     // ciel
@@ -4620,7 +5022,8 @@ const RENDU = (function () {
     gl.uniform3f(pCiel.u.uF, cam.fx, cam.fy, cam.fz); gl.uniform3f(pCiel.u.uR, cam.rx, cam.ry, cam.rz); gl.uniform3f(pCiel.u.uU, cam.ux, cam.uy, cam.uz);
     gl.uniform2f(pCiel.u.uTan, cam.tanx, cam.tany);
     gl.uniform3fv(pCiel.u.uC0, pal.ciel[0]); gl.uniform3fv(pCiel.u.uC1, pal.ciel[1]); gl.uniform3fv(pCiel.u.uC2, pal.ciel[2]); gl.uniform3fv(pCiel.u.uBrumeC, pal.brume);
-    gl.uniform3fv(pCiel.u.uSol, lum.sol); gl.uniform1f(pCiel.u.uNuit, pal.nuit ? 1 : 0); gl.uniform1f(pCiel.u.uT, t % 5000); gl.uniform3fv(pCiel.u.uNu, pal.nuit ? [0.2, 0.24, 0.45] : pal.nuages);
+    gl.uniform3fv(pCiel.u.uSol, lum.sol); gl.uniform1f(pCiel.u.uNuit, pal.nuit ? 1 : 0); gl.uniform1f(pCiel.u.uT, t % 5000);
+    if (riche) { gl.uniform3f(pCiel.u.uCam, cam.x, cam.y, cam.z); gl.uniform1f(pCiel.u.uBas, bas); gl.uniform1f(pCiel.u.uMer, pal.mer ? 1 : 0); gl.uniform3fv(pCiel.u.uMerC, pal.mer || pal.brume); } gl.uniform3fv(pCiel.u.uNu, pal.nuit ? [0.2, 0.24, 0.45] : pal.nuages);
     gl.bindBuffer(gl.ARRAY_BUFFER, vCiel); attributs(1);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
@@ -4629,6 +5032,7 @@ const RENDU = (function () {
     uLit(P);
     dessineTampons(blocs, 430, 0.22);
     dessineTampons(decor, 700, 0);
+    dessineTampons(decor2, 380, 0.4);
     for (const b of ballons) { gl.uniform3f(P.u.uDecal, 0, Math.sin(t * 0.35 + b.ph) * b.amp, 0); dessineTampons([b], 700, 0.3); }
     gl.uniform3fv(P.u.uDecal, ZERO);
     dessineLot(false);
@@ -4638,11 +5042,13 @@ const RENDU = (function () {
     gl.uniformMatrix4fv(pTex.u.uVP, false, VP); gl.uniform3f(pTex.u.uCam, cam.x, cam.y, cam.z); gl.uniform1f(pTex.u.uBrume, 0.0000135); gl.uniform3fv(pTex.u.uBrumeC, pal.brume);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(pTex.u.uS, 0);
     gl.disable(gl.CULL_FACE);
+    gl.colorMask(true, true, true, false);                         // (les pancartes ne rayonnent pas : elles doivent rester lisibles)
     if (sc.panneaux) for (const p of sc.panneaux) {
       if (!p.tex || p.sol || !visible(p.c[0], p.c[1], p.c[2], p.w)) continue;
       panneau(p.tex, p.c[0], p.c[1], p.c[2], p.d[0] * p.w / 2, 0, p.d[2] * p.w / 2, 0, p.h / 2, 0, p.teinte || [1, 1, 1, 1]);
     }
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.colorMask(true, true, true, true);
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2);
     for (const s of surfaces) {
       if (!visible(s.x, s.y, s.z, Math.max(s.hx, s.hz) * 1.5)) continue;
@@ -4698,7 +5104,7 @@ const RENDU = (function () {
     videPlat();
     // prénoms au-dessus des têtes (toujours lisibles : par-dessus le décor proche, face à la caméra)
     if (sc.noms && sc.noms.length) {
-      gl.useProgram(pTex.p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+      gl.useProgram(pTex.p); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
       for (const n of sc.noms) {
         if (!n.tex || !visible(n.x, n.y, n.z, 1)) continue;
         const dx = n.x - cam.x, dy = n.y - cam.y, dz = n.z - cam.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -4708,6 +5114,7 @@ const RENDU = (function () {
       }
       gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
     }
+    if (fini) finir();
   }
   /* point du monde → pixel de la page (pour le HUD) ; null derrière la caméra */
   function ecran(x, y, z) {
@@ -4718,7 +5125,9 @@ const RENDU = (function () {
   const API = { init, monde, image, texture, majTexture, libere, eclat, ecran, T3, P3, Q2, som, place, maille, boite, cylindre, boule, bulle, halo, carre, visible, cam, stats,
     get matiere() { return mat; }, set matiere(v) { mat = v; },
     get echelle() { return echelle; }, set echelle(v) { echelle = v; }, get logiciel() { return logiciel; }, get gl() { return gl; },
-    get ombres() { return ombres; }, set ombres(v) { ombres = !!v && ombresPossibles; }, get ombresPossibles() { return ombresPossibles; } };
+    get ombres() { return ombres; }, set ombres(v) { ombres = !!v && ombresPossibles; }, get ombresPossibles() { return ombresPossibles; },
+    get effets() { return effets; }, set effets(v) { effets = !!v && effetsPossibles; }, get effetsPossibles() { return effetsPossibles; }, get riche() { return riche; },
+    get occlusion() { return occlusion && effets; }, set occlusion(v) { occlusion = !!v && effetsPossibles && !!extProf; } };
   return API;
 })();
 if (typeof module !== 'undefined') module.exports = RENDU;
@@ -4726,13 +5135,19 @@ if (typeof module !== 'undefined') module.exports = RENDU;
 </script>
 <script>
 /* ===================== Pagaille : les personnages =====================
-   Des patates à pattes : un gros corps tout rond et lisse, un bonnet de couleur, un masque de ski (pas de gros yeux ronds),
-   des moufles, des petites jambes. Dessinées à chaque image dans le tampon de RENDU (formes lisses, brillantes).
+   Des patates à pattes : un gros corps tout rond et lisse, un bonnet de couleur à revers, un masque de ski (pas de gros yeux
+   ronds : le verre sombre et ses reflets), une ceinture à boucle, des moufles, des petites jambes en baskets. Dessinées à chaque
+   image dans le tampon de RENDU (formes lisses, brillantes), en trois finesses selon la distance.
    Chaque élève choisit la couleur de la combinaison, celle du bonnet, un accessoire de tête et un accessoire de dos.
-   Les robots : la même patate en acier, masque lumineux, petite antenne ; jamais de prénom au-dessus d'eux.
-   PERSOS.dessiner(p, t, distance, dt) : p = { x, y, z, dx, dz, v, vy, sol, mode, tm, plat, colle, tenu, turbo, bouclier, ressort,
-        frein, elan (mauvaise ou bonne réponse : jusqu'à la question suivante), inv, fete, c1, c2, tete, dos, robot }
-   PERSOS.anime(p, dt) : fait avancer la foulée (une fois par image). */
+   Les robots : la même patate en acier, masque lumineux à deux diodes qui clignent, trait de lumière autour du ventre, petite
+   antenne ; jamais de prénom au-dessus d'eux.
+   PERSOS.dessiner(p, t, distance, dt) : p = { x, y, z, dx, dz, v, vy, sol, mode, tm, td, plat, colle, tenu, turbo, bouclier, ressort,
+        frein, elan (mauvaise ou bonne réponse : jusqu'à la question suivante), inv, fete, bonus, c1, c2, tete, dos, robot,
+        grimpe (mode 5, facultatif : de 0 à 1 pendant qu'il se hisse) }
+   PERSOS.anime(p, dt) : fait avancer la foulée, les inclinaisons, la suspension (une fois par image). Il range dans p ce qu'il
+   lui faut (ph, lis, acc, vir, fx, fz, ecr, eti, tomb, sonne, accr, alea, pz, pd, pt, pc…) : ne pas s'en servir ailleurs.
+   Attitudes (p.mode, comme NOYAU.MODE) : 0 debout (repos, course, saut, chute, fête), 1 plongeon, 2 à plat ventre, 3 il se relève,
+   4 renversé (sans salto : il bascule du côté p.td), 5 accroché à un rebord puis il se hisse dessus. */
 const PERSOS = (function () {
   'use strict';
   const R = typeof RENDU !== 'undefined' ? RENDU : null;
@@ -4744,9 +5159,12 @@ const PERSOS = (function () {
   const RGB = COULEURS.map(c => hex(c[1]));
   const ACIER = [0.62, 0.66, 0.72];
   /* numéros de couleur dans les maillages */
-  const C1 = 0, C2 = 1, VERRE = 2, SANGLE = 3, REFLET = 4, GANT = 5, SEMELLE = 6, OR = 7, BLANC = 8, METAL = 9, BOIS = 10, NUAGE = 11;
+  const C1 = 0, C2 = 1, VERRE = 2, SANGLE = 3, REFLET = 4, GANT = 5, SEMELLE = 6, OR = 7, BLANC = 8, METAL = 9, BOIS = 10, NUAGE = 11,
+    BORD = 12, VERRE2 = 13, FLAMME = 14, FLAMME2 = 15, JOYAU = 16, NACRE = 17;
   const FIXES = { verre: [0.07, 0.09, 0.2, 1], sangle: [0.96, 0.96, 0.98, 0.5], reflet: [0.7, 0.86, 1, 1], semelle: [0.16, 0.17, 0.23, 0.35], or: [1, 0.76, 0.16, 0.95], blanc: [0.97, 0.97, 0.99, 0.6],
-    metal: [0.6, 0.64, 0.7, 0.85], bois: [0.74, 0.52, 0.3, 0.3], nuage: [0.36, 0.34, 0.5, 0] };
+    metal: [0.6, 0.64, 0.7, 0.85], bois: [0.74, 0.52, 0.3, 0.3], nuage: [0.36, 0.34, 0.5, 0],
+    verre2: [0.2, 0.28, 0.55, 1], verreR: [0.03, 0.2, 0.24, 1], verreR2: [0.07, 0.42, 0.46, 1], flamme: [1.9, 1.15, 0.3, 0], flamme2: [1.7, 0.45, 0.1, 0], joyau: [0.92, 0.13, 0.22, 1], nacre: [0.8, 0.85, 0.97, 0.7] };
+  const LED = [0.85, 2.1, 2, 1], LAMPE = [1.5, 0.95, 0.2, 1], ETOILES = []; ETOILES[OR] = [1.7, 1.3, 0.25, 0];      // lumières : diodes des robots, bout de leur antenne, étoiles du sonné
   const ORAGE = [0.17, 0.16, 0.27, 0];
   const ROUGE = [0.9, 0.13, 0.15, 0.6], JAUNE = [1, 0.84, 0.16, 0.45], TROGNON = [0.42, 0.3, 0.12, 0.2];
 
@@ -4807,17 +5225,27 @@ const PERSOS = (function () {
 
   /* ---------- la patate ---------- */
   const CY = 0.95, RX = 0.47, RZ = 0.42, HY = 0.62;                // centre du corps, demi-largeur, demi-épaisseur, demi-hauteur
-  const profilCorps = n => { const o = []; for (let j = 0; j <= n; j++) { const w = j / n * Math.PI, s = Math.sin(w); o.push([j === 0 || j === n ? 0 : Math.pow(s, 0.8) * (1 - 0.13 * Math.cos(w)), Math.cos(w) * HY]); } return o; };
   const rayonA = v => { const w = v * Math.PI; return Math.pow(Math.sin(w), 0.8) * (1 - 0.13 * Math.cos(w)); };       // rayon du corps à la « latitude » v
-  function maillages(fin) {
-    const S = fin ? 18 : 9, Rg = fin ? 12 : 6, s2 = fin ? 10 : 6, s3 = fin ? 8 : 5;
-    const M = {};
-    // corps : bonnet (quart du haut) et ceinture de la couleur du bonnet
-    M.corps = joint(rev(profilCorps(Rg), S, RX, RZ, j => (j < Rg * 0.25 || (j >= Rg * 0.67 && j < Rg * 0.75)) ? C2 : C1));
-    // sangle du masque : un anneau qui fait le tour de la tête
-    const v0 = 0.347, v1 = 0.397, e = 1.02;
-    M.sangle = joint(rev([[rayonA(v0) * e, Math.cos(v0 * Math.PI) * HY], [rayonA((v0 + v1) / 2) * e * 1.012, Math.cos((v0 + v1) / 2 * Math.PI) * HY], [rayonA(v1) * e, Math.cos(v1 * Math.PI) * HY]], S, RX, RZ, SANGLE));
-    // masque : un coussin arrondi posé sur le devant de la tête (monture blanche, verre sombre, petit reflet)
+  const hautA = v => Math.cos(v * Math.PI) * HY;                   // hauteur (repère du corps) à la latitude v
+  /* les latitudes des anneaux du corps selon la finesse (toujours un anneau à 0,25 : bord du bonnet, à 0,67 et 0,75 : ceinture) */
+  const LATS = [[0, 0.045, 0.1, 0.17, 0.25, 0.33, 0.42, 0.51, 0.6, 0.67, 0.75, 0.87, 1],
+    [0, 0.07, 0.16, 0.25, 0.34, 0.44, 0.55, 0.67, 0.75, 0.86, 1], [0, 0.1, 0.25, 0.4, 0.55, 0.67, 0.75, 0.88, 1]];
+  /* Trois finesses : 0 tout près (moins de 9 m : mon personnage, ses voisins, l'accueil, le podium ; environ 5000 sommets),
+     1 près (jusqu'à 30 m ; environ 3000), 2 loin (environ 1300). */
+  function maillages(niv) {
+    const fin = niv < 2, S = [18, 12, 9][niv], s2 = [8, 6, 5][niv], s3 = [8, 6, 5][niv], rb = [4, 3, 3][niv];
+    const M = {}, L = LATS[niv];
+    // corps : bonnet (quart du haut) et bande de la ceinture de la couleur du bonnet
+    M.corps = joint(rev(L.map(v => [v <= 0 || v >= 1 ? 0 : rayonA(v), hautA(v)]), S, RX, RZ, j => { const v = (L[j] + L[j + 1]) / 2; return v < 0.25 || (v > 0.67 && v < 0.75) ? C2 : C1; }));
+    // un bourrelet qui fait le tour du corps, de la latitude v0 à v1 (e : son épaisseur, en part du rayon)
+    const anneau = (v0, v1, e, n, coul) => rev(Array.from({ length: n + 1 }, (_, k) => { const v = v0 + (v1 - v0) * k / n; return [rayonA(v) * (1.006 + e * Math.sin(Math.PI * k / n)), hautA(v)]; }), S, RX, RZ, coul);
+    // sangle du masque (elle fait le tour de la tête), revers du bonnet, ceinture et sa boucle dorée
+    M.sangle = joint(anneau(0.347, 0.397, 0.024, 2, SANGLE));
+    M.revers = fin ? joint(anneau(0.218, 0.282, 0.05, 2, BORD)) : new Float32Array(0);
+    const vb = 0.71, zb = rayonA(vb) * RZ * 1.03;
+    M.ceinture = fin ? joint(anneau(0.668, 0.752, 0.032, 2, BORD), tf(boulette(0.075, 0.058, 0.03, s3, 3, OR), tr(0, hautA(vb), zb)), niv === 0 ? tf(boulette(0.04, 0.028, 0.02, 6, 2, BORD), tr(0, hautA(vb), zb + 0.022)) : []) : new Float32Array(0);
+    M.joint = fin ? joint(anneau(0.5, 0.535, 0.014, 2, REFLET)) : new Float32Array(0);      // robots : un trait de lumière autour du ventre
+    // masque : un coussin arrondi posé sur le devant de la tête (monture blanche, verre sombre, reflets)
     const coussin = (A0, dv, vc, h, coul, nu, nv, da) => {
       const P = [], pos = (i, j) => {
         const sx = -1 + 2 * i / nu, t = -1 + 2 * j / nv, A = A0 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 2.6)), 1 / 2.6), a = Math.PI / 2 + (da || 0) + sx * A, v = vc + t * dv, r = rayonA(v);
@@ -4836,26 +5264,41 @@ const PERSOS = (function () {
       for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { o.push(...S7(i, j), ...S7(i + 1, j), ...S7(i + 1, j + 1), ...S7(i, j), ...S7(i + 1, j + 1), ...S7(i, j + 1)); }
       return o;
     };
-    M.masque = joint(coussin(0.98, 0.1, 0.372, 0.04, SANGLE, fin ? 14 : 6, fin ? 8 : 4), coussin(0.84, 0.072, 0.372, 0.068, VERRE, fin ? 14 : 6, fin ? 8 : 4), fin ? coussin(0.2, 0.014, 0.342, 0.073, REFLET, 5, 3, 0.36) : []);
-    // bras : petit boudin, moufle ronde au bout
-    M.bras = joint(rev([[0, 0.02], [0.085, 0], [0.09, -0.12], [0.08, -0.25]], s2, 1, 1, C1), tf(boulette(0.105, 0.115, 0.105, s2, fin ? 5 : 3, GANT), tr(0, -0.31, 0)));
-    // jambe : petit cylindre, chaussure ronde
-    M.jambe = joint(rev([[0.115, 0], [0.105, -0.26]], s2, 1, 1, C1), tf(boulette(0.135, 0.095, 0.2, s2, fin ? 5 : 3, SEMELLE), tr(0, -0.3, 0.055)));
+    const nu = [12, 10, 6][niv], nv = [6, 6, 4][niv], mu = [12, 8, 6][niv], mv = [6, 4, 4][niv];
+    /* le verre : sombre, un grand reflet de ciel en biais (plus clair) et un petit éclat blanc */
+    M.masque = joint(coussin(0.98, 0.1, 0.372, 0.04, SANGLE, mu, mv), coussin(0.84, 0.072, 0.372, 0.068, VERRE, nu, nv),
+      fin ? coussin(0.36, 0.03, 0.343, 0.0712, VERRE2, niv === 0 ? 8 : 6, niv === 0 ? 3 : 2, 0.3) : [], niv === 0 ? coussin(0.22, 0.011, 0.413, 0.0712, VERRE2, 6, 2, -0.42) : [], fin ? coussin(0.13, 0.016, 0.332, 0.08, REFLET, 4, 2, 0.52) : []);
+    /* les yeux lumineux des robots (deux diodes allongées sur le verre) */
+    M.yeux = fin ? joint(coussin(0.17, 0.044, 0.372, 0.079, REFLET, 5, 3, 0.31), coussin(0.17, 0.044, 0.372, 0.079, REFLET, 5, 3, -0.31)) : new Float32Array(0);
+    // bras (de l'épaule, à l'origine, vers le bas) : épaule ronde, manche, revers du poignet, moufle ronde et son pouce
+    M.bras = joint(rev(fin ? [[0, 0.035], [0.062, 0.02], [0.095, -0.03], [0.094, -0.13], [0.082, -0.236]] : [[0, 0.03], [0.09, -0.01], [0.092, -0.12], [0.082, -0.236]], s2, 1, 1, C1),
+      fin ? rev([[0.09, -0.214], [0.106, -0.241], [0.09, -0.268]], s2, 1, 1, BORD) : [],
+      tf(boulette(0.108, 0.12, 0.108, s2, rb, GANT), tr(0, -0.335, 0)), niv === 0 ? tf(boulette(0.046, 0.062, 0.046, 5, 2, GANT), tous(tr(0, -0.315, 0.092), rx(-0.5))) : []);
+    // jambe (de la hanche vers le bas) : revers de la cheville, basket (dessus de la couleur du bonnet, semelle sombre)
+    M.jambe = joint(rev([[0.118, 0.02], [0.118, -0.1], [0.104, -0.246]], s2, 1, 1, C1),
+      fin ? rev([[0.106, -0.222], [0.119, -0.238], [0.106, -0.256]], s2, 1, 1, BORD) : [],
+      tf(boulette(0.132, 0.094, 0.2, s2, rb, GANT), tr(0, -0.298, 0.055)), fin ? tf(boulette(0.142, 0.05, 0.214, s2, 3, SEMELLE), tr(0, -0.35, 0.057)) : []);
     // têtes
     const haut = HY;                                               // sommet de la tête, dans le repère du corps
     const cone = (r, h, n, coul) => rev([[0, h], [r * 0.35, h * 0.55], [r, 0]], n, 1, 1, coul);
     M.crete = joint(...[-0.3, -0.15, 0, 0.15, 0.3].map((z, i) => tf(cone(0.085, 0.2 - Math.abs(i - 2) * 0.03, s3, C1), tous(tr(0, haut * Math.sqrt(1 - (z / 0.5) * (z / 0.5)) - 0.03, z), rx(z * 1.4), ech(0.5, 1, 1)))));
-    M.antenne = joint(tf(rev([[0.016, 0.3], [0.016, 0]], 5, 1, 1, SEMELLE), tr(0, haut - 0.02, 0)), tf(boulette(0.065, 0.065, 0.065, s3, 4, OR), tr(0, haut + 0.31, 0)));
-    M.cornes = joint(...[1, -1].map(g => tf(rev([[0, 0.26], [0.03, 0.17], [0.065, 0.07], [0.08, 0]], s3, 1, 1, BLANC), tous(tr(g * 0.24, haut - 0.17, 0.02), rz(-g * 0.75)))));
-    M.ailettes = joint(...[1, -1].map(g => tf(boulette(0.035, 0.11, 0.2, s3, 4, BLANC), tous(tr(g * 0.4, haut - 0.3, -0.06), rz(-g * 0.5), rx(-0.6)))));
-    M.couronne = joint(tf(rev([[0.215, 0.07], [0.225, 0], [0.2, -0.02]], fin ? 14 : 8, 1, 1, OR), tr(0, haut - 0.06, 0)), ...[0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * 6.2832 + 0.52; return tf(cone(0.06, 0.14, 5, OR), tr(Math.cos(a) * 0.2, haut + 0.005, Math.sin(a) * 0.2)); }));
+    M.antenne = joint(tf(rev([[0.03, 0.05], [0.045, 0]], 6, 1, 1, METAL), tr(0, haut - 0.03, 0)), tf(rev([[0.016, 0.3], [0.016, 0]], 5, 1, 1, SEMELLE), tr(0, haut - 0.02, 0)), tf(boulette(0.068, 0.068, 0.068, s3, 4, OR), tr(0, haut + 0.31, 0)));
+    M.cornes = joint(...[1, -1].map(g => tf(rev([[0, 0.27], [0.028, 0.18], [0.062, 0.08], [0.082, 0], [0.09, -0.03]], s3, 1, 1, [BLANC, BLANC, BLANC, BORD]), tous(tr(g * 0.24, haut - 0.17, 0.02), rz(-g * 0.75)))));
+    M.ailettes = joint(...[1, -1].map(g => joint(tf(boulette(0.035, 0.12, 0.21, s3, 4, BLANC), tous(tr(g * 0.4, haut - 0.3, -0.06), rz(-g * 0.5), rx(-0.6))), fin ? tf(boulette(0.03, 0.08, 0.15, s3, 3, BLANC), tous(tr(g * 0.43, haut - 0.36, -0.1), rz(-g * 0.75), rx(-0.9))) : [])));
+    M.couronne = joint(tf(rev([[0.2, 0.085], [0.222, 0.07], [0.23, 0], [0.2, -0.025]], fin ? 14 : 8, 1, 1, OR), tr(0, haut - 0.06, 0)), ...[0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * 6.2832 + 0.52; return joint(tf(cone(0.06, 0.14, 5, OR), tr(Math.cos(a) * 0.2, haut + 0.005, Math.sin(a) * 0.2)),
+      fin ? tf(boulette(0.028, 0.034, 0.028, 5, 2, JOYAU), tr(Math.cos(a) * 0.2, haut + 0.15, Math.sin(a) * 0.2)) : []); }));
     // dos
     const bidon = g => tf(joint(rev([[0, 0.2], [0.07, 0.17], [0.1, 0.1], [0.1, -0.17], [0.075, -0.2], [0.06, -0.27]], s3, 1, 1, [METAL, METAL, C2, METAL, SEMELLE])), tr(g * 0.13, -0.02, -0.47));
-    M.reacteur = joint(bidon(1), bidon(-1));
-    M.aile = joint(plaque([[0, 0.08, 0], [0.2, 0.28, -0.06], [0.46, 0.26, -0.13], [0.4, 0.06, -0.11], [0.32, -0.08, -0.08], [0.08, -0.11, -0.02]], BLANC));
-    M.boule = joint(boulette(1, 1, 1, s3, fin ? 5 : 3, C2));
-    M.bouleB = joint(boulette(1, 1, 1, s3, fin ? 5 : 3, BLANC));
+    M.reacteur = joint(bidon(1), bidon(-1), fin ? tf(boulette(0.2, 0.05, 0.05, 6, 3, SEMELLE), tr(0, 0.05, -0.43)) : []);
+    M.flamme = joint(...[1, -1].map(g => tf(rev([[0.05, 0], [0.04, -0.14], [0, -0.34]], 6, 1, 1, [FLAMME, FLAMME2]), tr(g * 0.13, -0.28, -0.47))));
+    const plume = (L, a, k, c) => tf(boulette(L / 2, 0.082, 0.024, niv ? 5 : 6, niv ? 2 : 3, c), tous(rz(a), tr(L / 2, 0, -0.02 * k), ry(0.16)));
+    M.aile = fin ? joint(plume(0.52, 0.72, 0, BLANC), plume(0.47, 0.26, 1, NACRE), plume(0.36, -0.22, 2, BLANC))
+      : joint(plaque([[0, 0.08, 0], [0.2, 0.3, -0.06], [0.48, 0.3, -0.13], [0.43, 0.1, -0.11], [0.34, -0.06, -0.08], [0.08, -0.11, -0.02]], BLANC));
+    M.boule = joint(boulette(1, 1, 1, s3, rb, C2));
+    M.bouleB = joint(boulette(1, 1, 1, s3, rb, BLANC));
+    M.grain = joint(boulette(1, 1, 1, 6, 3, OR));
     M.planche = joint(tf(boulette(0.15, 0.52, 0.035, fin ? 10 : 6, fin ? 6 : 4, j => j === 2 ? C2 : BOIS), tous(tr(0, 0.02, -0.46), rz(0.5))));
+    M.agrafe = joint(tf(boulette(0.05, 0.05, 0.03, 6, 3, OR), tr(0.2, 0.21, -0.36)), tf(boulette(0.05, 0.05, 0.03, 6, 3, OR), tr(-0.2, 0.21, -0.36)));
     M.nuage = joint(tf(boulette(0.3, 0.19, 0.24, s3, fin ? 5 : 3, NUAGE), tr(0, 0, 0)), tf(boulette(0.22, 0.15, 0.2, s3, fin ? 5 : 3, NUAGE), tr(0.27, -0.03, 0.03)), tf(boulette(0.2, 0.14, 0.19, s3, fin ? 5 : 3, NUAGE), tr(-0.27, -0.02, -0.02)));
     // les bonus : peau de banane (un trognon, quatre lanières étalées), banane entière, roquette (le long de l'axe y)
     M.peau = joint(tf(boulette(0.065, 0.085, 0.065, s3, fin ? 4 : 3, BOIS), tr(0, 0.07, 0)), ...[0, 1, 2, 3].map(i => tf(boulette(0.19, 0.035, 0.08, s3, fin ? 4 : 3, OR), tous(ry(i * 1.5708 + 0.3), tr(0.17, 0.035, 0), rz(-0.16)))));
@@ -4864,10 +5307,10 @@ const PERSOS = (function () {
       ...[0, 1, 2, 3].map(i => tf(plaque([[0.1, -0.06, 0], [0.27, -0.42, 0], [0.1, -0.34, 0]], OR), ry(i * 1.5708))), ...[0, 1, 2, 3].map(i => tf(plaque([[0.1, -0.06, 0], [0.1, -0.34, 0], [0.27, -0.42, 0]], OR), ry(i * 1.5708))));
     return M;
   }
-  const ML = [maillages(true), maillages(false)];
+  const ML = [maillages(0), maillages(1), maillages(2)];
   /* objets des bonus, dessinés par le jeu : une peau de banane posée (ou en vol) ; une roquette qui vole vers (dx, dy, dz) */
   const CB = [ROUGE, ROUGE, FIXES.verre, FIXES.sangle, FIXES.reflet, ROUGE, FIXES.semelle, JAUNE, FIXES.blanc, FIXES.metal, TROGNON, FIXES.nuage];
-  function peau(x, y, z, ang) { CB[OR] = JAUNE; R.maille(ML[0].peau, tous(tr(x, y, z), ry(ang), ech(1.8, 1.6, 1.8)), CB, 0.45); }
+  function peau(x, y, z, ang) { CB[OR] = JAUNE; R.maille(ML[1].peau, tous(tr(x, y, z), ry(ang), ech(1.8, 1.6, 1.8)), CB, 0.45); }
   /* les ballons des zones de jeu (zones.js) : un ballon de football (blanc à taches sombres), un gros ballon de plage (quartiers de
      couleur). def : le terrain (ses axes u et v) ; ax, az : de combien il a roulé le long de v et de u. */
   const MBAL = [rev(arc(1, 1, 0, 8), 12, 1, 1, (j, i) => (j === 0 || j === 7 || ((j === 3 || j === 4) && i % 3 === 0)) ? SEMELLE : BLANC),
@@ -4879,23 +5322,39 @@ const PERSOS = (function () {
   function fusee(x, y, z, dx, dy, dz, s) {
     let ux = dz, uz = -dx; const l = Math.hypot(ux, uz); if (l < 1e-3) { ux = 1; uz = 0; } else { ux /= l; uz /= l; }
     const wx = -uz * dy, wy = uz * dx - ux * dz, wz = ux * dy;      // W = U × D (U horizontal)
-    CB[OR] = ROUGE; R.maille(ML[0].fusee, [ux * s, dx * s, wx * s, x, 0, dy * s, wy * s, y, uz * s, dz * s, wz * s, z], CB, 0.6);
+    CB[OR] = ROUGE; R.maille(ML[1].fusee, [ux * s, dx * s, wx * s, x, 0, dy * s, wy * s, y, uz * s, dz * s, wz * s, z], CB, 0.6);
   }
 
-  /* fait avancer la foulée d'un personnage et son écrasement à l'atterrissage (à appeler une fois par image) */
+  /* fait avancer la foulée d'un personnage, son écrasement à l'atterrissage, ses inclinaisons (à appeler une fois par image) */
   function anime(p, dt) {
     const v = p.v || 0;
+    if (p.alea == null) p.alea = Math.random();                    // chacun son rythme (repos, clignement des robots)
     p.ph = (p.ph || 0) + dt * Math.max(v, 0.2) * 3.1;
-    p.lis = (p.lis == null ? v : p.lis + (v - p.lis) * Math.min(1, dt * 10));        // vitesse lissée
+    const lisAv = p.lis == null ? v : p.lis;
+    p.lis = lisAv + (v - lisAv) * Math.min(1, dt * 10);            // vitesse lissée
+    /* il accélère : il se penche en avant un instant ; il freine : il se redresse (acc, en m/s², lissée) */
+    if (dt > 0) { const a = Math.max(-40, Math.min(40, (p.lis - lisAv) / dt)); p.acc = (p.acc || 0) + (a - (p.acc || 0)) * Math.min(1, dt * 7); }
     if (p.fx == null) { p.fx = p.dx; p.fz = p.dz; }
     else { const k = Math.min(1, dt * 14); p.fx += (p.dx - p.fx) * k; p.fz += (p.dz - p.fz) * k; const l = Math.sqrt(p.fx * p.fx + p.fz * p.fz) || 1; p.fx /= l; p.fz /= l; }
-    if (p.sol && p.solAv === false && (p.vyAv || 0) < -4) p.ecr = Math.min(0.26, -(p.vyAv || 0) * 0.02);     // vient de toucher le sol
-    p.ecr = (p.ecr || 0) * Math.max(0, 1 - dt * 9);
+    /* il tourne : il se penche vers l'intérieur du virage (vir > 0 : il tourne vers sa droite du dessin) */
+    const vir = p.fx * p.dz - p.fz * p.dx; p.vir = (p.vir || 0) + (vir - (p.vir || 0)) * Math.min(1, dt * 9);
+    if (p.sol && p.solAv === false && (p.vyAv || 0) < -4) p.ecr = Math.min(0.3, -(p.vyAv || 0) * 0.022);     // vient de toucher le sol
+    if (!p.sol && p.solAv === true && (p.vy || 0) > 3) p.eti = 0.14;                                         // vient de sauter : il s'étire
+    p.ecr = (p.ecr || 0) * Math.max(0, 1 - dt * 9); p.eti = (p.eti || 0) * Math.max(0, 1 - dt * 7);
     p.solAv = !!p.sol; p.vyAv = p.vy || 0;
     // renversé : il bascule en un cinquième de seconde, puis se redresse en se relevant
     if (p.mode === 4) p.tomb = Math.min(1, (p.tomb || 0) + dt / 0.2);
     else if (p.mode === 3) p.tomb = Math.max(0, (p.tomb == null ? 1 : p.tomb) - dt / 0.22);
     else p.tomb = p.mode === 2 ? 1 : 0;
+    // sonné (renversé, aplati) : des étoiles tournent au-dessus de lui tant qu'il est à terre, et encore un instant après
+    if (p.mode === 4 || p.plat > 0) p.sonne = 0.9; else if (p.sonne > 0) p.sonne = Math.max(0, p.sonne - dt);
+    /* accroché à un rebord (mode 5) : on retient où il s'est accroché (le plus bas de sa suspension : le dessus du rebord est
+       1,45 m plus haut), pour que ses mains restent sur le rebord pendant qu'il se hisse. Marche aussi pour les autres élèves,
+       dont on ne reçoit que la place. */
+    if (p.mode === 5) {
+      if (!p.accr) p.accr = { x: p.x, y: p.y, z: p.z };
+      else { if (p.y < p.accr.y) p.accr.y = p.y; if (p.y - p.accr.y < 0.08) { p.accr.x = p.x; p.accr.z = p.z; } }
+    } else p.accr = null;
     // mauvaise réponse : le nuage de pluie reste 2 secondes (ensuite, ce sont les couleurs fades qui montrent le ralenti)
     const fr = p.frein > 0 && !p.fete, coup = fr && p.colle > 0;
     if ((fr && !p.frAv) || (coup && !p.coupAv)) p.nuage = 2;
@@ -4905,95 +5364,190 @@ const PERSOS = (function () {
     p.fade = (p.fade || 0) + ((fr ? (p.frein > 1 ? 0.8 : 0.6) : 0) - (p.fade || 0)) * Math.min(1, dt * 5);
   }
 
-  const COLS = new Array(12), FADE1 = [0, 0, 0], FADE2 = [0, 0, 0];
+  const COLS = new Array(18), FADE1 = [0, 0, 0], FADE2 = [0, 0, 0], BORDC = [0, 0, 0, 0.3];
   /* couleur délavée (ralenti) : vers un gris clair, d'autant plus que k est grand */
   function delave(c, k, o) { const g = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) * 0.6 + 0.34; o[0] = c[0] + (g - c[0]) * k; o[1] = c[1] + (g - c[1]) * k; o[2] = c[2] + (g - c[2]) * k; return o; }
+  /* la pose : des nombres, pour passer en douceur d'une attitude à l'autre (un huitième de seconde).
+     ax, az : tout le corps bascule (en avant, sur le côté) autour d'un point à la hauteur cyk, soulevé de hy ; penche, roulis,
+     lacet : le buste ; bg, bd : les bras (négatif : vers l'avant et le haut) ; eg, ed : leur écart ; jg, jd : les jambes (négatif :
+     vers l'avant) ; lg, ld : leur longueur (1 : tendue) ; ey, exz : étirement ; bob : rebond. */
+  const GESTES = [2.4, 2.1, 2.6, 2.2, 2.3, 2.4, 2.8];              // durée, en secondes, de chaque geste du repos
+  const CHP = ['ax', 'az', 'hy', 'cyk', 'penche', 'roulis', 'lacet', 'bob', 'bg', 'bd', 'eg', 'ed', 'jg', 'jd', 'lg', 'ld', 'ey', 'exz'];
+  const POSE = {};
+  const cl = (x, a, b) => x < a ? a : x > b ? b : x, doux = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
+  /* un bras tendu de l'épaule E vers le point H (repère du personnage) : il s'allonge un peu s'il le faut (au plus kmax) ; null si H est hors de portée */
+  function brasVers(E, H, kmax) {
+    let dx = H[0] - E[0], dy = H[1] - E[1], dz = H[2] - E[2]; const L = Math.hypot(dx, dy, dz), k = L / 0.335;
+    if (L < 1e-4 || k > kmax) return null;
+    dx /= L; dy /= L; dz /= L;
+    let zx = 0, zy = 0, zz = 1; const d = dz; zx -= d * dx; zy -= d * dy; zz -= d * dz;      // « devant » du bras : au plus près de l'avant du personnage
+    let l = Math.hypot(zx, zy, zz); if (l < 0.05) { zx = 0; zy = 1; zz = 0; const e = dy; zx -= e * dx; zy -= e * dy; zz -= e * dz; l = Math.hypot(zx, zy, zz) || 1; }
+    zx /= l; zy /= l; zz /= l;
+    const yx = -dx, yy = -dy, yz = -dz, xx = yy * zz - yz * zy, xy = yz * zx - yx * zz, xz = yx * zy - yy * zx, s = Math.max(0.55, k);
+    return [xx, yx * s, zx, E[0], xy, yy * s, zy, E[1], xz, yz * s, zz, E[2]];
+  }
+  let nbS = 0;                                                     // sommets écrits depuis la dernière remise à zéro (mesures : PERSOS.compte)
+  const E = (m, T, C, g) => { if (m.length) { nbS += m.length / 7; R.maille(m, T, C, g); } };
   function dessiner(p, t, dist, dt) {
     if (p.inv > 0 && (Math.floor(t * 12) % 2)) return;             // vient de réapparaître : clignote
     dist = dist || 0; dt = dt || 0;
-    const M = ML[dist > 34 ? 1 : 0], pres = dist < 90;
+    const M = ML[dist < 9 ? 0 : dist < 30 ? 1 : 2], pres = dist < 90, al = p.alea || 0;
     const fx = p.fx == null ? p.dx : p.fx, fz = p.fz == null ? p.dz : p.fz;
     // monde ← personnage : x local = droite (−fz, 0, fx), z local = avant
     let racine = [-fz, 0, fx, p.x, 0, 1, 0, p.y, fx, 0, fz, p.z];
     const v = p.lis == null ? (p.v || 0) : p.lis, vr = Math.min(1, v / 5.5), ph = p.ph || 0, s = Math.sin(ph), mode = p.mode | 0;
-    let penche = 0.05 + vr * 0.13, bob = 0, jg = 0, jd = 0, bg = 0.1, bd = 0.1, ecart = 0.42, roulis = 0, lacet = 0, ey = 1 - (p.ecr || 0), exz = 1 + (p.ecr || 0) * 0.55, vrille = 0;
-    if (p.plat > 0) { racine = mul(racine, ech(1.35, 0.2, 1.35)); ey = exz = 1; }
-    else if (mode === 1) { racine = tous(racine, tr(0, 0.52, 0), rx(1.32), tr(0, -CY, 0)); bg = bd = -2.95; jg = 0.25; jd = -0.05; penche = 0; ecart = 0.18; }       // plongeon
-    else if (mode === 2) { racine = tous(racine, tr(0, 0.4, 0), rx(1.5), tr(0, -CY, 0)); bg = bd = -2.85; penche = 0; ecart = 0.4; jg = 0.2; jd = 0.1; }                 // à plat ventre
+    const bn = p.fete || p.robot ? 0 : p.bonus | 0;                 // 1 turbo, 2 peaux de banane, 3 roquettes, 4 cogneur
+    const P = POSE; for (let i = 0; i < CHP.length; i++) P[CHP[i]] = 0;
+    P.penche = 0.05 + vr * 0.13; P.bg = P.bd = 0.1; P.eg = P.ed = 0.42; P.lg = P.ld = 1; P.ey = 1 - (p.ecr || 0) + (p.eti || 0); P.exz = 1 + (p.ecr || 0) * 0.55 - (p.eti || 0) * 0.4;
+    let cat = 0, vrille = 0, plat = false, mainG = null, mainD = null;
+    if (p.plat > 0) { cat = 1; plat = true; P.ey = P.exz = 1; P.bg = P.bd = -0.3; P.eg = P.ed = 1.2; }
+    else if (mode === 1) {                                         // plongeon : à l'horizontale, bras tendus devant, jambes qui battent
+      cat = 2; P.ax = 1.32; P.hy = 0.52; P.cyk = CY; P.bg = P.bd = -2.95; P.jg = 0.25 + 0.12 * Math.sin(t * 22); P.jd = 0.05 - 0.12 * Math.sin(t * 22); P.penche = 0; P.eg = P.ed = 0.18; P.ey = 1.05; P.exz = 0.98;
+    } else if (mode === 2) { cat = 3; P.ax = 1.5; P.hy = 0.4; P.cyk = CY; P.bg = P.bd = -2.85; P.penche = 0; P.eg = P.ed = 0.4; P.jg = 0.2; P.jd = 0.1; }      // à plat ventre
     else if (mode === 3 || mode === 4) {
       /* renversé (mode 4) puis il se relève (mode 3) : il bascule du côté où il est poussé (td : 1 sur le dos, 2 à plat ventre,
          3 et 4 sur le côté) et reste couché, SANS salto (demande du 15.12.2026) ; p.tomb va de 0 (debout) à 1 (couché). */
       const k0 = p.tomb == null ? (mode === 4 ? 1 : 0) : p.tomb, k = k0 * k0 * (3 - 2 * k0), td = p.td | 0, a = 1.5 * k;
-      racine = tous(racine, tr(0, 0.4 * k, 0), td === 1 ? rx(-a) : td === 3 ? rz(a) : td === 4 ? rz(-a) : rx(a), tr(0, -CY * k, 0));
-      penche = 0.15 * (1 - k);
-      if (mode === 4 && !p.sol) { bg = -1.9 + 0.7 * s; bd = -1.9 - 0.7 * s; jg = 0.5 * Math.sin(t * 15); jd = -jg; ecart = 1.0; }     // en l'air : il bat des bras
-      else if (td === 2) { bg = bd = -1.3 * k; }
-      else { bg = bd = -0.5 * k; ecart = 0.42 + 0.75 * k; jg = 0.22 * k; jd = -0.12 * k; }
+      cat = 4 + td;
+      if (td === 1) P.ax = -a; else if (td === 3) P.az = a; else if (td === 4) P.az = -a; else P.ax = a;
+      P.hy = 0.4 * k; P.cyk = CY * k; P.penche = 0.15 * (1 - k);
+      if (mode === 4 && !p.sol) { P.bg = -1.9 + 0.7 * s; P.bd = -1.9 - 0.7 * s; P.jg = 0.5 * Math.sin(t * 15); P.jd = -P.jg; P.eg = P.ed = 1.0; }     // en l'air : il bat des bras
+      else if (td === 2) { P.bg = P.bd = -1.3 * k; }
+      else { P.bg = -0.5 * k + 0.12 * k * Math.sin(t * 5 + al * 6); P.bd = -0.5 * k - 0.12 * k * Math.sin(t * 5 + al * 6); P.eg = P.ed = 0.42 + 0.75 * k; P.jg = 0.22 * k + 0.1 * k * Math.sin(t * 6); P.jd = -0.12 * k - 0.1 * k * Math.sin(t * 6); }
     }
-    else if (p.fete) { bob = Math.abs(Math.sin(t * 7)) * 0.22; bg = bd = -2.75 + 0.3 * Math.sin(t * 14); ecart = 0.55; penche = -0.06; vrille = t * 2.5; ey = 1 + 0.06 * Math.sin(t * 14); }
+    else if (mode === 5) {
+      /* accroché à un rebord puis il se hisse dessus. Les mains restent posées sur le rebord (retenu dans anime) : au début les
+         bras montent vers lui, le corps pend contre le mur, les jambes se balancent ; quand il monte, les bras poussent vers le
+         bas, un genou se lève, il bascule sur le rebord puis se redresse. Sans anime (essais) : le champ grimpe, de 0 à 1. */
+      cat = 10;
+      const A = p.accr, g = p.grimpe || 0, y0 = A ? A.y : p.y - 1.45 * Math.min(1, g / 0.6), x0 = A ? A.x : p.x - p.dx * 0.6 * Math.max(0, (g - 0.6) / 0.4), z0 = A ? A.z : p.z - p.dz * 0.6 * Math.max(0, (g - 0.6) / 0.4);
+      const ux = p.dx, uz = p.dz, monte = cl((p.y - y0) / 1.45, 0, 1), av = cl(Math.hypot(p.x - x0, p.z - z0) / 0.6, 0, 1), k = 0.6 * monte + 0.4 * av;
+      racine = [-uz, 0, ux, p.x, 0, 1, 0, p.y, ux, 0, uz, p.z];    // tourné vers le mur, sans retard
+      const hy = y0 + 1.47 - p.y, hz = (x0 - p.x) * ux + (z0 - p.z) * uz + 0.47, q = doux(monte * 2.2);
+      const eg = [0.34 + 0.08 * q, 1.28 - 0.23 * q, 0.14 - 0.14 * q], ed = [-eg[0], eg[1], eg[2]];
+      mainG = brasVers(eg, [0.21, hy, hz], 1.75); mainD = brasVers(ed, [-0.21, hy, hz], 1.75);
+      const pend = 1 - doux(monte * 3), genou = Math.sin(Math.PI * cl((k - 0.12) / 0.75, 0, 1));
+      P.penche = 0.05 + 0.5 * Math.sin(Math.PI * cl(k * 1.05, 0, 1)); P.roulis = 0.045 * Math.sin(t * 2.6 + al * 6) * pend;
+      P.jg = 0.12 * pend + 0.22 * Math.sin(t * 4.4) * pend - 1.25 * genou; P.jd = 0.12 * pend - 0.22 * Math.sin(t * 4.4) * pend + 0.45 * genou * (1 - av);
+      P.lg = 1 - 0.2 * genou; P.bg = P.bd = 0.5 - 0.4 * av; P.eg = P.ed = 0.5; P.ey = 1 + 0.05 * pend; P.exz = 1 - 0.02 * pend;
+    }
+    else if (p.fete) {                                             // la fête : il saute, lève les bras l'un après l'autre et tourne sur lui-même
+      cat = 11; const f = Math.sin(t * 7);
+      P.bob = Math.abs(f) * 0.24; P.bg = -2.7 + 0.5 * f; P.bd = -2.7 - 0.5 * f; P.eg = P.ed = 0.55; P.penche = -0.06; P.roulis = 0.13 * f; vrille = t * 2.5;
+      P.ey = 1 + 0.07 * Math.sin(t * 14); P.exz = 1 - 0.035 * Math.sin(t * 14); P.jg = -0.35 * Math.max(0, f); P.jd = -0.35 * Math.max(0, -f); P.lg = 1 - 0.15 * Math.max(0, f); P.ld = 1 - 0.15 * Math.max(0, -f);
+    }
     else if (!p.sol) {
-      if (p.vy > 0.5) { bg = bd = -2.6; jg = -0.8; jd = 0.45; ecart = 0.5; penche = 0.04; ey *= 1.07; exz *= 0.97; }
-      else { bg = bd = -1.6 + 0.35 * Math.sin(t * 16); jg = 0.4 * Math.sin(t * 11); jd = -jg; ecart = 1.0; penche = 0.02; ey *= 1.03; }
+      if (p.vy > 0.5) { cat = 12; P.bg = P.bd = -2.6; P.jg = -0.8; P.jd = 0.45; P.lg = 0.85; P.eg = P.ed = 0.5; P.penche = 0.04; const e = Math.min(0.09, p.vy * 0.011); P.ey *= 1.03 + e; P.exz *= 0.99 - e * 0.5; }      // il monte : étiré, bras en l'air
+      else { cat = 13; P.bg = -1.7 + 0.4 * Math.sin(t * 16); P.bd = -1.7 - 0.4 * Math.sin(t * 16); P.jg = 0.45 * Math.sin(t * 11); P.jd = -P.jg; P.eg = P.ed = 1.0; P.penche = 0.02; P.ey *= 1.03; }      // il retombe : il bat des bras et des jambes
     } else if (v > 0.5) {
-      const a = 0.4 + 0.6 * vr;
-      jg = -s * 0.95 * a; jd = -jg; bg = s * 1.15 * a; bd = -bg; bob = Math.abs(Math.cos(ph)) * 0.075 * vr; roulis = s * 0.11 * a; lacet = s * 0.16 * a;
-      if (p.colle > 0) { penche = 0.4; bob *= 0.4; }
-      if (p.turbo > 0) penche += 0.22; else if (p.elan > 0) penche += 0.09;
-      if (p.frein > 0) { penche += 0.1; bg = 0.25 + bg * 0.4; bd = 0.25 + bd * 0.4; ecart = 0.2; }
-    } else { bg = 0.1 + 0.05 * Math.sin(t * 2.1); bd = 0.1 - 0.05 * Math.sin(t * 2.1); ey *= 1 + 0.018 * Math.sin(t * 2.6); penche = 0.02; }
-    const bn = p.fete || p.robot ? 0 : p.bonus | 0;                 // 1 turbo, 2 peaux de banane, 3 roquettes, 4 cogneur
-    if (bn === 4 && mode === 0 && p.plat <= 0) { bg = -1.3 + bg * 0.35; bd = -1.3 + bd * 0.35; ecart = 0.22; }      // cogneur : les poings en avant
-    if (p.tenu > 0) vrille += 0.25 * Math.sin(t * 40);
+      cat = 14; const a = 0.4 + 0.6 * vr, c2 = Math.cos(2 * ph);
+      P.jg = -s * 0.95 * a; P.jd = -P.jg; P.bg = s * 1.15 * a; P.bd = -P.bg; P.bob = Math.abs(Math.cos(ph)) * 0.08 * vr; P.roulis = s * 0.1 * a; P.lacet = s * 0.17 * a;
+      P.lg = 1 - 0.2 * a * Math.max(0, s); P.ld = 1 - 0.2 * a * Math.max(0, -s);      // le pied qui passe devant se lève
+      P.eg = 0.4 - 0.12 * a * Math.max(0, -s); P.ed = 0.4 - 0.12 * a * Math.max(0, s);
+      P.ey *= 1 + 0.028 * vr * c2; P.exz *= 1 - 0.014 * vr * c2;                       // un rien d'étirement en haut de la foulée
+      P.penche += cl((p.acc || 0) * 0.011, -0.1, 0.17);
+      P.roulis -= cl((p.vir || 0) * 1.1, -0.26, 0.26) * vr;                           // il se couche dans les virages
+      if (p.colle > 0) { P.penche = 0.4; P.bob *= 0.4; }
+      if (p.turbo > 0) P.penche += 0.22; else if (p.elan > 0) P.penche += 0.09;
+      if (p.frein > 0) { P.penche += 0.1; P.bg = 0.25 + P.bg * 0.4; P.bd = 0.25 + P.bd * 0.4; P.eg = P.ed = 0.2; }
+    } else if (p.pret) {                                           // « 3, 2, 1 » : en position de départ, penché en avant, un pied devant, il trépigne
+      cat = 16; const r = Math.sin(t * 9 + al * 6.3), cote = al < 0.5 ? 1 : -1;
+      P.penche = 0.3 + 0.02 * r; P.hy = -0.02; P.jg = -0.3 * cote + 0.03; P.jd = 0.3 * cote + 0.03; P.lg = cote > 0 ? 1 : 0.87; P.ld = cote > 0 ? 0.87 : 1;
+      P.bg = 0.75 * cote + 0.05 * r; P.bd = -0.75 * cote - 0.05 * r; P.eg = P.ed = 0.3; P.ey *= 1 + 0.012 * r; P.exz *= 1 - 0.005 * r;
+    } else {
+      /* Au repos (demande du 15.12.2026 : « quelques animations quand un perso ne bouge pas (tete ou bras qui bougent, etc.) ») :
+         les pieds restent posés ; il respire, se balance un peu, regarde autour de lui. Et toutes les 4 à 7 secondes (chacun son
+         rythme), un geste : il regarde à gauche puis à droite, fait coucou, s'étire, tape du pied, fait un moulinet du bras, regarde
+         en l'air, se penche d'un côté puis de l'autre. */
+      cat = 15; const r = Math.sin(t * 2.4 + al * 6.3);
+      P.bg = 0.1 + 0.06 * r; P.bd = 0.1 - 0.06 * Math.sin(t * 2.4 + al * 6.3 + 0.8); P.eg = P.ed = 0.36 + 0.03 * r; P.ey *= 1 + 0.02 * r; P.exz *= 1 - 0.008 * r; P.penche = 0.02;
+      P.lacet = 0.16 * Math.sin(t * 0.61 + al * 9) * Math.sin(t * 0.23 + al * 4); P.roulis = 0.028 * Math.sin(t * 1.15 + al * 5);
+      const per = 4.2 + 2.8 * al, tt = t + al * 53.7, n = Math.floor(tt / per), hh = Math.sin(n * 12.9898 + al * 78.233) * 43758.5453;
+      const quoi = p.geste != null ? p.geste : Math.floor((hh - Math.floor(hh)) * 7), D = GESTES[quoi], u = p.geste != null ? p.gesteT * D : tt - n * per;      // geste, gesteT : pour la galerie d'essai (dev/persos.html)
+      if (u < D) {
+        const w = doux(u / 0.35) * doux((D - u) / 0.35), f = u / D, tour = Math.sin(f * 6.2832), vers = (a, b) => a + (b - a) * w;
+        if (quoi === 0) { P.lacet += 0.6 * tour * w; }                                    // à gauche, puis à droite
+        else if (quoi === 1) { P.bd = vers(P.bd, -2.75); P.ed = vers(P.ed, -0.3 + 0.34 * Math.sin(u * 13)); P.roulis += 0.06 * w; P.lacet *= 1 - w; }      // coucou
+        else if (quoi === 2) { P.bg = vers(P.bg, -2.95); P.bd = vers(P.bd, -2.95); P.eg = P.ed = vers(P.eg, -0.32); P.ey *= 1 + 0.05 * w; P.exz *= 1 - 0.02 * w; P.penche -= 0.1 * w; }      // il s'étire
+        else if (quoi === 3) { const tape = Math.max(0, Math.sin(u * 15)); P.jd = -0.2 * w - 0.12 * w * tape; P.bg = vers(P.bg, 0.4); P.bd = vers(P.bd, 0.4); P.penche -= 0.04 * w; }      // il tape du pied
+        else if (quoi === 4) { P.bg = 0.1 - 6.2832 * 2 * doux(f); P.eg = vers(P.eg, 0.5); P.roulis -= 0.05 * w; }      // deux moulinets du bras
+        else if (quoi === 5) { P.penche -= 0.24 * w; P.bg = vers(P.bg, 0.35); P.bd = vers(P.bd, 0.35); }      // il regarde en l'air
+        else { P.roulis += 0.2 * tour * w; if (tour > 0) { P.bg = vers(P.bg, 0.1 - 2.7 * tour); P.eg = vers(P.eg, 0.25); } else { P.bd = vers(P.bd, 0.1 + 2.7 * tour); P.ed = vers(P.ed, 0.25); } }      // il se penche d'un côté, puis de l'autre, un bras levé
+      }
+    }
+    if (bn === 4 && mode === 0 && p.plat <= 0) { P.bg = -1.3 + P.bg * 0.35; P.bd = -1.3 + P.bd * 0.35; P.eg = P.ed = 0.22; }      // cogneur : les poings en avant
+    if (p.tenu > 0) { vrille += 0.25 * Math.sin(t * 40); if (mode === 0) { P.bg = -1.5 + 0.6 * Math.sin(t * 27); P.bd = -1.5 - 0.6 * Math.sin(t * 27); P.eg = P.ed = 0.9; } }      // retenu : il se débat
+    /* d'une attitude à l'autre : on part de la pose dessinée juste avant, pendant 0,13 s */
+    if (p.pz && p.pc !== cat && dt > 0) { p.pd = p.pz.slice(); p.pt = 1; }
+    p.pc = cat;
+    if (p.pt > 0 && p.pd && dt > 0) { p.pt -= dt / 0.13; if (p.pt > 0) { const u = doux(p.pt); for (let i = 0; i < CHP.length; i++) P[CHP[i]] += (p.pd[i] - P[CHP[i]]) * u; if (mainG || mainD) mainG = mainD = null; } }
+    if (!p.pz) p.pz = new Array(CHP.length);
+    for (let i = 0; i < CHP.length; i++) p.pz[i] = P[CHP[i]];
+    if (plat) racine = mul(racine, ech(1.35, 0.2, 1.35));
+    else if (P.ax || P.az || P.hy) racine = tous(racine, tr(0, P.hy, 0), rx(P.ax), rz(P.az), tr(0, -P.cyk, 0));
     if (vrille) racine = mul(racine, ry(vrille));
-    if (ey !== 1 || exz !== 1) racine = mul(racine, ech(exz, ey, exz));
+    if (!plat && (P.ey !== 1 || P.exz !== 1)) racine = mul(racine, ech(P.exz, P.ey, P.exz));
     // couleurs du personnage
     const fade = p.fade > 0.02 ? p.fade : 0, c1 = fade ? delave(p.c1, fade, FADE1) : p.c1, c2 = fade ? delave(p.c2, fade, FADE2) : p.c2, C = COLS;
-    C[C1] = c1; C[C2] = c2; C[VERRE] = p.robot ? [0.15, 1.5, 1.35, 1] : FIXES.verre; C[SANGLE] = p.robot ? FIXES.semelle : FIXES.sangle; C[REFLET] = p.robot ? [0.7, 1.9, 1.8, 1] : FIXES.reflet;
-    C[GANT] = p.robot ? FIXES.semelle : c2; C[SEMELLE] = FIXES.semelle; C[OR] = p.robot ? [1.5, 0.95, 0.2, 1] : FIXES.or; C[BLANC] = FIXES.blanc; C[METAL] = FIXES.metal; C[BOIS] = FIXES.bois; C[NUAGE] = FIXES.nuage;
-    const g = (p.robot ? 0.9 : 0.62) * (1 - 0.7 * fade);
-    const torse = tous(racine, tr(0, CY + bob, 0), rx(penche), rz(roulis), ry(lacet));
-    R.maille(M.corps, torse, C, g); R.maille(M.sangle, torse, C, g); R.maille(M.masque, torse, C, g);
-    const BG = tous(torse, tr(0.42, 0.1, 0), rz(ecart), rx(bg)), BD = tous(torse, tr(-0.42, 0.1, 0), rz(-ecart), rx(bd));
-    R.maille(M.bras, BG, C, g); R.maille(M.bras, BD, C, g);
-    const JG = tous(racine, tr(0.17, 0.42 + bob * 0.4, 0), rx(jg)), JD = tous(racine, tr(-0.17, 0.42 + bob * 0.4, 0), rx(jd));
-    R.maille(M.jambe, JG, C, g); R.maille(M.jambe, JD, C, g);
+    C[C1] = c1; C[C2] = c2; C[VERRE] = p.robot ? FIXES.verreR : FIXES.verre; C[SANGLE] = p.robot ? FIXES.semelle : FIXES.sangle; C[REFLET] = p.robot ? LED : FIXES.reflet;
+    C[GANT] = p.robot ? FIXES.semelle : c2; C[SEMELLE] = FIXES.semelle; C[OR] = p.robot ? LAMPE : FIXES.or; C[BLANC] = FIXES.blanc; C[METAL] = FIXES.metal; C[BOIS] = FIXES.bois; C[NUAGE] = FIXES.nuage;
+    BORDC[0] = c2[0] * 0.7; BORDC[1] = c2[1] * 0.7; BORDC[2] = c2[2] * 0.72;      // revers du bonnet, ceinture, poignets : la couleur du bonnet, plus sombre
+    C[BORD] = BORDC; C[VERRE2] = p.robot ? FIXES.verreR2 : FIXES.verre2; C[FLAMME] = FIXES.flamme; C[FLAMME2] = FIXES.flamme2; C[JOYAU] = FIXES.joyau; C[NACRE] = FIXES.nacre;
+    const g = (p.robot ? 0.95 : 0.68) * (1 - 0.7 * fade);
+    const torse = tous(racine, tr(0, CY + P.bob, 0), rx(P.penche), rz(P.roulis), ry(P.lacet));
+    E(M.corps, torse, C, g); E(M.sangle, torse, C, g); E(M.revers, torse, C, 0.3); E(M.ceinture, torse, C, 0.4); E(M.masque, torse, C, g);
+    if (p.robot) {                                                 // robot : deux diodes pour les yeux (elles clignent, se ferment quand il est à terre), un trait de lumière autour du ventre
+      const yo = hautA(0.37), ferme = p.sonne > 0 || mode === 4 ? 0.16 : ((t + al * 5) % 3.3) < 0.11 ? 0.12 : 1;
+      E(M.yeux, ferme === 1 ? torse : tous(torse, tr(0, yo, 0), ech(1, ferme, 1), tr(0, -yo, 0)), C, 1); E(M.joint, torse, C, 1);
+    }
+    const BG = mainG ? mul(racine, mainG) : tous(torse, tr(0.42, 0.1, 0), rz(P.eg), rx(P.bg)), BD = mainD ? mul(racine, mainD) : tous(torse, tr(-0.42, 0.1, 0), rz(-P.ed), rx(P.bd));
+    E(M.bras, BG, C, g); E(M.bras, BD, C, g);
+    const JG = tous(racine, tr(0.17, 0.42 + P.bob * 0.4, 0), rx(P.jg), ech(1, P.lg, 1)), JD = tous(racine, tr(-0.17, 0.42 + P.bob * 0.4, 0), rx(P.jd), ech(1, P.ld, 1));
+    E(M.jambe, JG, C, g); E(M.jambe, JD, C, g);
     if (pres) {
       const tq = p.robot ? 2 : p.tete | 0;
-      if (tq === 1) R.maille(M.crete, torse, C, g); else if (tq === 2) R.maille(M.antenne, torse, C, g); else if (tq === 3) R.maille(M.cornes, torse, C, g); else if (tq === 4) R.maille(M.ailettes, torse, C, g); else if (tq === 5) R.maille(M.couronne, torse, C, g);
+      if (tq === 1) E(M.crete, torse, C, g); else if (tq === 3) E(M.cornes, torse, C, g); else if (tq === 4) E(M.ailettes, torse, C, g); else if (tq === 5) E(M.couronne, torse, C, g);
+      else if (tq === 2) E(M.antenne, tous(torse, tr(0, HY, 0), rz(-cl((p.vir || 0) * 1.5, -0.3, 0.3) + 0.05 * Math.sin(t * 9 + al * 6) * vr), rx(-0.22 * vr - cl((p.acc || 0) * 0.01, -0.2, 0.2)), tr(0, -HY, 0)), C, g);      // l'antenne plie avec la vitesse
       const dq = p.robot ? 0 : p.dos | 0;
-      if (dq === 1) {                                              // cape : un pan souple qui se soulève avec la vitesse
-        const a = 0.16 + vr * 0.62 + 0.09 * Math.sin(t * 9 + (p.x + p.z)) + (p.sol ? 0 : 0.4), y0 = 0.2, z0 = -0.4, L = 0.82, n = 4, pts = [];
-        for (let i = 0; i <= n; i++) { const f = i / n, an = a * (0.45 + 0.55 * f), w = 0.27 + 0.16 * f; pts.push([w, y0 - Math.cos(an) * L * f, z0 - Math.sin(an) * L * f - 0.06 * Math.sin(f * 3.1)], [-w, y0 - Math.cos(an) * L * f, z0 - Math.sin(an) * L * f - 0.06 * Math.sin(f * 3.1)]); }
+      if (dq === 1) {                                              // cape : un pan souple qui se soulève avec la vitesse et ondule, tenu par deux agrafes dorées
+        const a = 0.16 + vr * 0.62 + 0.09 * Math.sin(t * 9 + (p.x + p.z)) + (p.sol ? 0 : 0.4), y0 = 0.2, z0 = -0.4, L = 0.84, n = dist < 9 ? 6 : 4, pts = [];
+        for (let i = 0; i <= n; i++) { const f = i / n, an = a * (0.45 + 0.55 * f), w = 0.27 + 0.17 * f, on = 0.035 * f * Math.sin(t * 7 - f * 4 + al * 6) * (0.4 + vr); pts.push([w, y0 - Math.cos(an) * L * f, z0 - Math.sin(an) * L * f - 0.06 * Math.sin(f * 3.1) + on], [-w, y0 - Math.cos(an) * L * f, z0 - Math.sin(an) * L * f - 0.06 * Math.sin(f * 3.1) - on]); }
         const m = []; for (let i = 0; i < n; i++) { const A = pts[i * 2], B = pts[i * 2 + 1], Cc = pts[i * 2 + 3], D = pts[i * 2 + 2]; m.push(...plaque([A, B, Cc, D], C2)); }
-        R.maille(m, torse, C, 0.3);
-      } else if (dq === 2) {
-        R.maille(M.reacteur, torse, C, g);
+        nbS += m.length / 7; R.maille(m, torse, C, 0.3); if (dist < 30) E(M.agrafe, torse, C, 0.95);
+      } else if (dq === 2) {                                       // réacteur : deux flammes quand il court ou vole
+        E(M.reacteur, torse, C, g);
+        if ((v > 3 || !p.sol) && dist < 60) { const f = 0.7 + 0.5 * vr + 0.25 * Math.sin(t * 43 + al * 9); E(M.flamme, tous(torse, tr(0, -0.28, 0), ech(1, f, 1), tr(0, 0.28, 0)), C, 0); }
         if (v > 3 && dist < 40 && dt > 0 && Math.random() < dt * 30) R.eclat('trainee', p.x - fx * 0.5, p.y + 0.55, p.z - fz * 0.5, 1, [1, 0.6, 0.25]);
-      } else if (dq === 3) { const a = p.sol ? 0.15 * Math.sin(t * 3) + vr * 0.25 : 0.7 * Math.sin(t * 22); R.maille(M.aile, tous(torse, tr(0.12, 0.12, -0.36), ry(-0.55 + a)), C, 0.4); R.maille(M.aile, tous(torse, tr(-0.12, 0.12, -0.36), ech(-1, 1, 1), ry(-0.55 + a)), C, 0.4); }
-      else if (dq === 4) { let Q = tous(torse, tr(0, -0.3, -0.36), rx(-1.9)); for (let i = 0; i < 5; i++) { const r = 0.11 - i * 0.014; R.maille(i === 4 ? M.bouleB : M.boule, tous(Q, ech(r, r, r)), C, g); Q = tous(Q, tr(0, -0.14, 0), rz(0.4 * Math.sin(t * 6 + i * 0.8)), rx(0.3)); } }
-      else if (dq === 5) R.maille(M.planche, torse, C, g);
+      } else if (dq === 3) { const a = p.sol ? 0.15 * Math.sin(t * 3 + al * 6) + vr * 0.25 : 0.7 * Math.sin(t * 22); E(M.aile, tous(torse, tr(0.12, 0.12, -0.36), ry(-0.55 + a)), C, 0.45); E(M.aile, tous(torse, tr(-0.12, 0.12, -0.36), ech(-1, 1, 1), ry(-0.55 + a)), C, 0.45); }
+      else if (dq === 4) { let Q = tous(torse, tr(0, -0.3, -0.36), rx(-1.9)); for (let i = 0; i < 5; i++) { const r = 0.11 - i * 0.014; E(i === 4 ? M.bouleB : M.boule, tous(Q, ech(r, r, r)), C, g); Q = tous(Q, tr(0, -0.14, 0), rz(0.4 * Math.sin(t * 6 + i * 0.8) - cl((p.vir || 0) * 1.2, -0.3, 0.3)), rx(0.3)); } }
+      else if (dq === 5) E(M.planche, torse, C, g);
+    }
+    /* sonné : trois étoiles dorées tournent au-dessus de lui (cela se voit de dos comme de face) */
+    if (p.sonne > 0 && !p.fete && dist < 50) {
+      const hx = torse[1] * HY + torse[3], hz = torse[9] * HY + torse[11], ys = Math.max(torse[5] * HY + torse[7] + 0.3, p.y + 0.7), ee = 0.062 * Math.min(1, p.sonne / 0.3);
+      for (let i = 0; i < 3; i++) { const a = t * 5.5 + i * 2.094; E(M.grain, [ee * 1.5, 0, 0, hx + Math.cos(a) * 0.4, 0, ee, 0, ys + 0.05 * Math.sin(a * 2), 0, 0, ee * 1.5, hz + Math.sin(a) * 0.4], ETOILES, 0); }
     }
     /* ce qui agit sur le personnage : cela doit se voir de loin */
     const sol = (p.ombre > -1e8 && p.y - p.ombre < 3 ? p.ombre : p.y), actif = !p.fete && mode !== 4;
     if (bn === 4) {                                                // cogneur : deux gros gants de boxe rouges, halo rouge
       const sg = 0.21 + 0.012 * Math.sin(t * 11); C[BLANC] = ROUGE;
-      R.maille(M.bouleB, tous(BG, tr(0, -0.37, 0.02), ech(sg, sg * 1.12, sg)), C, 0.5); R.maille(M.bouleB, tous(BD, tr(0, -0.37, 0.02), ech(sg, sg * 1.12, sg)), C, 0.5);
+      E(M.bouleB, tous(BG, tr(0, -0.37, 0.02), ech(sg, sg * 1.12, sg)), C, 0.5); E(M.bouleB, tous(BD, tr(0, -0.37, 0.02), ech(sg, sg * 1.12, sg)), C, 0.5);
       C[BLANC] = FIXES.blanc;
       if (actif) R.halo(p.x, sol + 0.05, p.z, 1.0 + 0.1 * Math.sin(t * 9), 1, 0.2, 0.2, 0.7);
     } else if (bn === 2) {                                         // peaux de banane : une banane tourne au-dessus de sa tête
       C[OR] = JAUNE; C[BOIS] = TROGNON;
-      R.maille(M.banane, tous(tr(p.x, p.y + 1.98 + 0.05 * Math.sin(t * 4), p.z), ry(t * 2.4), ech(1.35, 1.35, 1.35)), C, 0.45);
+      E(M.banane, tous(tr(p.x, p.y + 1.98 + 0.05 * Math.sin(t * 4), p.z), ry(t * 2.4), ech(1.35, 1.35, 1.35)), C, 0.45);
       C[BOIS] = FIXES.bois;
       if (actif) R.halo(p.x, sol + 0.05, p.z, 0.95, 1, 0.9, 0.2, 0.6);
     } else if (bn === 3) {                                         // roquettes : une roquette prête au-dessus de sa tête, pointée vers l'avant
       C[OR] = ROUGE;
-      R.maille(M.fusee, tous([-fz, 0, fx, p.x, 0, 1, 0, p.y + 2.08 + 0.05 * Math.sin(t * 4), fx, 0, fz, p.z], rx(1.25), ech(0.8, 0.8, 0.8)), C, 0.6);
+      E(M.fusee, tous([-fz, 0, fx, p.x, 0, 1, 0, p.y + 2.08 + 0.05 * Math.sin(t * 4), fx, 0, fz, p.z], rx(1.25), ech(0.8, 0.8, 0.8)), C, 0.6);
       if (actif) R.halo(p.x, sol + 0.05, p.z, 0.95, 1, 0.5, 0.15, 0.6);
     }
     if (p.frein > 0 && !p.fete && p.nuage > 0) {                   // mauvaise réponse : un nuage de pluie pendant 2 secondes (il rétrécit à la fin)
       const fort = p.frein > 1, yn = p.y + 2.2 + 0.05 * Math.sin(t * 3 + p.x), k = (fort ? 1.9 : 1.5) * Math.min(1, p.nuage / 0.3);      // à la dernière question : un gros nuage d'orage, plus de pluie, des éclairs
       if (fort) C[NUAGE] = ORAGE;
-      R.maille(M.nuage, [k, 0, 0, p.x, 0, k, 0, yn, 0, 0, k, p.z], C, 0);
+      E(M.nuage, [k, 0, 0, p.x, 0, k, 0, yn, 0, 0, k, p.z], C, 0);
       C[NUAGE] = FIXES.nuage;
       if (dist < 70 && dt > 0 && p.nuage > 0.3) {
         p.pluie = (p.pluie || 0) + dt * (fort ? 75 : 34); while (p.pluie > 1) { p.pluie--; R.eclat('goutte', p.x, yn - 0.2, p.z, 1); }
@@ -5017,7 +5571,9 @@ const PERSOS = (function () {
     if (p.colle > 0 && !(p.frein > 0 && p.colle <= 60)) { R.matiere = 0.9; R.cylindre(p.x, p.y + 0.03, p.z, [1, 0, 0, 0, 1, 0, 0, 0, 1], 0.62, 0.035, [0.4, 0.82, 0.25], [0.33, 0.72, 0.2], 14, t, null); R.matiere = 0.35; }
     if (p.bouclier > 0) R.bulle(p.x, p.y + 0.9, p.z, 1.05 + 0.03 * Math.sin(t * 6), 0.45, 0.85, 1, p.bouclier < 90 ? 0.25 + 0.3 * Math.abs(Math.sin(t * 12)) : 0.6);
   }
-  return { dessiner, anime, peau, fusee, ballon, COULEURS, RGB, TETES, DOS, ACIER, hex };
+  /* mesures (essais) : PERSOS.compte.n = sommets écrits par dessiner depuis la dernière remise à zéro (PERSOS.compte.n = 0) */
+  const compte = { get n() { return nbS; }, set n(x) { nbS = x; } };
+  return { dessiner, anime, peau, fusee, ballon, COULEURS, RGB, TETES, DOS, ACIER, hex, compte };
 })();
 if (typeof module !== 'undefined') module.exports = PERSOS;
 
@@ -5063,8 +5619,10 @@ const TEXTES = (function () {
     comment: ['Comment jouer', 'How to play', 'Cómo jugar', 'Як грати', 'چطور بازی کنیم'],
     t_courir: ['ou flèches : courir', 'or arrow keys: run', 'o flechas: correr', 'або стрілки: бігти', 'یا کلیدهای جهت: دویدن'],
     t_sauter: ['sauter', 'jump', 'saltar', 'стрибок', 'پریدن'],
-    t_plonger: ['plonger ou attraper', 'dive or grab', 'lanzarse o agarrar', 'пірнути або схопити', 'شیرجه یا گرفتن'],
-    t_souris: ['Souris (ou {0}, {1}) : tourner la caméra', 'Mouse (or {0}, {1}): turn the camera', 'Mouse (o {0}, {1}): girar la cámara', 'Миша (або {0}, {1}): повертати камеру', 'ماوس (یا {0}، {1}): چرخاندن دوربین'],
+    t_plonger: ['plonger', 'dive', 'lanzarse', 'пірнути', 'شیرجه'],
+    t_clic: ['Clic gauche', 'Left click', 'Clic izquierdo', 'Ліва кнопка миші', 'کلیک چپ'],
+    t_attraper: ['attraper, s’accrocher', 'grab, hang on', 'agarrar, colgarse', 'хапати, чіплятися', 'گرفتن، آویزان شدن'],
+    t_souris: ['Souris : tourner la caméra', 'Mouse: turn the camera', 'Mouse: girar la cámara', 'Миша: повертати камеру', 'ماوس: چرخاندن دوربین'],
     t_espace: ['Espace', 'Space', 'Espacio', 'Пробіл', 'Space'],
     t_maj: ['⇧ Maj', '⇧ Shift', '⇧ Mayús', '⇧ Shift', '⇧ Shift'],
     l_pret: ['prêt', 'ready', 'listo/a', 'готово', 'آماده'],
@@ -5117,7 +5675,6 @@ const TEXTES = (function () {
     balade: ['Promène-toi et essaie les jeux en attendant le départ.', 'Walk around and try the games while you wait for the start.', 'Pasea y prueba los juegos mientras esperas la salida.', 'Гуляй і пробуй ігри, поки чекаєш на старт.', 'تا شروع مسابقه قدم بزن و بازی‌ها را امتحان کن.'],
     balade_regle: ['La course part 15 secondes après le dernier prêt.', 'The race starts 15 seconds after the last “Ready”.', 'La carrera empieza 15 segundos después del último «Listo/a».', 'Забіг почнеться через 15 секунд після останнього «Готово».', 'مسابقه 15 ثانیه بعد از آخرین «آماده‌ام» شروع می‌شود.'],
     souris_clic: ['Clique dans le jeu pour tourner la caméra avec la souris.', 'Click in the game to turn the camera with the mouse.', 'Haz clic en el juego para girar la cámara con el mouse.', 'Клацни в грі, щоб повертати камеру мишею.', 'در بازی کلیک کن تا دوربین را با ماوس بچرخانی.'],
-    souris_echap: ['Échap : libérer la souris', 'Esc: release the mouse', 'Esc: soltar el mouse', 'Esc: звільнити мишу', 'Esc: آزاد کردن ماوس'],
     but: ['But !', 'Goal!', '¡Gol!', 'Гол!', 'گل!'],
     podium: ['Podium', 'Podium', 'Podio', 'П’єдестал', 'سکوی قهرمانی'],
     tes_reponses: ['Réponses justes : {0} sur {1}', 'Correct answers: {0} out of {1}', 'Respuestas correctas: {0} de {1}', 'Правильних відповідей: {0} із {1}', 'جواب‌های درست: {0} از {1}'],
@@ -5942,8 +6499,11 @@ const PAGAILLE_JEU = {"sous": "sous_prop", "lien": "https://outils-maths.github.
 const JEU = (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const PROF = typeof PAGAILLE_PROF !== 'undefined' && !!PAGAILLE_PROF;
   const params = new URLSearchParams(location.search);
+  /* « Jouer moi-même » (demande du 15.12.2026 : « sur la version prof je peux pas lancer de partie ») : la page prof ouverte avec
+     ?joueur dans son lien EST le jeu des élèves, dans la même salle (le tableau de bord reste dans l'autre onglet). */
+  const JOUEUR = typeof PAGAILLE_PROF !== 'undefined' && !!PAGAILLE_PROF && params.get('joueur') != null;
+  const PROF = typeof PAGAILLE_PROF !== 'undefined' && !!PAGAILLE_PROF && !JOUEUR;
   const MODE = NOYAU.MODE, EV = NOYAU.EV;
   /* Les bonus (sa demande du 14.12.2026 à 20 h 28) : rien à activer. Une bonne réponse donne UN bonus, qui agit tout seul jusqu'à la
      question suivante (jusqu'à l'arrivée après la dernière) ; une mauvaise réponse l'enlève. n : le numéro envoyé aux autres. */
@@ -5965,12 +6525,14 @@ const JEU = (function () {
   let phase = 'accueil';                                         // langues | accueil | salon | balade (je me promène dans une zone) | course | resultats | prof
   let lobby = null;                                              // hors course : { k, moi (mon personnage dans la zone), zone 'd' ou 'a', distants }
   let ballons = [];                                              // les ballons des zones du parcours chargé
-  const souris = { dx: 0, dy: 0, glisse: false, sans: false, refus: 0, reprendre: false, discret: -1e9 };      // la souris tourne la caméra
+  const souris = { dx: 0, dy: 0, glisse: false, sans: false, refus: 0, reprendre: false, discret: -1e9, tient: false };      // la souris tourne la caméra
   let panneauxCourse = [], retourLangue = '';
   let course = null;                                             // la manche en cours (jouée ou regardée)
   let demo = null;                                               // « Jouer tout seul » : { vitesse, tv (horloge), Sprof }
   let profil = null, monId = '';
-  const touches = {}, appuis = { plonge: false };
+  /* appuis : une touche enfoncée, à servir une fois. Plonger : Maj (ou X). Attraper, s'accrocher : le clic gauche, et souris.tient tant que le
+     bouton reste enfoncé (demande du 15.12.2026 : « clic gauche pour attraper des joueurs ou s'accrocher à des rembardes pour remonter dessus »). */
+  const touches = {}, appuis = { plonge: false, attrape: false };
   const cam = { x: 0, y: 6, z: -8, tx: 0, ty: 1, tz: 0, dx: 0, dz: 1, py: 0, leve: 0, plonge: 0, neuf: true, tour: 0, yaw: 0, pitch: 0 };
   const tex = { lettres: [], rep: [], attente: null, depart: null, arrivee: null, saut: null, ligne: null, ruban: null, jeux: [], noms: {} };
   const pesants = [];                                            // tous les personnages du moment, pour les bascules et les bouées
@@ -6149,12 +6711,12 @@ const JEU = (function () {
   const sens = () => TEXTES.rtl ? 'rtl' : 'ltr';
   /* Les lettres écrites sur les touches du jeu, selon le clavier de l'élève (ses messages du 15.12.2026 : « le jeu sera utilisé sur
      clavier suisse », « vérifie que sur mon clavier azerty ça marche aussi bien »). Le jeu lit la PLACE des touches (e.code), la même
-     sur tous les claviers ; seule la lettre gravée change : clavier suisse W A S D et Q, E ; clavier français Z Q S D et A, E.
-     On la demande au navigateur (Chrome, Edge) ; sinon la première lettre tapée (le prénom, une touche du jeu) la donne. */
-  const LETTRES = { KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D', KeyQ: 'Q', KeyE: 'E' };
+     sur tous les claviers ; seule la lettre gravée change : clavier suisse W A S D ; clavier français Z Q S D.
+     On la demande au navigateur (Chrome, Edge) ; sinon la première lettre tapée (le prénom, une touche du jeu) la donne.
+     La caméra ne se tourne qu'à la souris (sa demande du 15.12.2026 à 20 h 38 : « enlève a et e pour tourner la caméra »). */
+  const LETTRES = { KeyW: 'W', KeyA: 'A', KeyS: 'S', KeyD: 'D' };
   function majTouches() {
     Array.prototype.forEach.call(document.querySelectorAll('kbd[data-code]'), k => { k.textContent = LETTRES[k.getAttribute('data-code')] || k.textContent; });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-t="t_souris"]'), el => { el.textContent = T('t_souris', LETTRES.KeyQ, LETTRES.KeyE); });
   }
   function apprendreTouche(code, lettre) {
     if (typeof lettre !== 'string' || lettre.length !== 1) return false;
@@ -6162,8 +6724,8 @@ const JEU = (function () {
     let change = false;
     const pose = (c, v) => { if (LETTRES[c] !== v) { LETTRES[c] = v; change = true; } };
     if (LETTRES[code]) pose(code, l);
-    if ((code === 'KeyQ' && l === 'A') || (code === 'KeyA' && l === 'Q') || (code === 'KeyW' && l === 'Z') || (code === 'KeyZ' && l === 'W') || (code === 'Semicolon' && l === 'M')) { pose('KeyW', 'Z'); pose('KeyA', 'Q'); pose('KeyQ', 'A'); }      // clavier français : une touche suffit à le reconnaître
-    else if ((code === 'KeyQ' && l === 'Q') || (code === 'KeyA' && l === 'A') || (code === 'KeyW' && l === 'W') || (code === 'KeyZ' && (l === 'Y' || l === 'Z')) || (code === 'KeyY' && l === 'Z')) { pose('KeyW', 'W'); pose('KeyA', 'A'); pose('KeyQ', 'Q'); }      // clavier suisse, allemand, anglais
+    if ((code === 'KeyQ' && l === 'A') || (code === 'KeyA' && l === 'Q') || (code === 'KeyW' && l === 'Z') || (code === 'KeyZ' && l === 'W') || (code === 'Semicolon' && l === 'M')) { pose('KeyW', 'Z'); pose('KeyA', 'Q'); }      // clavier français : une touche suffit à le reconnaître
+    else if ((code === 'KeyQ' && l === 'Q') || (code === 'KeyA' && l === 'A') || (code === 'KeyW' && l === 'W') || (code === 'KeyZ' && (l === 'Y' || l === 'Z')) || (code === 'KeyY' && l === 'Z')) { pose('KeyW', 'W'); pose('KeyA', 'A'); }      // clavier suisse, allemand, anglais
     return change;
   }
   function lireClavier() {
@@ -6316,10 +6878,11 @@ const JEU = (function () {
       const k = ++lobby.k;
       if (c) {
         let pl = false; if (e && appuis.plonge) { appuis.plonge = false; pl = true; }
-        NOYAU.pas(W, c, e ? e.mx : 0, e ? e.mz : 0, e ? e.saut : false, pl, k, 1);
+        NOYAU.pas(W, c, e ? e.mx : 0, e ? e.mz : 0, e ? e.saut : false, pl, k, 1, e ? e.attrape : false);      // dans les zones aussi, on s'accroche aux rebords
         if (za) barriere(c, W.za, -1); else barriere(c, W.zd, 1);
         const ev = c.ev;
         if (ev & EV.ATTERRI) RENDU.eclat('poussiere', c.x, c.y, c.z, 5);
+        if (ev & EV.PRISE) RENDU.eclat('poussiere', c.aox + c.dx * 0.45, c.ah, c.aoz + c.dz * 0.45, 4);
         if (ev & (EV.CHOC | EV.PARECHOC)) RENDU.eclat('etoile', c.x, c.y + 0.6, c.z, 7);
         if (ev & EV.REAPPARU) camLibre(c.dx, c.dz);
         if (k >= lobby.envoi) { lobby.envoi = k + 18; envoyerPosLobby(k); }
@@ -6331,14 +6894,14 @@ const JEU = (function () {
         NOYAU.peser(W, pesants, m);
       }
     }
-    if (n > 0 || !e) appuis.plonge = false;
+    if (n > 0 || !e) { appuis.plonge = false; appuis.attrape = false; }
     if (c && phase !== 'accueil') { versDessin(moiDessin, c, dt); moiDessin.bonus = 0; moiDessin.fete = false; surPoids(moiDessin, c.sol ? c.gs : null); }
     const t = performance.now();
     for (const id of Object.keys(lobby.distants)) if (t - lobby.distants[id].vu > 9000) delete lobby.distants[id];      // parti (prêt ailleurs, page fermée)
     lisserDistants(lobby.distants, kp - 26, dt);
   }
   function envoyerPosLobby(k) {
-    const c = lobby.moi, dr = (c.sol ? 1 : 0) | ((c.td & 7) << 11);
+    const c = lobby.moi, dr = (c.sol ? 1 : 0) | (((c.mode === 5 ? Math.round(NOYAU.grimpe(c) * 7) : c.td) & 7) << 11);      // (accroché à un rebord : où il en est de sa montée, de 0 à 7)
     const corps = [Math.round(c.x * 20), Math.round(c.y * 20), Math.round(c.z * 20), Math.round(Math.atan2(c.dx, c.dz) * 100), c.mode, dr, carteNo].join(',');
     if (corps === lobby.dernierPos && k < lobby.force) return;     // immobile : un rappel toutes les 3 s (« je suis toujours là »)
     lobby.dernierPos = corps; lobby.force = k + 180; S.envoyerPos('L' + k + ',' + corps);
@@ -6425,7 +6988,7 @@ const JEU = (function () {
       if (id === monId && !spectateur) continue;
       const j = S.joueurs[id] || {}, c = NOYAU.perso(e.part[id]); NOYAU.depart(W, c);
       const d = { id, slot: e.part[id], nom: String(j.p || '?').slice(0, 12), ech: [], prog: 0, fin: -1, e: habiller({ ph: 0, x: c.x, y: c.y, z: c.z, dx: c.dx, dz: c.dz, v: 0, vy: 0, sol: true, mode: 0, tm: 0 }, lireApparence(j.c), false, 0) };
-      course.distants[id] = d;
+      versDessinDe(d.e, c); course.distants[id] = d;
     }
     if (!spectateur) {
       const slot = e.part[monId];
@@ -6471,15 +7034,16 @@ const JEU = (function () {
   }
 
   /* ---- un tick de mon personnage ---- */
-  function tickMoi(k, mx, mz, saut, plonge) {
+  function tickMoi(k, mx, mz, saut, plonge, attrape) {
     const c = course.moi;
     if (course.pilote) ROBOTS.tick(W, c, k);
     else {
-      NOYAU.pas(W, c, mx, mz, saut, plonge, k, 1);
+      NOYAU.pas(W, c, mx, mz, saut, plonge, k, 1, attrape);
       if (c.fin >= 0 && course.fini && W.za) barriere(c, W.za, -1);      // arrivé : je joue dans la zone d'arrivée, sans retourner sur le parcours
     }
     const ev = c.ev;
     if (ev & EV.ATTERRI) RENDU.eclat('poussiere', c.x, c.y, c.z, 5);
+    if (ev & EV.PRISE) RENDU.eclat('poussiere', c.aox + c.dx * 0.45, c.ah, c.aoz + c.dz * 0.45, 4);      // les mains sur le rebord
     if (ev & EV.CHOC) RENDU.eclat('etoile', c.x, c.y + 0.6, c.z, 8);
     if (ev & EV.PARECHOC) RENDU.eclat('etoile', c.x, c.y + 0.6, c.z, 5, [0.5, 0.8, 1]);
     if (ev & EV.TURBO) RENDU.eclat('etoile', c.x, c.y, c.z, 6);
@@ -6722,7 +7286,8 @@ const JEU = (function () {
       if (Math.random() < 0.8) RENDU.eclat('trainee', A[0] - dx * 0.5, A[1] - dy * 0.5 - 0.5, A[2] - dz * 0.5, 1, Math.random() < 0.5 ? [1, 0.6, 0.2] : [0.9, 0.9, 0.9]);
     }
   }
-  /* plonger… ou attraper l'élève qui est juste devant */
+  /* attraper l'élève qui est juste devant (clic gauche, au moment où le bouton s'enfonce) : il est retenu un peu plus d'une seconde,
+     puis il a un répit ; moi, je suis freiné un instant. Depuis le 15.12.2026 c'est le clic gauche (Maj ne fait plus que plonger). */
   function attraper() {
     const c = course.moi; if (course.k < course.attrapeK || c.fin >= 0) return false;
     let mieux = null, dm = 1.9 * 1.9;
@@ -6735,7 +7300,7 @@ const JEU = (function () {
   /* ---- réseau : ma position, celles des autres ---- */
   function envoyerPos(k, force) {
     const c = course.moi;
-    const dr = (c.sol ? 1 : 0) | (c.colle > 0 ? 2 : 0) | (c.tenu > 0 ? 4 : 0) | (c.turbo > 0 ? 8 : 0) | (c.fin >= 0 && k < c.fin + 240 ? 32 : 0) | (Math.min(2, c.frein) << 6) | ((course.bonus ? BONUS[course.bonus].n : 0) << 8) | ((c.td & 7) << 11);      // 32 : il fête son arrivée (4 s) ; 64, 128 : ralenti (1), très ralenti (2) ; 256… : le n° du bonus ; 2048… : de quel côté il est tombé
+    const dr = (c.sol ? 1 : 0) | (c.colle > 0 ? 2 : 0) | (c.tenu > 0 ? 4 : 0) | (c.turbo > 0 ? 8 : 0) | (c.fin >= 0 && k < c.fin + 240 ? 32 : 0) | (Math.min(2, c.frein) << 6) | ((course.bonus ? BONUS[course.bonus].n : 0) << 8) | (((c.mode === 5 ? Math.round(NOYAU.grimpe(c) * 7) : c.td) & 7) << 11);      // 32 : il fête son arrivée (4 s) ; 64, 128 : ralenti (1), très ralenti (2) ; 256… : le n° du bonus ; 2048… : de quel côté il est tombé
     const corps = [Math.round(c.x * 20), Math.round(c.y * 20), Math.round(c.z * 20), Math.round(Math.atan2(c.dx, c.dz) * 100), c.mode, dr, Math.round(c.prog)].join(',');
     if (!force && corps === course.dernierPos) return;
     course.dernierPos = corps; S.envoyerPos(k + ',' + corps);
@@ -6760,7 +7325,9 @@ const JEU = (function () {
   function lisserDistants(D, kr, dt) {
     const km = kMonde();
     for (const id of Object.keys(D)) {
-      const d = D[id], E = d.ech, e = d.e; if (!E.length) { e.ombre = e.y; continue; }
+      const d = D[id], E = d.ech, e = d.e;
+      if (!E.length) { e.pret = D === (course && course.distants) && course.kp < 0 && course.kp > -190; PERSOS.anime(e, dt); continue; }      // pas encore de nouvelles de lui : il attend sur la grille
+      e.pret = false;
       let a = E[0], b = E[0];
       for (let i = 0; i < E.length; i++) { if (E[i].k <= kr) { a = E[i]; b = E[Math.min(i + 1, E.length - 1)]; } }
       let f = b.k > a.k ? (kr - a.k) / (b.k - a.k) : 0;
@@ -6772,7 +7339,11 @@ const JEU = (function () {
       let da = b.an - a.an; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; const an = a.an + da * Math.min(f, 1);
       e.dx = Math.sin(an); e.dz = Math.cos(an);
       const s = f < 0.5 ? a : b; e.mode = s.mode; e.tm = 20; e.sol = !!(s.dr & 1); e.colle = s.dr & 2 ? 30 : 0; e.tenu = s.dr & 4 ? 30 : 0; e.turbo = s.dr & 8 ? 30 : 0; e.bouclier = 0; e.fete = !!(s.dr & 32); e.frein = (s.dr >> 6) & 3; e.bonus = e.fete ? 0 : (s.dr >> 8) & 7; e.elan = e.bonus === 1 ? 1 : 0; e.td = (s.dr >> 11) & 7;
-      e.ombre = NOYAU.solSous(W, x, y, z, km); surPoids(e); PERSOS.anime(e, dt); valser(e, dt);
+      if (e.mode === 5) {                                        // accroché à un rebord : les trois bits du côté de chute disent où il en est de sa montée (0 pendu … 7 debout)
+        const ga = a.mode === 5 ? ((a.dr >> 11) & 7) / 7 : 0, gb = b.mode === 5 ? ((b.dr >> 11) & 7) / 7 : a.mode === 5 ? 1 : 0, fm = f < 0 ? 0 : f > 1 ? 1 : f;
+        e.grimpe = ga + (gb - ga) * fm; e.td = 0;
+      } else e.grimpe = 0;
+      e.ombre = NOYAU.solSous(W, x, y, z, km); poser(e); surPoids(e); PERSOS.anime(e, dt); valser(e, dt);
     }
   }
   /* ---- classement en direct ---- */
@@ -6934,7 +7505,7 @@ const JEU = (function () {
     const h = (touches.ArrowUp || touches.KeyW ? 1 : 0) - (touches.ArrowDown || touches.KeyS ? 1 : 0), l = (touches.ArrowRight || touches.KeyD ? 1 : 0) - (touches.ArrowLeft || touches.KeyA ? 1 : 0);
     const rx = sensDroite * cam.dz, rz = -sensDroite * cam.dx;
     let mx = cam.dx * h + rx * l, mz = cam.dz * h + rz * l; const n = Math.hypot(mx, mz); if (n > 1) { mx /= n; mz /= n; }
-    return { mx, mz, saut: !!touches.Space };
+    return { mx, mz, saut: !!touches.Space, attrape: souris.tient };
   }
   function avancerCourse(dt) {
     const t = maintenant(), kPrecis = (t - course.t0) * 0.06, K = Math.min(Math.floor(kPrecis), course.kf), c = course.moi;
@@ -6943,14 +7514,15 @@ const JEU = (function () {
     } else if (c && course.departVu !== 0) { course.departVu = 0; centre(T('partez'), '', 900); }
     let n = K - course.k; if (n > 600) n = 600; if (n < 0) n = 0;
     const e = c && !course.pilote && !course.podium ? entrees() : null;
-    if (e && (e.mx || e.mz || e.saut || appuis.plonge)) course.actif = true;      // l'élève est bien devant son ordinateur
+    if (e && (e.mx || e.mz || e.saut || e.attrape || appuis.plonge || appuis.attrape)) course.actif = true;      // l'élève est bien devant son ordinateur
     for (let i = 0; i < n; i++) {
       const k = ++course.k;
       if (course.bots.length) ROBOTS.tickTous(W, course.bots, k);
       if (c) {
         let pl = false;
-        if (e && appuis.plonge) { appuis.plonge = false; pl = c.fin >= 0 || !attraper(); }
-        tickMoi(k, e ? e.mx : 0, e ? e.mz : 0, e ? e.saut : false, pl);
+        if (e && appuis.plonge) { appuis.plonge = false; pl = true; }
+        if (e && appuis.attrape) { appuis.attrape = false; if (c.fin < 0) attraper(); }
+        tickMoi(k, e ? e.mx : 0, e ? e.mz : 0, e ? e.saut : false, pl, e ? e.attrape : false);
         if (k >= course.envoi) { course.envoi = k + 18; envoyerPos(k, false); }      // encore après l'arrivée : les autres me voient jouer dans la zone d'arrivée
       }
       bonusTick(k);
@@ -6963,7 +7535,7 @@ const JEU = (function () {
         NOYAU.peser(W, pesants, m);
       }
     }
-    if (n > 0 || !e) appuis.plonge = false;                    // une image sans tick ne doit pas avaler l'appui sur Maj
+    if (n > 0 || !e) { appuis.plonge = false; appuis.attrape = false; }      // une image sans tick ne doit pas avaler l'appui sur Maj ni le clic
     course.kp = Math.min(kPrecis, course.kf);
     for (let i = 0; i < course.bots.length; i++) { versDessin(course.botsD[i], course.bots[i], dt); surPoids(course.botsD[i], course.bots[i].sol ? course.bots[i].gs : null); valser(course.botsD[i], dt); }
     if (c) { versDessin(moiDessin, c, dt); moiDessin.bonus = course.bonus && c.fin < 0 ? BONUS[course.bonus].n : 0; majQuestion(); majEtat(false); }
@@ -6990,15 +7562,31 @@ const JEU = (function () {
     const h = NOYAU.hauteurForme(b, e.x, e.z, 1e9);
     if (h > -1e8) { e.y = h; e.ombre = h; }
   }
-  function versDessinDe(e, c) { e.x = c.x; e.y = c.y; e.z = c.z; e.dx = c.dx; e.dz = c.dz; e.v = 0; e.vy = 0; e.sol = true; e.mode = 0; e.tm = 0; e.ombre = c.y; }
+  /* Demande du 15.12.2026 : « les bonhommes actuellement sont comme en train de flotter avec leur bras qui bougent.. mets les bien
+     au sol, avec quelques animations quand un perso ne bouge pas ». Le noyau tient chacun 5 cm au-dessus de la grille de départ
+     tant que la course n'a pas commencé, sans le dire « au sol » : on le dessinait donc en l'air, bras et jambes battants, pendant
+     tout le compte à rebours. Pour le DESSIN seulement : quelqu'un qui est debout à moins de 12 cm du sol, sans monter ni tomber,
+     est posé sur le sol (e.ombre : la hauteur du sol sous lui). Le calcul de la course ne change pas. */
+  function poser(e) {
+    if (e.sol || e.mode !== 0 || !(e.ombre > -1e8)) return;
+    const h = e.y - e.ombre;
+    if (h > -0.03 && h < 0.12 && e.vy < 1 && e.vy > -2.5) { e.sol = true; e.y = e.ombre; e.vy = 0; }
+  }
+  function versDessinDe(e, c) {
+    e.x = c.x; e.y = c.y; e.z = c.z; e.dx = c.dx; e.dz = c.dz; e.v = 0; e.vy = 0; e.sol = false; e.mode = 0; e.tm = 0;
+    e.ombre = NOYAU.solSous(W, c.x, c.y, c.z, 0); poser(e);
+    if (!e.sol) { e.sol = true; e.ombre = e.y; }
+  }
   function versDessin(e, c, dt) {
     const k = kMonde();
-    e.x = c.x; e.y = c.y; e.z = c.z; e.dx = c.dx; e.dz = c.dz; e.v = Math.sqrt(c.vx * c.vx + c.vz * c.vz); e.vy = c.vy; e.sol = c.sol; e.mode = c.mode; e.tm = c.tm; e.plat = c.plat; e.td = c.td;
+    e.x = c.x; e.y = c.y; e.z = c.z; e.dx = c.dx; e.dz = c.dz; e.v = Math.sqrt(c.vx * c.vx + c.vz * c.vz); e.vy = c.vy; e.sol = c.sol; e.mode = c.mode; e.tm = c.tm; e.plat = c.plat; e.td = c.td; e.grimpe = NOYAU.grimpe(c);      // grimpe : accroché à un rebord, 0 tant qu'il pend, puis de 0 à 1 pendant qu'il se hisse
     e.colle = c.colle; e.tenu = c.tenu; e.turbo = c.turbo; e.bouclier = c.bouclier; e.inv = c.inv; e.fete = c.fin > 0 && k < c.fin + 240; e.frein = c.frein; e.elan = c.elan; e.bonus = 0;      // il fête son arrivée 4 s, puis il joue
-    e.ombre = NOYAU.solSous(W, c.x, c.y, c.z, k); PERSOS.anime(e, dt);
+    e.ombre = NOYAU.solSous(W, c.x, c.y, c.z, k); poser(e);
+    e.pret = !!course && course.kp < 0 && course.kp > -190 && c.fin < 0;      // « 3, 2, 1 » : en position de départ
+    PERSOS.anime(e, dt);
   }
   /* La caméra. Demande du 15.12.2026 : « la caméra doit être tournée à la souris plutôt que de se tourner automatiquement ».
-     Quand JE cours (course, promenade) : elle reste derrière mon personnage, dans la direction donnée par la souris (ou Q et E) ;
+     Quand JE cours (course, promenade) : elle reste derrière mon personnage, dans la direction donnée par la souris (elle seule : plus de touches pour la tourner) ;
      elle ne tourne plus toute seule. On avance vers là où elle regarde. Elle se relève encore un peu devant une pancarte et devant
      un vide. Ailleurs (spectateur, « Jouer tout seul », page prof) : comme avant, elle suit le parcours. */
   function camLibre(dx, dz) { cam.yaw = Math.atan2(dx, dz); cam.pitch = 0; cam.dx = dx; cam.dz = dz; cam.neuf = true; souris.dx = 0; souris.dy = 0; }
@@ -7009,8 +7597,8 @@ const JEU = (function () {
     let sx, sy, sz, leve = 0, plonge = 0, dist = 6.7, haut = 3.15;
     const libre = jeTiens();
     if (libre) {
-      const c = course ? course.moi : lobby.moi, tq = (touches.KeyE ? 1 : 0) - (touches.KeyQ ? 1 : 0);
-      cam.yaw += sensDroite * (souris.dx * 0.0027 + tq * 2.3 * dt); cam.pitch += souris.dy * 0.0022; souris.dx = 0; souris.dy = 0;
+      const c = course ? course.moi : lobby.moi;
+      cam.yaw += sensDroite * souris.dx * 0.0027; cam.pitch += souris.dy * 0.0022; souris.dx = 0; souris.dy = 0;
       if (cam.pitch < -0.24) cam.pitch = -0.24; if (cam.pitch > 0.95) cam.pitch = 0.95;
       if (cam.yaw > Math.PI) cam.yaw -= 2 * Math.PI; if (cam.yaw < -Math.PI) cam.yaw += 2 * Math.PI;
       cam.dx = Math.sin(cam.yaw); cam.dz = Math.cos(cam.yaw);
@@ -7115,11 +7703,19 @@ const JEU = (function () {
     autourBallons(noms, taches);
     const k = kMonde() || Math.floor(t * 0.06);
     RENDU.image({ cam: { ex: cam.x, ey: cam.y, ez: cam.z, tx: cam.tx, ty: cam.ty, tz: cam.tz, fov: 58 }, k, t: t / 1000, persos, panneaux: course && course.kp > 0 ? panneauxCourse : panneaux, noms, taches, extra: dessinExtra });
-    // images trop lentes pendant un moment : d'abord plus d'ombres portées, puis moins de points (jamais moins de 55 %)
+    /* images trop lentes pendant un moment : on enlève le plus cher d'abord, un cran à la fois (« tu peux faire plus intensif sans qu'on
+       perde de fps », 15.12.2026 à 20 h 49) : l'occlusion des creux, puis toute la chaîne d'image (halo, tons, lissage), puis les ombres
+       portées, puis moins de points (jamais moins de 55 %). Rien de tout cela sur un rendu logiciel, où ces effets sont éteints d'office. */
     lisse += (dt * 1000 - lisse) * 0.05;
     if (!RENDU.logiciel) {
       lent = lisse > 25 ? lent + dt : 0;
-      if (lent > (RENDU.ombres ? 2 : 0.6)) { lent = 0; lisse = 18; if (RENDU.ombres) RENDU.ombres = false; else if (RENDU.echelle > 0.56) RENDU.echelle = Math.max(0.55, RENDU.echelle - 0.1); }
+      if (lent > (RENDU.effets || RENDU.ombres ? 2 : 0.6)) {
+        lent = 0; lisse = 18;
+        if (RENDU.occlusion) RENDU.occlusion = false;
+        else if (RENDU.effets) RENDU.effets = false;
+        else if (RENDU.ombres) RENDU.ombres = false;
+        else if (RENDU.echelle > 0.56) RENDU.echelle = Math.max(0.55, RENDU.echelle - 0.1);
+      }
       else if (lisse < 14.5 && RENDU.echelle < 1) RENDU.echelle = Math.min(1, RENDU.echelle + 0.02);
     }
   }
@@ -7132,8 +7728,10 @@ const JEU = (function () {
   }
 
   /* ---------------------------------------------------------------- clavier, souris */
-  /* La souris tourne la caméra : le pointeur est capturé (un clic dans le jeu, ou le bouton « Prêt ») ; Échap le rend. Là où le
-     navigateur refuse la capture : on tourne en gardant le bouton droit enfoncé, ou avec Q et E. */
+  /* Le clic gauche : attraper l'élève juste devant et, tenu, s'accrocher à un rebord pour remonter dessus (NOYAU.pas, paramètre attrape).
+     La souris tourne la caméra : le pointeur est capturé (un clic dans le jeu, ou le bouton « Prêt ») ; Échap le rend (sans le dire à
+     l'écran : sa demande du 15.12.2026, « enlève le bouton "libérer la souris" »). Là où le navigateur refuse la capture : on tourne en
+     gardant le bouton droit enfoncé. */
   function verrouiller(discret) {
     const cv = $('vue');
     if (souris.sans || PROF || !cv.requestPointerLock || document.pointerLockElement === cv) return;
@@ -7146,7 +7744,7 @@ const JEU = (function () {
     const tiens = jeTiens();
     $('h-touches').hidden = !tiens;
     const s = $('souris'), pris = document.pointerLockElement === $('vue');
-    s.hidden = !tiens || souris.sans || PROF; s.textContent = pris ? T('souris_echap') : T('souris_clic'); s.classList.toggle('calme', pris);
+    s.hidden = !tiens || souris.sans || PROF || pris; s.textContent = T('souris_clic');
   }
   function clavier() {
     const jeu = e => ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) >= 0;
@@ -7162,7 +7760,7 @@ const JEU = (function () {
       touches[e.code] = true;
     });
     window.addEventListener('keyup', e => { touches[e.code] = false; });
-    window.addEventListener('blur', () => { for (const k of Object.keys(touches)) touches[k] = false; souris.glisse = false; });
+    window.addEventListener('blur', () => { for (const k of Object.keys(touches)) touches[k] = false; souris.glisse = false; souris.tient = false; });
     const cv = $('vue');
     cv.addEventListener('mousedown', e => {
       cv.focus();
@@ -7170,9 +7768,9 @@ const JEU = (function () {
       const pris = document.pointerLockElement === cv;
       if (e.button === 2) { souris.glisse = true; return; }
       if (e.button !== 0) return;
-      if (pris || souris.sans) appuis.plonge = true; else verrouiller();      // premier clic : on prend la souris ; ensuite, le clic fait plonger
+      if (pris || souris.sans) { appuis.attrape = true; souris.tient = true; } else verrouiller();      // premier clic : on prend la souris ; ensuite, le clic gauche attrape (un élève devant) et, tenu, s'accroche aux rebords
     });
-    window.addEventListener('mouseup', e => { if (e.button === 2) souris.glisse = false; });
+    window.addEventListener('mouseup', e => { if (e.button === 2) souris.glisse = false; if (e.button === 0) souris.tient = false; });
     window.addEventListener('mousemove', e => {
       if (!jeTiens()) return;
       if (document.pointerLockElement === cv || souris.glisse) {
@@ -7181,7 +7779,7 @@ const JEU = (function () {
         souris.dx += dx; souris.dy += dy;
       }
     });
-    document.addEventListener('pointerlockchange', majAides);
+    document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== cv && !souris.sans) souris.tient = false; majAides(); });
     document.addEventListener('pointerlockerror', () => { if (performance.now() - souris.discret < 2500) { majAides(); return; } souris.refus++; if (souris.refus > 2) souris.sans = true; majAides(); });
     cv.addEventListener('contextmenu', e => e.preventDefault());
   }
@@ -7220,7 +7818,9 @@ const JEU = (function () {
     if (CFG.langues && !PROF) { lg = params.get('langue') || memo(sessionStorage, 'pagaille.langue') || ''; if (TEXTES.ORDRE.indexOf(lg) < 0) { lg = ''; aDemander = true; } }
     TEXTES.choisir(lg || 'fr');
     if (!RENDU.init(cv, { ombres: params.get('ombres') === 'oui' ? true : params.get('ombres') === 'non' ? false : undefined })) { document.body.textContent = ''; const p = document.createElement('p'); p.style.cssText = 'padding:40px;font-size:1.3rem'; p.textContent = T('webgl'); document.body.appendChild(p); return false; }
-    monId = memo(sessionStorage, 'pagaille.id') || nouvelId(); memo(sessionStorage, 'pagaille.id', monId);
+    const cleId = JOUEUR ? 'pagaille.id.joueur' : 'pagaille.id';      // (un onglet ouvert par la page prof hérite de sa mémoire : il lui faut son propre numéro)
+    monId = memo(sessionStorage, cleId) || nouvelId(); memo(sessionStorage, cleId, monId);
+    if (JOUEUR) { document.title = document.title.replace(/^\(prof\) /, ''); for (const id of ['prof', 'p-ouvrir', 'demo-barre']) { const el = $(id); if (el) el.remove(); } }
     profil = lireProfil(); moiDessin = habiller({ ph: 0 }, profil, false, 0);
     texturesCommunes(); construireAccueil(); clavier(); lireClavier(); appliquerLangue();
     chargerCarte(0);

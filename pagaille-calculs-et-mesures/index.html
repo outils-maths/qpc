@@ -151,6 +151,7 @@ input[type=text]{font-size:1.1rem;padding:.35em .6em}button.gros{font-size:1.15r
   <div class="corps">
   <h3 style="margin-top:0" data-t="prenom">Ton prénom</h3>
   <input type="text" id="prenom" maxlength="12" autocomplete="off" spellcheck="false" dir="auto">
+  <div id="acc-classe" hidden><h3 data-t="classe">Ta classe</h3><div class="choix" id="c-classe"></div></div>
   <h3 data-t="combinaison">Combinaison</h3><div class="pastilles" id="c-costume"></div>
   <h3 data-t="bonnet">Bonnet</h3><div class="pastilles" id="c-casque"></div>
   <h3 data-t="surbonnet">Sur le bonnet</h3><div class="choix" id="c-tete"></div>
@@ -5679,7 +5680,10 @@ const TEXTES = (function () {
   const D = {
     sous_prop: ['Course d’obstacles : proportionnalité'],
     sous_cm: ['Course d’obstacles : calculs et mesures', 'Obstacle race: calculations and measures', 'Carrera de obstáculos: cálculos y medidas', 'Біг із перешкодами: обчислення та вимірювання', 'مسابقهٔ عبور از موانع: محاسبه و اندازه‌گیری'],
+    sous_calc: ['Course d’obstacles : calculs', 'Obstacle race: calculations', 'Carrera de obstáculos: cálculos', 'Біг із перешкодами: обчислення', 'مسابقهٔ عبور از موانع: محاسبه'],
     prenom: ['Ton prénom', 'Your first name', 'Tu nombre', 'Твоє ім’я', 'اسم تو'],
+    classe: ['Ta classe', 'Your class', 'Tu clase', 'Твій клас', 'کلاس تو'],
+    err_classe: ['Choisis ta classe.', 'Choose your class.', 'Elige tu clase.', 'Обери свій клас.', 'کلاست را انتخاب کن.'],
     combinaison: ['Combinaison', 'Suit', 'Traje', 'Комбінезон', 'لباس'],
     bonnet: ['Bonnet', 'Hat', 'Gorro', 'Шапка', 'کلاه'],
     surbonnet: ['Sur le bonnet', 'On the hat', 'Sobre el gorro', 'На шапці', 'روی کلاه'],
@@ -6270,7 +6274,12 @@ const PANNEAUX = (function () {
   /* couper un texte en lignes de largeur max (les espaces insécables ne coupent pas) */
   function lignes(ctx, texte, larg) {
     const mots = texte.split(' '), l = []; let cur = '';
-    for (const m of mots) { const essai = cur ? cur + ' ' + m : m; if (cur && ctx.measureText(essai).width > larg) { l.push(cur); cur = m; } else cur = essai; }
+    for (const m of mots) {
+      /* un mot plus large que la ligne se coupe après ses traits d'union (les nombres en lettres de « Pagaille calculs » :
+         « trois-cent-septante-deux-mille-… ») ; les autres mots restent entiers */
+      const bouts = ctx.measureText(m).width > larg && m.indexOf('-') > 0 ? m.split(/(?<=-)/) : [m];
+      bouts.forEach((b, i) => { const sep = cur && i === 0 ? ' ' : ''; const essai = cur + sep + b; if (cur && ctx.measureText(essai).width > larg) { l.push(cur); cur = b; } else cur = essai; });
+    }
     if (cur) l.push(cur);
     return l;
   }
@@ -6501,8 +6510,9 @@ if (typeof module !== 'undefined') module.exports = PANNEAUX;
    Aucun serveur de jeu : chaque étape (compte à rebours, départ, fin de manche) est une TRANSACTION sur etat, que n'importe quel
    ordinateur de la salle peut faire ; une seule réussit, tout le monde suit le résultat.
    Données sous v1/pagaille/<salle>/ :
-     etat   { ph: 'attente' | 'compte' | 'course', m (n° de manche), dl (heure du départ prévu), t0 (heure du « partez »),
-              carte, g (graine), rob (0/1), part { id: place sur la grille }, fin { m, kf (tick de fin), carte, g, rob, part, t0 } }
+     etat   { ph: 'attente' | 'compte' | 'course', m (n° de manche, ne fait que croître : clés de ev, arr, pts), n (n° de manche affiché :
+              repart à 1 pour une nouvelle classe), dl (heure du départ prévu), t0 (heure du « partez »),
+              carte, g (graine), rob (0/1), part { id: place sur la grille }, fin { m, n, kf (tick de fin), carte, g, rob, part, t0 } }
      joueurs/<id> { p (prénom), c (apparence « costume.casque.tête.dos »), pr (0/1 prêt), enc (manche en cours, 0 sinon) }  effacé à la déconnexion
      pts/<id>     { p, n (points du jour), j (jour), m (dernière manche comptée) }
      pos/<id>     « tick,x,y,z,angle,mode,drapeaux,progression » (environ 3 fois par seconde, seulement en course)
@@ -6515,7 +6525,7 @@ if (typeof module !== 'undefined') module.exports = PANNEAUX;
 const SALLE = (function () {
   'use strict';
   const POINTS = [25, 21, 18, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1];
-  const DELAIS = { attente: 15000, solo: 3000, entre: 30000, decompte: 5000, max: 240, marge: 90, reprise: 600000 };       // ms après le dernier « Prêt » (seul : solo), ms entre la fin d'une manche et le départ suivant, ms du « 3, 2, 1 », secondes de course, ticks entre la décision de finir et la fin, ms pendant lesquelles un élève qui revient retrouve ses points
+  const DELAIS = { attente: 15000, solo: 3000, entre: 30000, decompte: 5000, max: 240, marge: 90, reprise: 600000, serie: 1800000 };       // ms après le dernier « Prêt » (seul : solo), ms entre la fin d'une manche et le départ suivant, ms du « 3, 2, 1 », secondes de course, ticks entre la décision de finir et la fin, ms pendant lesquelles un élève qui revient retrouve ses points, ms après la fin d'une manche au-delà desquelles on repart à la manche 1
   const NB_MAX = 20, GRILLE = 30;
   const jour = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const cleNom = p => String(p || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 24) || 'x';      // toutes les écritures (olena, олена, سارا)
@@ -6649,9 +6659,9 @@ const SALLE = (function () {
       prise();
       sur(db.transaction(base + 'etat', cur => {
         if (!cur || cur.ph !== 'compte' || t < cur.dl) return undefined;
-        if (!liste.length) return { ph: 'attente', m: cur.m || 0, carte: cur.carte == null ? -1 : cur.carte, fin: cur.fin || null };
+        if (!liste.length) return { ph: 'attente', m: cur.m || 0, n: cur.n || 0, carte: cur.carte == null ? -1 : cur.carte, fin: cur.fin || null };
         const carte = cfg.carte >= 0 ? cfg.carte % nb : ((cur.carte == null ? -1 : cur.carte) + 1) % nb;
-        return { ph: 'course', m: (cur.m || 0) + 1, carte, g, rob: cfg.rob ? 1 : 0, part, t0: t + D.decompte };
+        return { ph: 'course', m: (cur.m || 0) + 1, n: suite(cur, liste, t) ? (cur.n || 0) + 1 : 1, carte, g, rob: cfg.rob ? 1 : 0, part, t0: t + D.decompte };
       })).then(r => {
         libre();
         if (r && r.committed && r.value && r.value.ph === 'course') {   // ménage de la manche d'avant, choix de carte du prof consommé
@@ -6661,12 +6671,21 @@ const SALLE = (function () {
         }
       });
     }
+    /* Le numéro de manche affiché (18.12.2026 : « il faut corriger le fait que le compteur de manches augmente sans cesse ... quand on
+       rejoint le jeu ça doit être la manche 1 ») : il continue seulement si au moins un élève de la manche d'avant repart (même classe,
+       même page ouverte), et si elle a fini il y a moins de D.serie ms. Une nouvelle classe (pages rouvertes, nouveaux identifiants),
+       le lendemain, ou une salle d'avant ce changement (pas de n) : manche 1. */
+    function suite(cur, liste, t) {
+      const f = cur.fin;
+      if (!cur.n || !f || !f.part || !f.t0 || t - (f.t0 + (f.kf || 0) / 0.06) > D.serie) return false;
+      return liste.some(j => f.part[j] != null);
+    }
     function finir(kf) {
       const m = S.etat.m;
       prise();
       sur(db.transaction(base + 'etat', cur => {
         if (!cur || cur.ph !== 'course' || cur.m !== m) return undefined;
-        return { ph: 'attente', m, carte: cur.carte, fin: { m, kf, carte: cur.carte, g: cur.g, rob: cur.rob, part: cur.part, t0: cur.t0 } };
+        return { ph: 'attente', m, n: cur.n || 0, carte: cur.carte, fin: { m, n: cur.n || 0, kf, carte: cur.carte, g: cur.g, rob: cur.rob, part: cur.part, t0: cur.t0 } };
       })).then(libre);
     }
 
@@ -6803,8 +6822,14 @@ const JEU = (function () {
     let o = null; try { o = JSON.parse(memo(sessionStorage, 'pagaille.profil') || 'null'); } catch (e) { o = null; }
     const h = n => Math.floor(Math.random() * n), ent = (v, n, d) => Number.isInteger(v) && v >= 0 && v < n ? v : d;
     o = o || {};
-    return { p: propre(o.p || ''), costume: ent(o.costume, 12, h(10)), casque: ent(o.casque, 12, h(10)), tete: ent(o.tete, 6, 0), dos: ent(o.dos, 6, 0) };
+    return { p: propre(o.p || ''), costume: ent(o.costume, 12, h(10)), casque: ent(o.casque, 12, h(10)), tete: ent(o.tete, 6, 0), dos: ent(o.dos, 6, 0), classe: classeValide(o.classe) };
   }
+  /* Sa classe (un jeu à plusieurs classes, QUESTIONS.CLASSES : « Pagaille calculs », sa demande du 18.12.2026 : « les élèves doivent
+     choisir leur classe entre 1051 et 1052 en arrivant sur le jeu, puis les questions sont adaptées à leur classe. tous les élèves
+     jouent tout de même ensemble ») : à choisir avant d'entrer, gardée dans l'onglet avec le prénom (pas sur l'ordinateur), jamais
+     envoyée aux autres ; elle ne change que les questions (QUESTIONS.programme). */
+  const CLASSES = typeof QUESTIONS !== 'undefined' && QUESTIONS.CLASSES ? QUESTIONS.CLASSES.map(k => k.id) : null;
+  function classeValide(c) { return CLASSES && CLASSES.indexOf(String(c)) >= 0 ? String(c) : ''; }
   const propre = s => Array.from(String(s).replace(/[^\p{L}\p{M}\p{N} '’.-]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, 12).join('');      // toutes les écritures (Олена, سارا…)
   const apparence = p => [p.costume, p.casque, p.tete, p.dos].join('.');
   function lireApparence(s) { const a = String(s || '').split('.').map(x => parseInt(x, 10)); const ok = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : 0; return { costume: ok(a[0], 12), casque: ok(a[1], 12), tete: ok(a[2], 6), dos: ok(a[3], 6) }; }
@@ -6944,6 +6969,10 @@ const JEU = (function () {
   function construireAccueil() {
     const pastilles = (id, champ) => { PERSOS.COULEURS.forEach((coul, i) => { const b = document.createElement('button'); b.type = 'button'; b.title = coul[0]; b.setAttribute('aria-label', coul[0]); b.style.background = coul[1]; b.onclick = () => { profil[champ] = i; vueDos = 0; majAccueil(); }; $(id).appendChild(b); }); };
     pastilles('c-costume', 'costume'); pastilles('c-casque', 'casque');
+    if (CLASSES) {                                               // le choix de la classe (un jeu à plusieurs classes)
+      $('acc-classe').hidden = false;
+      for (const k of CLASSES) { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.onclick = () => { profil.classe = k; $('acc-erreur').textContent = ''; majAccueil(); memo(sessionStorage, 'pagaille.profil', JSON.stringify(profil)); }; $('c-classe').appendChild(b); }
+    }
     $('entrer').onclick = entrer;
     $('prenom').addEventListener('keydown', e => { if (e.key === 'Enter') entrer(); e.stopPropagation(); });
     $('prenom').addEventListener('keyup', e => e.stopPropagation());
@@ -7011,12 +7040,14 @@ const JEU = (function () {
   function majAccueil() {
     const marque = (id, v) => Array.prototype.forEach.call($(id).children, (b, i) => b.classList.toggle('choisi', i === v));
     marque('c-costume', profil.costume); marque('c-casque', profil.casque); marque('c-tete', profil.tete); marque('c-dos', profil.dos);
+    if (CLASSES) marque('c-classe', CLASSES.indexOf(profil.classe));
     habiller(moiDessin, profil, false, 0);
     if (S && S.present && phase === 'accueil') S.apparence({ p: profil.p, c: apparence(profil) });   // déjà dans la salle : les autres voient tout de suite la nouvelle tenue
   }
   function entrer() {
     const p = propre($('prenom').value);
     if (p.length < 2) { $('acc-erreur').textContent = T('err_prenom'); $('prenom').focus(); return; }
+    if (CLASSES && !classeValide(profil.classe)) { $('acc-erreur').textContent = T('err_classe'); return; }
     $('acc-erreur').textContent = '';
     profil.p = p; memo(sessionStorage, 'pagaille.profil', JSON.stringify(profil));
     const deja = S.present;
@@ -7231,7 +7262,7 @@ const JEU = (function () {
     if (lobby) { lobby.moi = null; lobby.distants = {}; }
     for (const o of ballons) ZONES.engager(o.B);
     const ids = Object.keys(e.part).sort((a, b) => e.part[a] - e.part[b]), nEl = ids.length;
-    course = { m: e.m, g: e.g, t0: e.t0, k: 0, kf: SALLE.DELAIS.max * 60, part: e.part, rob: e.rob, spectateur, bots: [], botsD: [], distants: {}, moi: null, porte: 0, bonus: null, questions: null,
+    course = { m: e.m, n: e.n || e.m, g: e.g, t0: e.t0, k: 0, kf: SALLE.DELAIS.max * 60, part: e.part, rob: e.rob, spectateur, bots: [], botsD: [], distants: {}, moi: null, porte: 0, bonus: null, questions: null,
       fini: false, finie: false, clos: false, envoi: 0, dernierPos: '', attrapeK: 0, immunK: 0, prise: null, tenuPar: null, bras: false, libreK: 0, barre: null, rang: 1, nb: 0, kRang: -99, retourFin: 0, pilote: !!demo, suivi: null, departVu: -1, reponses: [], podium: null, actif: false };
     Object.assign(course, { bk: 0, kp: 0, peaux: [], roqs: [], evBots: [], immunB: {}, cogK: {}, botSlot: {} });
     if (e.rob) for (let s = nEl; s < SALLE.NB_MAX; s++) {
@@ -7251,7 +7282,7 @@ const JEU = (function () {
       else { c = NOYAU.perso(slot); c.kv = 1; }
       NOYAU.depart(W, c); course.moi = c; versDessinDe(moiDessin, c); camLibre(c.dx, c.dz);
       if (QUESTIONS.choisirLangue) QUESTIONS.choisirLangue(TEXTES.langue);
-      const prog = QUESTIONS.programme(String(e.g), W.portes.length);
+      const prog = QUESTIONS.programme(String(e.g), W.portes.length, profil.classe);      // (un jeu à plusieurs classes : les questions de la mienne)
       course.questions = prog.map((sorte, i) => QUESTIONS.pour(String(e.g), i, monId, sorte));
       preparerPorte(0); preparerPorte(1);
       if (course.pilote) choisirPilote();
@@ -7778,13 +7809,13 @@ const JEU = (function () {
     });
   }
   function resultats() {
-    const spect = course.spectateur, cl = classementFinal(), m = course.m, nom = CARTES.LISTE[carteNo].nom, rep = course.reponses, questions = course.questions;
+    const spect = course.spectateur, cl = classementFinal(), m = course.m, n = course.n, nom = CARTES.LISTE[carteNo].nom, rep = course.reponses, questions = course.questions;
     let moi = null; for (const x of cl) if (x.id === monId) moi = x;
     if (moi && !spect) S.compter(m, moi.pts, course.t0);
     const robots = cl.filter(x => !x.id).length;
     quitterCourse(true);
     if (PROF && !demo) { cam.neuf = true; ouvrirLobby(); JEU.surFin && JEU.surFin(cl, nom); return; }
-    $('res-titre').textContent = T('manche', m) + (TEXTES.langue === 'fr' ? ' : ' : ': ') + nom;
+    $('res-titre').textContent = T('manche', n) + (TEXTES.langue === 'fr' ? ' : ' : ': ') + nom;
     const pl = moi ? ordinal(moi.place) : '';
     $('maplace').textContent = moi && !spect ? (moi.fin >= 0 ? T('ta_place', pl, cl.length, TEXTES.points(moi.pts)) : T('pas_arrive_long', pl, cl.length, TEXTES.points(moi.pts))) : '';
     const ul = $('res'); ul.textContent = '';
@@ -7841,7 +7872,7 @@ const JEU = (function () {
   function avancerCourse(dt) {
     const t = maintenant(), kPrecis = (t - course.t0) * 0.06, K = Math.min(Math.floor(kPrecis), course.kf), c = course.moi;
     if (kPrecis < 0) {                                           // compte à rebours
-      if (c) { const s = Math.ceil(-kPrecis / 60); if (s !== course.departVu) { course.departVu = s; if (s > 3) centre(T('manche', course.m), CARTES.LISTE[carteNo].nom); else centre(String(s)); } }
+      if (c) { const s = Math.ceil(-kPrecis / 60); if (s !== course.departVu) { course.departVu = s; if (s > 3) centre(T('manche', course.n), CARTES.LISTE[carteNo].nom); else centre(String(s)); } }
     } else if (c && course.departVu !== 0) { course.departVu = 0; centre(T('partez'), '', 900); }
     let n = K - course.k; if (n > 600) n = 600; if (n < 0) n = 0;
     const e = c && !course.pilote && !course.podium ? entrees() : null;

@@ -7,7 +7,8 @@
 <style>
 *{box-sizing:border-box}
 html{font-size:clamp(13px,1.08vw,24px)}
-html,body{margin:0;height:100%;overflow:hidden;background:#120d24;color:#f4f6f8;font-family:"DejaVu Sans","Liberation Sans",Arial,Helvetica,sans-serif;-webkit-user-select:none;user-select:none}
+@font-face{font-family:"SurvExposants";src:url(data:font/woff;base64,d09GRgABAAAAAAdEAA4AAAAAB+QAAl64AAAAAAAAAAAAAAAAAAAAAAAAAABHREVGAAAGkAAAABYAAAAWABEADUdQT1MAAAaoAAAAIAAAACBEdkx1R1NVQgAABsgAAAB6AAAAliekP8NPUy8yAAABtAAAAEwAAABWa7eR7WNtYXAAAAIsAAAAQAAAAEwhWiGQZ2FzcAAABoQAAAAMAAAADAAHAAdnbHlmAAACiAAAA6sAAAROOiQJFGhlYWQAAAFEAAAANgAAADYsFZ1UaGhlYQAAAXwAAAAfAAAAJAwNA0lobXR4AAACAAAAACwAAAAyLJkENmxvY2EAAAJsAAAAHAAAABwG2AfwbWF4cAAAAZwAAAAYAAAAIAARADxuYW1lAAAGNAAAADwAAAA8AuMLA3Bvc3QAAAZwAAAAEwAAACD/2wBaAAEAAAACXrgktQ8KXw889QAfCAAAAAAA4PrROQAAAADnRyPgADj+lgRmBfAAAQAIAAIAAAAAAAB4nGNgZGBgz/0ny8DAcpbBgiGIJY0BKIICeABXlQNjAHicY2BkYGDgZbBmYGYAAUYGNAAAB7cATnicY2Bkmcq0h4GVgYHVmHUmAwOjHIRmvs6QxiTEwMDEzcHMzMbCxMTCAOQAMSMDFASkuaYwKDBsUqhmE/knwjiLPZfxMUweAK8GCpl4nGM5y5DG3MiQC8RRQFwNxDZAbAHEiUDsB8QhQOwLxI4slgydDJ0AIDQK9nicY2BgYGJgYGAGYhEgyQimWRgsgDQXAwdQjolhM8NOhQKF6v//gWKbwOyS////+//3uj/l/kSwDigAAIuRDyEAAAAVAD4AeACOAL4A2gESAVcBawHBAgECGgIneJxNk29MG2UYwN+7a3uDsS5HaSkcKxzXa1kVWnr/KC39u3Wj7UiJtSRFgRXX8Ce6wiIJgSh8IEs/sA9T8Q8DDdsYMUansD8xMc7EqDMmuuyT2RKiCfpFnfHTYujF50qDvB/e3OXe93l+z+95DuEopyxpctpriEAkQgaKoTiGYnIatHuBoHd3lCVS//SfSd1xhKGX8SuEXvs3MiOEMUZGxCRJFGxss44UJYl3m4w1OhK7gk0WBzFPl9Dt9V9K9V2Nr26dOkec2HgXqxSTLW5/q/Nzmp4/f3o6DREz+CJRDRFbIKJJvc822+yiycS7S5FZsfxwMAWefCH3zf3eN0+E53yDI+OTsVQ205MUZqKht/tufJrRDFW/0js/X2v62MoFvcGugpNvba2n16nq/OjJIcg5U6piG1VCtTxFijJP8UZm8cdfdn79ofg64cErhA/ai5kVhHDkAz4n8B1Bx4BQsDWTOmNNLeDJklxDAq3dJgoygNWa8HDwHaapiUnEmaY/s8Nbd85ms8O3toazmuDKXDC48n4I1urD8/n8xIOf8hMTeTV+B7C0AQuBjkJ8F8ETLpWGNbIi6P3yyZPqp4XCb8q0tkH5AtcV/11eW9uAg+gscBngHgc1uKAVRqnEYCwzgcI9SFGwgzxSRy7gCWWCliw3Bl48l7vVk0gk4pGIL8W73e1pvtMT0W6vzukOnUkUCvHEEX3Dhy2GGrstFLbZqqrqgLMH8tnBw1HUBukPWFATGFxGWzlNuUcqxb4Y7Ft/Iyx/QN13OgW+fczrrTw+0LH40dDQ2ubXkxe+C3h9Go+V645ZOc4a6+as2Bvv1VVVidIo3bA0czHZ+/j+w1enKiqg8hQYI6Fycq9yjMWYFL6pLP+OPadEtdvTRQm/jsDnGSA+Vurcs6jzILM6T2BoH0+lJU3/uxMFaG3pYNkddjvCWq1sJBSN/pVyOPrSG+t9aUdb72Cbqz/z2WZ//8BbjRaP7LNYZI+lUWNgGH8Xw4S7/OGo2eU6Ndohy/JY4hlnnVkQk7PBQCA4mxy756Zp6aV6mqbBbghY64HVghxqVaX5hwHT7QPtSwXZ8KX0QwDjax0j7lGv97DD6ZIvPZ++tycz5PX+Acb9/gDs+CfLZjN4bNDrY/HZi2uPv38wNXWoAlu3cpdjscucVZ2mAji9qR1Hh+GFgmmiWIoRGQofwU4rd5eUO1i3dlx5tKA8wrgFjCvdIL4ibmqi4BkZ4EKBsO/+rIku/AdI1gy7AAAAAAIAHgADAAEECQABABYAAAADAAEECQACAAgAFgBEAGUAagBhAFYAdQAgAFMAYQBuAHMAQgBvAGwAZHicY2BmAIP/NxiiGLAAADMvAjUAAAAAAgAIAAL//wADAAEAAAAMAAAAAAAAAAIAAQABAAwAAQAAAAEAAAAKABwAHgABREZMVAAIAAQAAAAA//8AAAAAAAB4nD2OsQ1CMRBDjURFzQAMg6goWcBBIYfyc5GOUEB9EyD2/VwaXDxZlmUZGwA7fPDF/ng6X/CmMcFpTeHJeIdfqY+gZAu+bIGX3MMXyxUu1OhITpFUKuEL+2FyxELjELjWmfTCBrenRnPctARl7mMbH7Cu+OsHt6ktqgAA) format("woff");unicode-range:U+00B2-00B3,U+00B9,U+2070-207F}
+html,body{margin:0;height:100%;overflow:hidden;background:#120d24;color:#f4f6f8;font-family:"SurvExposants","DejaVu Sans","Liberation Sans",Arial,Helvetica,sans-serif;-webkit-user-select:none;user-select:none}
 canvas#vue{position:fixed;left:0;top:0;width:100%;height:100%;display:block;outline:none}
 [hidden]{display:none!important}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.55em 1em;background:#2c2a4b;color:#f4f6f8;font-weight:bold}
@@ -29,6 +30,7 @@ input[type=text]{font:inherit;font-size:1.25rem;font-weight:bold;width:100%;padd
 .pastilles button.choisi{border-color:#fff;box-shadow:0 0 0 3px #ffd84a}
 .choix{display:flex;flex-wrap:wrap;gap:6px}.choix button{padding:.32em .7em;font-size:.92rem;font-weight:normal;border:2px solid transparent}
 .choix button.choisi{background:#ffd84a;color:#17202b;font-weight:bold}
+.choix.classes button{font-size:1.15rem;font-weight:bold;padding:.4em 1.4em}
 .erreur{color:#ffb0a8;font-size:.95rem;margin:.4rem 0}.erreur:empty{display:none}
 .pied{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:1rem}
 .conseil{background:rgba(255,216,74,.12);border:2px solid #ffd84a;color:#ffe9a3;font-weight:normal;font-size:.95rem}
@@ -46,6 +48,25 @@ input[type=text]{font:inherit;font-size:1.25rem;font-weight:bold;width:100%;padd
 #fin-score{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap}#fin-score span{padding:.35em .9em;border-radius:10px;font-size:1.5rem;font-weight:bold;color:#17202b}
 #fin-moi{font-size:1.1rem;margin:1rem 0 .4rem;color:#e8e4ff}#fin-suite{color:#ffd84a;font-weight:bold;min-height:1.4em}
 #fin .equipes{text-align:left}
+#fin h3{text-align:left}
+#fin-buteurs{width:100%;border-collapse:collapse;margin:.2rem 0 .4rem;font-size:1.05rem;text-align:left}
+#fin-buteurs td{padding:.22rem .5rem;border-bottom:1px solid #3b3766}#fin-buteurs td:last-child{text-align:right;font-weight:bold;white-space:nowrap}
+#fin-buteurs i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.45em;vertical-align:-.05em}
+#fin-buteurs tr.moi td{background:rgba(255,255,255,.12);font-weight:bold}#fin-buteurs tr.csc td{color:#b9b3dc;font-style:italic}
+#fin{max-height:calc(100vh - 16px)}
+/* vote de la map : une carte par map */
+.votes{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem;margin:.4rem 0 .7rem;text-align:left}
+.votes .v-titre{grid-column:1/-1;margin:.2rem 0 0;font-weight:bold;color:#e8e4ff}
+.votes .carte{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;min-height:7.2rem;padding:.5rem .6rem;border-radius:12px;border:3px solid rgba(255,255,255,.18);color:#fff;text-align:left;font-weight:normal;text-shadow:0 1px 3px rgba(0,0,0,.8);position:relative}
+.votes .carte b{font-size:1.02rem}.votes .carte small{font-size:.8rem;line-height:1.25;opacity:.95;flex:1}.votes .carte em{font-style:normal;font-weight:bold;font-size:.92rem;background:rgba(0,0,0,.45);padding:.1em .5em;border-radius:7px}
+.votes .carte.mienne{border-color:#fff;box-shadow:0 0 0 3px #ffd84a}
+.votes .carte.tete::after{content:"en tête";position:absolute;right:.4rem;top:.35rem;font-size:.72rem;font-weight:bold;background:#ffd84a;color:#17202b;padding:.05em .45em;border-radius:6px;text-shadow:none}
+.votes .carte.imposee::after{content:"choisie";position:absolute;right:.4rem;top:.35rem;font-size:.72rem;font-weight:bold;background:#ffd84a;color:#17202b;padding:.05em .45em;border-radius:6px;text-shadow:none}
+.votes .carte[disabled]{opacity:.4;cursor:default}
+.c-stade{background:linear-gradient(160deg,#5a2d82,#d9632e 70%,#2c6b35 71%)}
+.c-glace{background:linear-gradient(160deg,#16314f,#3d6f9e 60%,#dcecf7 61%)}
+.c-lune{background:radial-gradient(circle at 78% 22%,#4d8fd6 0 9%,transparent 10%),linear-gradient(160deg,#05060b,#1b1d2a 60%,#8a8b90 61%)}
+.c-canyon{background:linear-gradient(160deg,#d8682a,#f2a65a 55%,#a4462a 56%,#d8a35f 75%)}
 /* pendant la partie */
 #hud{position:fixed;inset:0;pointer-events:none}
 #h-score{position:absolute;top:.7rem;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:.35rem;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
@@ -76,15 +97,21 @@ input[type=text]{font:inherit;font-size:1.25rem;font-weight:bold;width:100%;padd
 #q-attente{font-size:.92rem;color:#5b6475;margin-top:.2rem}#q-attente:empty{display:none}
 #h-q.q-juste{box-shadow:0 0 0 4px #3fe07f,0 8px 30px rgba(0,0,0,.45)}
 #h-cam{position:absolute;right:1rem;top:50%;font-size:1rem;font-weight:bold;font-size:.85rem;color:#cfc9ee;background:rgba(18,14,38,.7);padding:.3em .6em;border-radius:8px}
-#h-touches{position:absolute;left:50%;top:5.2rem;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.1rem;background:rgba(18,14,38,.82);padding:.5rem .9rem;border-radius:12px;font-size:.95rem;max-width:90vw}
+#h-touches{position:absolute;left:50%;top:6.3rem;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.1rem;background:rgba(18,14,38,.82);padding:.5rem .9rem;border-radius:12px;font-size:.95rem;max-width:90vw}
 #h-touches span{white-space:nowrap}
-#h-plein{position:absolute;left:50%;top:9.5rem;transform:translateX(-50%);pointer-events:auto}
+#h-plein{position:absolute;left:50%;top:10.6rem;transform:translateX(-50%);pointer-events:auto}
 #h-fleche{position:absolute;width:0;height:0;border-left:1.6rem solid #fff;border-top:.9rem solid transparent;border-bottom:.9rem solid transparent;filter:drop-shadow(0 0 4px #000)}
+#h-viser{position:absolute;top:4.1rem;left:50%;transform:translateX(-50%);background:rgba(18,14,38,.85);padding:.22em .7em;border-radius:9px;font-size:1rem;white-space:nowrap;border:2px solid #39ff88}
+#h-viser b{color:#17202b;padding:0 .4em;border-radius:6px;margin:0 .1em}
+.repere{position:absolute;display:flex;flex-direction:column;align-items:center;color:#39ff88;font-weight:bold;font-size:1.1rem;text-shadow:0 2px 3px #000,0 0 10px #000;animation:repere 1s ease-in-out infinite alternate}
+.repere i{display:block;width:0;height:0;border-left:.9rem solid transparent;border-right:.9rem solid transparent;border-top:1.2rem solid #39ff88;filter:drop-shadow(0 2px 2px #000);margin-top:.1rem}
+.repere.bord{animation:none;font-size:.9rem}.repere.bord span{background:rgba(18,14,38,.8);padding:.05em .4em;border-radius:6px}
+@keyframes repere{to{margin-top:-.6rem}}
 #h-centre{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);font-size:3.2rem;font-weight:bold;text-align:center;text-shadow:0 3px 0 #000,0 0 20px rgba(0,0,0,.7);pointer-events:none;max-width:90vw}
 #h-centre.pop{animation:pop .25s ease-out}
 #h-centre.petit{top:auto;bottom:12.5rem;transform:translateX(-50%);font-size:1.7rem}
 #h-centre.petit.pop{animation:none}
-body.spect #h-batt,body.spect #h-q,body.spect #h-touches,body.spect #h-plein,body.spect #h-cam,body.spect #h-fleche{display:none!important}
+body.spect #h-batt,body.spect #h-q,body.spect #h-touches,body.spect #h-plein,body.spect #h-cam,body.spect #h-fleche,body.spect #h-viser,body.spect #h-reperes{display:none!important}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(1.5)}100%{transform:translate(-50%,-50%) scale(1)}}
 #avis{position:fixed;left:50%;top:1rem;transform:translateX(-50%);background:#2b2350;border:2px solid #ffd84a;padding:.5em 1em;border-radius:10px;font-size:1rem;z-index:5;max-width:90vw}
 #coin{position:fixed;right:.8rem;bottom:.8rem;z-index:4}
@@ -92,7 +119,7 @@ body:has(#hud:not([hidden])) #coin{bottom:auto;top:11rem}
 #erreur-gl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;padding:2rem;text-align:center}
 body.demo #coin{display:none}
 @media (max-width:1100px){#h-q{left:13.4rem;right:.6rem;bottom:.6rem;transform:none;width:auto;min-width:0;padding:.45rem .6rem .55rem}#h-batt{bottom:.6rem;left:.6rem;width:12rem}.rep{font-size:1rem;min-height:2.6rem;padding:.25rem .4rem}#h-carte{width:9rem;height:6.5rem}}
-@media (max-width:760px){#q-choix{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){#q-choix{grid-template-columns:1fr 1fr}.votes{grid-template-columns:1fr 1fr}}
 
 </style>
 </head>
@@ -105,6 +132,7 @@ body.demo #coin{display:none}
   <h2 id="sous-titre"></h2>
   <h3>Ton prénom</h3>
   <input type="text" id="prenom" maxlength="12" autocomplete="off" spellcheck="false" dir="auto">
+  <div id="acc-classe" hidden><h3>Ta classe</h3><div class="choix classes" id="c-classe"></div></div>
   <h3>Couleur du casque</h3><div class="pastilles" id="c-casque"></div>
   <h3>Motif de la voiture</h3><div class="choix" id="c-deco"></div>
   <h3>Sur l'antenne</h3><div class="choix" id="c-acc"></div>
@@ -116,23 +144,29 @@ body.demo #coin{display:none}
   <h1 style="font-size:2rem">Choisis ton équipe</h1>
   <h2 id="salle-sous"></h2>
   <div id="equipes" class="equipes"></div>
+  <div id="salle-votes" class="votes"></div>
   <div id="salle-etat"></div>
   <div class="pied"><button class="gros" id="seul" hidden>Jouer maintenant</button><button class="calme" id="changer">Changer de prénom ou d'apparence</button></div>
   <h3>Comment on joue</h3>
   <p style="margin:.2rem 0;line-height:1.5"><kbd data-code="KeyW">W</kbd> <kbd data-code="KeyA">A</kbd> <kbd data-code="KeyS">S</kbd> <kbd data-code="KeyD">D</kbd> ou flèches : conduire · <kbd>Espace</kbd> sauter, deux fois : coup de boutoir · <kbd>Maj</kbd> turbo · <kbd>C</kbd> caméra<br>
-  La batterie tient quelques secondes. <b>Réponds juste à la question en bas de l'écran</b> (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>) pour la recharger. Batterie vide : la voiture roule deux fois moins vite.</p>
+  La batterie tient quelques secondes. <b>Réponds juste à la question en bas de l'écran</b> (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>) pour la recharger. Batterie vide : la voiture roule quatre fois moins vite. Marque dans le but sous la colonne de lumière verte.</p>
 </div>
 
 <div id="fin" class="panneau" hidden>
   <h1 id="fin-titre">Fin de la partie</h1>
   <div id="fin-score"></div>
+  <h3 id="fin-titre-buts">Qui a marqué</h3>
+  <table id="fin-buteurs"></table>
   <p id="fin-moi"></p>
+  <div id="fin-votes" class="votes"></div>
   <p id="fin-suite"></p>
   <div class="pied" style="justify-content:center"><button class="calme" id="fin-changer">Changer d'équipe</button></div>
 </div>
 
 <div id="hud" hidden>
   <div id="h-score"></div>
+  <div id="h-viser" hidden></div>
+  <div id="h-reperes"></div>
   <canvas id="h-carte" width="260" height="190"></canvas>
   <div id="h-batt"><div class="titre"><span>Batterie</span><b id="b-txt">10 s</b></div><div id="b-cadre"><div id="b-jauge"></div></div><div id="h-vit">0 km/h</div></div>
   <div id="h-q"><div id="q-texte"></div><div id="q-tab"></div>
@@ -1253,6 +1287,18 @@ const PHYS = (function () {
   const VMAX = 20, VMAX_T = 28, VREC = 8;           // m/s : 72 km/h, 100,8 km/h au turbo, marche arrière
   const SAUT = 8, BOUTOIR = 9;        // vitesse verticale d'un saut ; élan du coup de boutoir (2e appui en l'air)
   const REGL = { batterie: 10, conso: 1, consoTurbo: 3 };   // la batterie tient 10 s à fond (sa demande : « 10 secondes peut être (on verra) »)
+  /* batterie vide : vitesse réduite de 75 % (sa demande du 18.12.2026 à 12 h 58, « pas 50% ») */
+  const VIDE = 0.25;
+
+  /* ---------------------------------------------------------------- les maps (sa demande du 18.12.2026 à 13 h : « prépare aussi plusieurs
+     maps et les joueurs choisissent leur map ») : chacune son décor (rendu.js, selon id) et sa façon de rouler.
+     grip : adhérence (la vitesse de côté s'efface en 1/grip s) ; frein : ralentissement sans accélérer (m/s²) ; accel : accélération ;
+     G : pesanteur ; R : rayon des coins ; forme (2 équipes) : 'rect' ou 'octo' (coins coupés) ; piliers : obstacles (rochers). */
+  const CARTES = [
+    { id: 'stade', nom: 'Stade du soir', desc: 'Le stade de la fête foraine, au crépuscule.', G: 14, grip: 11, frein: 6, accel: 16, R: 12, forme: 'rect', piliers: false, glisse: 0.97 },
+    { id: 'glace', nom: 'Patinoire', desc: 'Sur la glace, la voiture glisse dans les virages.', G: 14, grip: 1.6, suit: 0.1, frein: 1.6, accel: 11, R: 30, forme: 'rect', piliers: false, glisse: 0.995 },
+    { id: 'lune', nom: 'Base lunaire', desc: 'Peu de pesanteur : on saute très haut et le ballon flotte.', G: 5, grip: 9, frein: 5, accel: 14, R: 14, forme: 'octo', piliers: false, glisse: 0.97 },
+    { id: 'canyon', nom: 'Canyon', desc: 'Des piliers de roche au milieu du terrain.', G: 14, grip: 11, frein: 6, accel: 16, R: 12, forme: 'rect', piliers: true, glisse: 0.97 }];
 
   /* ---------------------------------------------------------------- le terrain
      Polygone convexe aux coins arrondis (rayon R) ; les buts sont au milieu de certains côtés. Calcul des contacts : le terrain est
@@ -1261,23 +1307,31 @@ const PHYS = (function () {
   const EQUIPES = [
     { nom: 'Jaunes', couleur: '#ffc21a' }, { nom: 'Violets', couleur: '#8b5cf6' },
     { nom: 'Turquoise', couleur: '#14b8a6' }, { nom: 'Rouges', couleur: '#ef4444' }];
-  function arene(nbEq, parEq) {
+  /* La surface est 4 fois celle de la première version (sa demande du 18.12.2026 à 12 h 58 : « la surface du terrain doit être 4 fois
+     plus grande ») : toutes les longueurs × 2 ; les buts × 1,5 en largeur (sinon trop petits pour un si grand terrain). */
+  const ECH = 2;
+  function arene(nbEq, parEq, carte) {
     nbEq = nbEq === 3 || nbEq === 4 ? nbEq : 2; parEq = Math.max(1, Math.min(6, parEq || 3));
+    const ic = carte >= 0 && carte < CARTES.length ? carte | 0 : 0, C = CARTES[ic];
     const tot = nbEq * parEq, s = Math.sqrt(Math.max(4, Math.min(24, tot)) / 6);
     const k = Math.max(0.8, Math.min(1.45, s));            // le terrain grandit avec le nombre de joueurs
     let pts, buts;                                           // pts : sommets (x, z) ; buts : indices des côtés qui portent un but
-    if (nbEq === 2) {
-      const X = 32 * k, Z = 21 * k;
+    if (nbEq === 2 && C.forme === 'octo') {
+      const X = 32 * k * ECH, Z = 22 * k * ECH, c = 0.3;      // octogone allongé : coins coupés ; buts sur les deux petits côtés
+      pts = [[X, -Z * (1 - c * 1.6)], [X, Z * (1 - c * 1.6)], [X - Z * c * 1.6, Z], [-X + Z * c * 1.6, Z], [-X, Z * (1 - c * 1.6)], [-X, -Z * (1 - c * 1.6)], [-X + Z * c * 1.6, -Z], [X - Z * c * 1.6, -Z]];
+      buts = [4, 0];
+    } else if (nbEq === 2) {
+      const X = 32 * k * ECH, Z = 21 * k * ECH;
       pts = [[X, -Z], [X, Z], [-X, Z], [-X, -Z]]; buts = [2, 0];          // côté 2 (x = −X) : but des Jaunes ; côté 0 (x = +X) : but des Violets
     } else if (nbEq === 3) {
-      const Rh = 32.5 * Math.max(0.8, Math.min(1.45, Math.sqrt(tot / 6)));
+      const Rh = 32.5 * ECH * Math.max(0.8, Math.min(1.45, Math.sqrt(tot / 6)));
       pts = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3 + Math.PI; pts.push([Rh * Math.cos(a), Rh * Math.sin(a)]); }
       buts = [0, 2, 4];
     } else {
-      const S = 30 * Math.max(0.8, Math.min(1.45, Math.sqrt(tot / 8)));
+      const S = 30 * ECH * Math.max(0.8, Math.min(1.45, Math.sqrt(tot / 8)));
       pts = [[S, -S], [S, S], [-S, S], [-S, -S]]; buts = [2, 1, 0, 3];
     }
-    const R = 8, H = 7, plafond = 22;
+    const R = C.R * (nbEq === 3 ? 0.8 : 1), H = 8, plafond = 26;
     const n = pts.length;
     let cx = 0, cz = 0; for (const p of pts) { cx += p[0] / n; cz += p[1] / n; }
     const cotes = [];
@@ -1297,15 +1351,31 @@ const PHYS = (function () {
     }
     const inter = [];
     for (let i = 0; i < n; i++) { const a = ints[i], b = ints[(i + 1) % n]; inter.push({ ax: a[0], az: a[1], bx: b[0], bz: b[1], nx: cotes[i].nx, nz: cotes[i].nz, d: cotes[i].d + R, cote: i }); }
-    const GW = 6.5 * Math.sqrt(k), GH = 4.6, GD = 4.2;
+    const GW = 6.5 * 1.5 * Math.sqrt(k), GH = 5.2, GD = 4.6;
     const lesButs = buts.slice(0, nbEq).map((ci, eq) => {
       const c = cotes[ci]; c.but = eq;
       const mx = (c.ax + c.bx) / 2, mz = (c.az + c.bz) / 2;
       return { equipe: eq, cote: ci, x: mx, z: mz, ux: c.ux, uz: c.uz, nx: -c.nx, nz: -c.nz, GW, GH, GD };   // n : vers l'extérieur (le fond du but)
     });
-    const A = { nbEq, parEq, pts, cotes, inter, R, H, plafond, buts: lesButs, GW, GH, GD, k, rayon: 0 };
+    const A = { nbEq, parEq, pts, cotes, inter, R, H, plafond, buts: lesButs, GW, GH, GD, k, rayon: 0, ic, carte: C, G: C.G, piliers: [] };
     for (const p of pts) A.rayon = Math.max(A.rayon, Math.hypot(p[0], p[1]));
+    if (C.piliers) A.piliers = piliers(A);
     return A;
+  }
+  /* les piliers du Canyon : loin du centre (le ballon y retombe) et des buts, symétriques ; r rayon, h hauteur */
+  function piliers(A) {
+    const l = [], r = 3.2 * Math.sqrt(A.k), h = 11;
+    if (A.nbEq === 2) {
+      const X = Math.abs(A.pts[0][0]), Z = Math.abs(A.pts[0][1]);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) l.push({ x: sx * X * 0.42, z: sz * Z * 0.42, r, h });
+      for (const sz of [-1, 1]) l.push({ x: 0, z: sz * Z * 0.62, r: r * 1.15, h });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) l.push({ x: sx * X * 0.68, z: sz * Z * 0.66, r: r * 0.8, h: h * 0.8 });
+    } else {
+      // entre deux buts (vers les côtés sans but) et à mi-chemin du centre et de chaque but
+      for (const c of A.cotes) { if (c.but >= 0) continue; const mx = (c.ax + c.bx) / 2, mz = (c.az + c.bz) / 2; l.push({ x: mx * 0.45, z: mz * 0.45, r: r * 1.1, h }); }
+      for (const b of A.buts) l.push({ x: b.x * 0.62 - b.uz * 0, z: b.z * 0.62, r: r * 0.8, h: h * 0.8 });
+    }
+    return l;
   }
 
   /* contact d'un disque (x, z, r) avec le bord : null, ou { nx, nz (vers l'intérieur), p (enfoncement), cote } */
@@ -1346,7 +1416,7 @@ const PHYS = (function () {
     let r = 0, i = place;
     while (r < rangs.length - 1 && i >= rangs[r]) { i -= rangs[r]; r++; }
     const n = rangs[r], dist = Math.hypot(b.x, b.z);                // distance du centre au but
-    const recul = 13 + r * 5.5;                                     // depuis le centre
+    const recul = 24 + r * 6;                                       // depuis le centre
     const ecart = 8.5 * (A.nbEq === 3 ? 0.9 : 1);
     const u = (i - (n - 1) / 2) * ecart + (r % 2 ? ecart / 4 : 0);
     const w = -(dist - Math.min(recul, dist - 6));                  // w < 0 : sur le terrain, devant la ligne
@@ -1369,29 +1439,32 @@ const PHYS = (function () {
     let vf = c.vx * fx + c.vz * fz, vl = c.vx * rx + c.vz * rz;
     const turbo = !!e.turbo && plein;
     c.turbo = turbo; c.av = e.av; c.dir = e.dir;
-    const vmax = (plein ? VMAX : VMAX / 2) * (c.kv || 1);
+    const C = A.carte || CARTES[0], grav = A.G || G;
+    const vmax = (plein ? VMAX : VMAX * VIDE) * (c.kv || 1);
     if (plein && (e.av || turbo)) c.batt = Math.max(0, c.batt - dt * (turbo ? regl.consoTurbo : regl.conso));
     c.tS += dt; c.tB += dt; if (c.coup > 0) c.coup -= dt; if (c.choc > 0) c.choc -= dt;
     if (c.sol) {
       // moteur
       if (e.av > 0) {
         if (vf < -0.5) vf += 32 * dt * e.av;
-        else if (vf < vmax) vf = Math.min(vmax, vf + (plein ? 16 : 8) * e.av * dt);
+        else if (vf < vmax) vf = Math.min(vmax, vf + (plein ? C.accel : C.accel * 0.4) * e.av * dt);
       } else if (e.av < 0) {
         if (vf > 0.5) vf -= 32 * dt * -e.av;
-        else if (vf > -(plein ? VREC : VREC * 0.6)) vf = Math.max(-(plein ? VREC : VREC * 0.6), vf - 11 * -e.av * dt);
+        else if (vf > -(plein ? VREC : VREC * VIDE * 1.4)) vf = Math.max(-(plein ? VREC : VREC * VIDE * 1.4), vf - 11 * -e.av * dt);
       } else {
-        const fr = 6 * dt; vf = Math.abs(vf) <= fr ? 0 : vf - Math.sign(vf) * fr;
+        const fr = C.frein * dt; vf = Math.abs(vf) <= fr ? 0 : vf - Math.sign(vf) * fr;
       }
       if (turbo) { const vt = VMAX_T * (c.kv || 1); if (vf < vt) vf = Math.min(vt, vf + 24 * dt); }
       else if (vf > vmax) vf = Math.max(vmax, vf - 10 * dt);
       // adhérence : la vitesse de côté s'efface vite (une petite glissade dans les virages serrés)
-      vl *= Math.exp(-11 * dt);
+      vl *= Math.exp(-C.grip * dt);
       // direction : on tourne même presque à l'arrêt (plus facile pour les élèves) ; en marche arrière, à l'envers
       const sv = Math.abs(vf), tour = 1.5 + 1.4 * Math.min(1, sv / 6) - 0.95 * Math.min(1, sv / VMAX_T);
       c.w = e.dir * tour * (vf < -0.5 ? -1 : 1);
       c.th += c.w * dt;
-      const nfx = Math.cos(c.th), nfz = Math.sin(c.th);
+      // la vitesse tourne avec la voiture (suit = 1) ; sur la glace elle n'en suit qu'une partie : la voiture dérape et glisse de côté
+      const phi = c.th - c.w * dt * (1 - (C.suit == null ? 1 : C.suit));
+      const nfx = Math.cos(phi), nfz = Math.sin(phi);
       c.vx = nfx * vf - nfz * vl; c.vz = nfz * vf + nfx * vl; c.vy = 0;
       if (e.saut) { c.vy = SAUT; c.sol = false; c.tS = 0; c.boutoir = true; c.tB = 9; }
     } else {
@@ -1399,7 +1472,7 @@ const PHYS = (function () {
       c.w = e.dir * 2.3; c.th += c.w * dt;
       const nfx = Math.cos(c.th), nfz = Math.sin(c.th);
       if (e.av > 0) { c.vx += nfx * 3 * e.av * dt; c.vz += nfz * 3 * e.av * dt; }
-      c.vy -= G * dt;
+      c.vy -= grav * dt;
       if (turbo) { c.vx += nfx * 18 * dt; c.vz += nfz * 18 * dt; c.vy += 8.5 * dt; }
       const h = Math.hypot(c.vx, c.vz), hm = VMAX_T * (c.kv || 1) + 4;
       if (h > hm) { c.vx *= hm / h; c.vz *= hm / h; }
@@ -1417,8 +1490,20 @@ const PHYS = (function () {
     if (c.y <= 0) { if (!c.sol) { c.sol = true; c.vy = 0; } c.y = 0; }
     if (c.y > A.plafond - 2) { c.y = A.plafond - 2; if (c.vy > 0) c.vy = 0; }
     murVoiture(A, c);
+    for (const pl of A.piliers || []) pilier(pl, c, RC, 0.35, c.y);
     // roues (dessin)
     c.roue += (c.vx * Math.cos(c.th) + c.vz * Math.sin(c.th)) * dt / 0.42;
+  }
+  /* un pilier (cylindre vertical) : l'objet (rayon r) en est repoussé et rebondit ; rend la force du choc */
+  function pilier(pl, o, r, rebond, y) {
+    if (y > pl.h + r) return 0;
+    const dx = o.x - pl.x, dz = o.z - pl.z, d = Math.hypot(dx, dz), m = pl.r + r;
+    if (d >= m) return 0;
+    const nx = d > 1e-6 ? dx / d : 1, nz = d > 1e-6 ? dz / d : 0;
+    o.x = pl.x + nx * m; o.z = pl.z + nz * m;
+    const vn = o.vx * nx + o.vz * nz;
+    if (vn < 0) { o.vx -= (1 + rebond) * vn * nx; o.vz -= (1 + rebond) * vn * nz; if (o.mur !== undefined) o.mur = -vn; return -vn; }
+    return 0;
   }
   function murVoiture(A, c) {
     c.mur = 0;
@@ -1457,15 +1542,16 @@ const PHYS = (function () {
   function ballon() { return { x: 0, y: RB + 6, z: 0, vx: 0, vy: 0, vz: 0, choc: 0 }; }
   /* rend −1, ou l'équipe dont le but vient d'être franchi (le ballon entier derrière la ligne) */
   function pasBallon(A, b, dt) {
-    b.vy -= G * dt;
+    const gl = (A.carte || CARTES[0]).glisse;
+    b.vy -= (A.G || G) * dt;
     const fr = Math.exp(-0.06 * dt); b.vx *= fr; b.vy *= fr; b.vz *= fr;
     b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
     b.choc = 0;
     if (b.y < RB) {
       b.y = RB;
-      if (b.vy < 0) { if (-b.vy < 2) b.vy = 0; else { b.choc = Math.max(b.choc, -b.vy); b.vy = -b.vy * 0.62; b.vx *= 0.97; b.vz *= 0.97; } }
+      if (b.vy < 0) { if (-b.vy < 2) b.vy = 0; else { b.choc = Math.max(b.choc, -b.vy); b.vy = -b.vy * 0.62; b.vx *= gl; b.vz *= gl; } }
     }
-    if (b.y <= RB + 0.01) { const r = Math.exp(-0.45 * dt); b.vx *= r; b.vz *= r; }          // il roule et ralentit
+    if (b.y <= RB + 0.01) { const r = Math.exp(-(gl > 0.99 ? 0.12 : 0.45) * dt); b.vx *= r; b.vz *= r; }          // il roule et ralentit (moins vite sur la glace)
     if (b.y > A.plafond - RB) { b.y = A.plafond - RB; if (b.vy > 0) b.vy = -b.vy * 0.6; }
     const ib = embouchure(A, b.x, b.z, b.y, RB);
     if (ib >= 0) {
@@ -1482,7 +1568,7 @@ const PHYS = (function () {
       const vn = b.vx * k.nx + b.vz * k.nz;
       if (vn < 0) { b.choc = Math.max(b.choc, -vn); b.vx -= (1 + 0.7) * vn * k.nx; b.vz -= (1 + 0.7) * vn * k.nz; }
     }
-    if (b.y > A.H + 2) {}                                     // au-dessus des murs : rien (les murs sont assez hauts, le plafond le ramène)
+    for (const pl of A.piliers || []) { const f = pilier(pl, b, RB, 0.7, b.y - RB); if (f) b.choc = Math.max(b.choc, f); }
     // la barre et le haut des poteaux, vus depuis le terrain (ballon au-dessus de l'embouchure)
     for (const but of A.buts) { const l = local(but, b.x, b.z); if (l.w > -RB - 1 && l.w < RB + 1 && Math.abs(l.u) < but.GW + RB) barre(but, b); }
     return -1;
@@ -1562,7 +1648,7 @@ const PHYS = (function () {
 
   /* ---------------------------------------------------------------- outils */
   function copier(o) { return Object.assign({}, o); }
-  return { G, RB, RC, CL, CW, CH, CY, RP, VMAX, VMAX_T, VREC, SAUT, REGL, EQUIPES, arene, bord, local, versMonde, embouchure, depart,
+  return { G, RB, RC, CL, CW, CH, CY, RP, VMAX, VMAX_T, VREC, VIDE, SAUT, REGL, EQUIPES, CARTES, ECH, arene, bord, local, versMonde, embouchure, depart,
     voiture, placer, pasVoiture, ballon, pasBallon, chocBallon, chocVoitures, copier };
 })();
 if (typeof module !== 'undefined') module.exports = PHYS;
@@ -1678,11 +1764,18 @@ if (typeof module !== 'undefined') module.exports = ROBOTS;
 /* ===================== Survolté : dessin (WebGL 1, sans bibliothèque) =====================
    Jeu ORIGINAL de foot en voitures électriques (pas une copie d'un autre jeu) : stade du soir façon fête foraine électrique,
    petites voitures rondes à pare-chocs (autos tamponneuses modernes), batterie visible à l'arrière, gros ballon blanc.
+   Un décor par map (A.carte.id, table THEMES : ciel, lumières, sol et sa texture, murs, tribunes, alentours) :
+     stade  : stade de fête foraine au crépuscule (chapiteaux, grande roue, lampadaires) ;
+     glace  : patinoire d'un soir d'hiver (glace brillante et ses reflets, bandes blanches, sapins enneigés, chalets, guirlandes,
+              neige qui tombe, montagnes dans le ciel) ;
+     lune   : base lunaire (régolithe et cratères, ciel noir étoilé, la Terre, modules, dômes, panneaux solaires, antennes) ;
+     canyon : canyon au coucher du soleil (sable, falaises rouges en strates, rochers, mesas dans le ciel) ; les piliers de roche
+              A.piliers (dessinés sur toutes les maps s'il y en a) ont leur ombre.
 
    Interface (appelée par jeu.js) :
      RENDU.init(canvas)          → true, ou false si WebGL est absent
-     RENDU.terrain(A)            construit la géométrie fixe du terrain A = PHYS.arene(nbEq, parEq) (pelouse, murs, buts, tribunes,
-                                 pylônes, grande roue) ; à rappeler si le terrain change
+     RENDU.terrain(A)            construit la géométrie fixe du terrain A = PHYS.arene(nbEq, parEq, carte) (sol, murs, buts, piliers,
+                                 tribunes, pylônes, alentours de la map) ; à rappeler si le terrain ou la map change (≈ 0,2 s)
      RENDU.image(scene)          dessine une image ; règle tout seul la taille du canvas (clientWidth/Height × devicePixelRatio,
                                  plafonné pour rester fluide, et baissé tout seul si l'ordinateur peine)
        scene = { t (secondes), cam: { ex, ey, ez, tx, ty, tz, fov (radians, vertical) },
@@ -1691,7 +1784,9 @@ if (typeof module !== 'undefined') module.exports = ROBOTS;
                                roue (angle des roues), dir (braquage −1..1), choc (> 0 : vient d'être cognée),
                                charge (s depuis la dernière recharge ; < 1,5 : éclat), nom ('' : aucun), moi (bool) } ],
                  ballon: { x, y, z, vx, vy, vz }, dernier (équipe du dernier qui a touché, −1 sinon),
-                 evts: [ { ty: 'but', eq, x, y, z, par }, { ty: 'choc', x, y, z, f }, { ty: 'tir', x, y, z, f }, { ty: 'recharge', i } ] }
+                 evts: [ { ty: 'but', eq, x, y, z, par }, { ty: 'choc', x, y, z, f }, { ty: 'tir', x, y, z, f }, { ty: 'recharge', i } ],
+                 cibles: [ indices dans A.buts ] : les buts où le joueur doit marquer (absent ou vide : rien) ; au-dessus de chacun,
+                         une colonne de lumière verte qui pulse et des chevrons qui descendent vers le but (vert : couleur d'aucune équipe) }
        Les voitures gardent leur indice d'une image à l'autre (traînées, effets).
      RENDU.projeter(x, y, z)     → { x, y (px CSS dans le canvas), devant } avec la dernière caméra
      RENDU.infos()               → { tri, ms (temps JS de la dernière image), intervalle (ms moyen entre deux images), qualite,
@@ -1701,7 +1796,7 @@ if (typeof module !== 'undefined') module.exports = ROBOTS;
    Qualité automatique : si l'ordinateur peine (< ~42 images/s pendant 2,5 s), définition 0,9 → sans ombres portées → 0,8 … 0,6.
    Liens de réglage : ?effets=oui|non (force les effets), ?ombres=non (sans ombres portées).
    Programmes : « lit » (formes éclairées : pelouse texturée, murs, voitures, ballon ; motifs de caisse et du ballon calculés au pixel),
-   « ombre » (profondeur vue des projecteurs), « plat » (lumières, particules, ombres rondes, filets : couleurs transparentes, en
+   « ombre » (profondeur vue de la lumière principale ; la boîte couvre tout le terrain), « plat » (lumières, particules, ombres rondes, filets : couleurs transparentes, en
    panneaux tournés vers la caméra ou à plat), « tex » (prénoms), « ciel », et la chaîne d'image (halo, tons, lissage).
    Ici on peut utiliser Math.sin/cos : le dessin ne change jamais la simulation. */
 const RENDU = (function () {
@@ -1710,7 +1805,7 @@ const RENDU = (function () {
   const NV = 14, NP = 10;              // nombres par sommet : lit (position, normale, couleur, matière [case, brillance, lumière], uv) ; plat (position, couleur rgba, repère, taille)
   let gl = null, cv = null, logiciel = false, riche = false, ombresPossibles = false, ombres = false, extAniso = null;
   let pLit = null, pLitO = null, pOmb = null, pPlat = null, pTex = null, pCiel = null, pClair = null, pFlou = null, pFin = null, pLisse = null;
-  let A = null, stat = null, statVerre = null, statLum = null, statOmb = null, roueGeante = null, texSol = null, texBlanc = null, rayonOmbre = 60;
+  let A = null, stat = null, statVerre = null, statLum = null, statOmb = null, roueGeante = null, texSol = null, texBlanc = null;
   let mVoiture = null, mRoue = null, mAcc = [], mBallon = null;
   let vPlat = null, vTex = null, vQuad = null, vCiel = null;
   const plat = { f: new Float32Array(60000 * NP), n: 0 }, platA = { f: new Float32Array(30000 * NP), n: 0 };   // additif ; mélangé
@@ -1733,6 +1828,39 @@ const RENDU = (function () {
   let graine = 7;
   const hz = () => { graine = (graine + 0x6D2B79F5) | 0; let t = Math.imul(graine ^ (graine >>> 15), 1 | graine); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const EQ = () => (P ? P.EQUIPES : [{ couleur: '#ffc21a' }, { couleur: '#8b5cf6' }, { couleur: '#14b8a6' }, { couleur: '#ef4444' }]).map(e => hex(e.couleur));
+  const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  const ECH = (P && P.ECH) || 1;        // le terrain est ECH fois plus long que la première version : lignes, zones, bandes de tonte à la même échelle
+
+  /* ---------------------------------------------------------------- les maps (A.carte.id) : ciel, lumières, sol, murs, tribunes, alentours
+     ciel : 0 crépuscule de fête foraine, 1 soirée d'hiver, 2 nuit lunaire (la Terre), 3 coucher de soleil ; L1 : projecteurs ou soleil
+     (lumière principale, ombres portées), L2 : lumière de remplissage ; haut, bas : lumière ambiante du ciel et du sol ;
+     brume : distance (m) où le brouillard atteint 63 % ; fond : sol hors du stade ; sol : brillance et grain du terrain ;
+     trib : rangs de gradins, couleurs, toit, guirlande, sorte de public ; tours : tours d'éclairage aux coins. */
+  const THEMES = {
+    stade: { id: 'stade', ciel: 0, L1: nrm([0.36, 0.82, 0.44]), L1C: [1.05, 0.98, 0.9], L2: nrm([-0.55, 0.6, -0.58]), L2C: [0.32, 0.36, 0.55],
+      haut: [0.42, 0.38, 0.62], bas: [0.16, 0.2, 0.15], brumeC: [0.3, 0.17, 0.33], brume: 330, fond: [0.09, 0.08, 0.12], solBrille: 0.06, grain: 1,
+      mur: { bas: [0.13, 0.11, 0.2], pied: [0.07, 0.06, 0.1], vitre: [0.55, 0.6, 0.8], poteau: [0.16, 0.15, 0.22] },
+      trib: { rangs: 9, marches: [[0.2, 0.18, 0.27], [0.24, 0.22, 0.31]], dessus: [0.3, 0.28, 0.38], dos: [0.14, 0.12, 0.2], toit: [0.3, 0.26, 0.4], guirlande: 'fete', foule: 'fete' },
+      tours: { h: 30, c: [1, 0.95, 0.85] }, roche: [[0.5, 0.36, 0.3], [0.58, 0.43, 0.35]] },
+    glace: { id: 'glace', ciel: 1, L1: nrm([0.3, 0.86, 0.4]), L1C: [0.64, 0.68, 0.8], L2: nrm([-0.5, 0.6, -0.62]), L2C: [0.1, 0.14, 0.26],
+      haut: [0.14, 0.18, 0.32], bas: [0.12, 0.13, 0.18], brumeC: [0.16, 0.2, 0.34], brume: 380, fond: [0.5, 0.55, 0.68], solBrille: 0.85, grain: 0.3,
+      mur: { bas: [0.9, 0.92, 0.95], pied: [0.16, 0.32, 0.62], vitre: [0.7, 0.8, 0.95], poteau: [0.75, 0.78, 0.84] },
+      trib: { rangs: 5, marches: [[0.36, 0.24, 0.16], [0.42, 0.28, 0.18]], dessus: [0.52, 0.36, 0.23], dos: [0.3, 0.2, 0.14], toit: null, guirlande: 'hiver', foule: 'hiver' },
+      tours: { h: 22, c: [0.92, 0.96, 1] }, neige: true, reflets: true, roche: [[0.45, 0.47, 0.52], [0.55, 0.57, 0.62]] },
+    lune: { id: 'lune', ciel: 2, L1: nrm([-0.5, 0.66, 0.56]), L1C: [1.22, 1.2, 1.15], L2: nrm([0.6, 0.45, -0.5]), L2C: [0.1, 0.14, 0.24],
+      haut: [0.2, 0.21, 0.27], bas: [0.19, 0.19, 0.19], brumeC: [0.02, 0.02, 0.04], brume: 2500, fond: [0.42, 0.41, 0.39], solBrille: 0.08, grain: 1.6,
+      mur: { bas: [0.62, 0.64, 0.7], pied: [0.2, 0.21, 0.26], vitre: [0.6, 0.72, 0.95], poteau: [0.55, 0.57, 0.63] },
+      trib: { rangs: 5, marches: [[0.3, 0.31, 0.35], [0.35, 0.36, 0.4]], dessus: [0.48, 0.49, 0.53], dos: [0.24, 0.25, 0.3], toit: null, guirlande: 'cyan', foule: 'astro' },
+      tours: { h: 26, c: [0.95, 0.98, 1] }, terre: nrm([0.8, 0.36, -0.48]), roche: [[0.42, 0.41, 0.4], [0.5, 0.49, 0.47]] },
+    canyon: { id: 'canyon', ciel: 3, L1: nrm([-0.66, 0.5, -0.56]), L1C: [1.15, 0.86, 0.64], L2: nrm([0.55, 0.55, 0.6]), L2C: [0.3, 0.34, 0.6],
+      haut: [0.42, 0.4, 0.58], bas: [0.3, 0.2, 0.14], brumeC: [0.8, 0.52, 0.44], brume: 430, fond: [0.62, 0.4, 0.24], solBrille: 0.05, grain: 1.2,
+      mur: { bas: [0.4, 0.25, 0.14], pied: [0.24, 0.15, 0.09], vitre: [0.85, 0.7, 0.6], poteau: [0.3, 0.2, 0.14] },
+      trib: { rangs: 7, marches: [[0.6, 0.38, 0.25], [0.66, 0.43, 0.29]], dessus: [0.74, 0.5, 0.34], dos: [0.5, 0.3, 0.2], toit: null, guirlande: 'lanternes', foule: 'fete' },
+      tours: null, roche: [[0.52, 0.27, 0.18], [0.6, 0.33, 0.22], [0.67, 0.43, 0.3], [0.58, 0.31, 0.21], [0.64, 0.38, 0.26], [0.55, 0.29, 0.19]] }
+  };
+  let T = THEMES.stade;
+  let ombreB = [-60, 60, -60, 60, 10, 260];                            // boîte des ombres portées, dans le repère de la lumière (terrain entier)
+  let reflets = [], clignos = [], flocons = null;                      // lumières qui se reflètent sur la glace ; feux qui clignotent ; neige
 
   function prog(vs, fs, attrs, defs) {
     const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error('shader : ' + gl.getShaderInfoLog(o)); return o; };
@@ -1910,7 +2038,7 @@ const RENDU = (function () {
       #endif
       gl_Position = uVP * w;
     }`;
-  const FS_LIT = `uniform vec3 uCam, uL1, uL1C, uL2, uL2C, uHaut, uBas, uBrumeC, uDecoC; uniform float uBrume, uTex, uMotif, uT; uniform sampler2D uS;
+  const FS_LIT = `uniform vec3 uCam, uL1, uL1C, uL2, uL2C, uHaut, uBas, uBrumeC, uDecoC; uniform float uBrume, uTex, uMotif, uT, uGrain; uniform sampler2D uS;
     uniform vec3 uDirs[12];
     varying vec3 vN, vW, vC, vL; varying vec3 vM; varying vec2 vU;
     float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -1932,9 +2060,9 @@ const RENDU = (function () {
     void main() {
       vec3 n = normalize(vN), v = normalize(uCam - vW), c = vC;
       float gl0 = vM.x, em = vM.y, dist = length(uCam - vW);
-      if (uTex > 0.5) {                                          // pelouse : texture + grain près de la caméra
+      if (uTex > 0.5) {                                          // sol du terrain : texture + grain près de la caméra (uGrain : selon la map)
         vec3 t = texture2D(uS, vU).rgb; float k = 1.0 - smoothstep(8.0, 45.0, dist);
-        c = t * (1.0 + (bruit(vW.xz * vec2(6.5, 4.0)) - 0.5) * 0.12 * k + (bruit(vW.xz * 0.9) - 0.5) * 0.07 + (bruit(vW.xz * 0.13) - 0.5) * 0.06);
+        c = t * (1.0 + ((bruit(vW.xz * vec2(6.5, 4.0)) - 0.5) * 0.12 * k + (bruit(vW.xz * 0.9) - 0.5) * 0.07 + (bruit(vW.xz * 0.13) - 0.5) * 0.06) * uGrain);
       }
       if (uMotif > 9.5) {                                        // ballon : panneaux sombres, coutures lumineuses
         vec3 d = normalize(vL); float m = -1.0;
@@ -1996,27 +2124,80 @@ const RENDU = (function () {
       `uniform sampler2D uS; uniform float uA; varying vec2 vT; void main() { vec4 c = texture2D(uS, vT); if (c.a < 0.02) discard; gl_FragColor = vec4(c.rgb, c.a * uA); }`, ['aP', 'aT']);
     pCiel = prog(`attribute vec2 aP; uniform vec3 uF, uR, uU; uniform vec2 uTan; varying vec3 vD;
         void main() { vD = uF + uR * aP.x * uTan.x + uU * aP.y * uTan.y; gl_Position = vec4(aP, 0.9999, 1.0); }`,
-      `uniform float uT; varying vec3 vD;
+      `uniform float uT, uCiel; uniform vec3 uSol, uAstre, uBrumeC; varying vec3 vD;
         float h3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+        float h1(float x) { return fract(sin(x * 91.3458) * 47453.5453); }
+        float n1(float x, float per) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(mod(i, per)), h1(mod(i + 1.0, per)), f); }
+        float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 0.0)), h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+                     mix(mix(h3(i + vec3(0.0, 0.0, 1.0)), h3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 1.0)), h3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+        float etoile(vec3 d, float seuil, float sc, float scint) {   // petits points ronds (qui scintillent doucement si scint > 0)
+          vec3 q = d * sc, g = floor(q); float e = h3(g);
+          if (e < seuil) return 0.0;
+          vec3 o = vec3(h3(g + 1.3), h3(g + 2.7), h3(g + 4.1)) * 0.6 + 0.2; float r = length(q - g - o);
+          return (1.0 - smoothstep(0.05, 0.16, r)) * (1.0 - scint + scint * sin(uT * 2.3 + e * 700.0));
+        }
+        float relief(float t, float a, float b, float c) { return n1(t * 7.0, 7.0) * a + n1(t * 19.0 + 3.0, 19.0) * b + n1(t * 53.0 + 7.0, 53.0) * c; }   // t : 0..1 sur le tour
         void main() {
-          vec3 d = normalize(vD); float h = d.y;
-          vec3 hor = vec3(1.0, 0.56, 0.36), bas = vec3(0.86, 0.34, 0.47), mil = vec3(0.30, 0.17, 0.44), haut = vec3(0.04, 0.05, 0.15);
-          vec3 c;
-          if (h < 0.0) c = mix(hor * 0.55, vec3(0.07, 0.05, 0.10), smoothstep(0.0, -0.18, h));
-          else c = mix(mix(hor, bas, smoothstep(0.0, 0.07, h)), mix(mil, haut, smoothstep(0.22, 0.75, h)), smoothstep(0.05, 0.3, h));
-          vec2 az = normalize(d.xz + vec2(1e-5, 0.0));
-          float sd = max(dot(az, normalize(vec2(-0.75, -0.66))), 0.0);
-          c += vec3(1.0, 0.42, 0.18) * pow(sd, 5.0) * (1.0 - smoothstep(0.0, 0.32, max(h, 0.0))) * 0.55;
-          float a = 0.0;
-          if (h > 0.06) {                                        // étoiles : petits points ronds, qui scintillent doucement
-            vec3 q = d * 150.0, g = floor(q); float e = h3(g);
-            if (e > 0.985) { vec3 o = vec3(h3(g + 1.3), h3(g + 2.7), h3(g + 4.1)) * 0.6 + 0.2; float r = length(q - g - o);
-              float st = (1.0 - smoothstep(0.05, 0.16, r)) * smoothstep(0.06, 0.45, h) * (0.65 + 0.35 * sin(uT * 2.3 + e * 700.0));
-              c += vec3(0.92, 0.94, 1.0) * st; a = st * 0.6; }
+          vec3 d = normalize(vD); float h = d.y, a = 0.0, t = atan(d.z, d.x) / 6.2831853 + 0.5; vec3 c;
+          if (uCiel < 0.5) {                                     // crépuscule de fête foraine
+            vec3 hor = vec3(1.0, 0.56, 0.36), bas = vec3(0.86, 0.34, 0.47), mil = vec3(0.30, 0.17, 0.44), haut = vec3(0.04, 0.05, 0.15);
+            if (h < 0.0) c = mix(hor * 0.55, vec3(0.07, 0.05, 0.10), smoothstep(0.0, -0.18, h));
+            else c = mix(mix(hor, bas, smoothstep(0.0, 0.07, h)), mix(mil, haut, smoothstep(0.22, 0.75, h)), smoothstep(0.05, 0.3, h));
+            vec2 az = normalize(d.xz + vec2(1e-5, 0.0));
+            float sd = max(dot(az, normalize(vec2(-0.75, -0.66))), 0.0);
+            c += vec3(1.0, 0.42, 0.18) * pow(sd, 5.0) * (1.0 - smoothstep(0.0, 0.32, max(h, 0.0))) * 0.55;
+            if (h > 0.06) { float st = etoile(d, 0.985, 150.0, 0.35) * smoothstep(0.06, 0.45, h); c += vec3(0.92, 0.94, 1.0) * st; a = st * 0.6; }
+            vec3 lune = normalize(vec3(0.55, 0.42, 0.72)); float m = dot(d, lune);
+            c = mix(c, vec3(1.0, 0.97, 0.88), smoothstep(0.99955, 0.9997, m)); c += vec3(0.5, 0.45, 0.6) * pow(max(m, 0.0), 300.0) * 0.5;
+            a = max(a, smoothstep(0.99955, 0.9997, m) * 0.8);
+          } else if (uCiel < 1.5) {                              // soirée d'hiver : bleu nuit, étoiles, lune, montagnes enneigées au loin
+            vec3 hor = vec3(0.36, 0.39, 0.57), mil = vec3(0.1, 0.14, 0.3), haut = vec3(0.02, 0.03, 0.09);
+            c = mix(mix(hor, mil, smoothstep(0.0, 0.22, h)), haut, smoothstep(0.18, 0.8, h));
+            if (h > 0.05) { float st = etoile(d, 0.988, 150.0, 0.35) * smoothstep(0.08, 0.4, h); c += vec3(0.9, 0.93, 1.0) * st; a = st * 0.6; }
+            vec3 lune = normalize(vec3(-0.5, 0.42, 0.75)); float m = dot(d, lune);
+            c = mix(c, vec3(0.95, 0.97, 1.0), smoothstep(0.99955, 0.9997, m)); c += vec3(0.4, 0.45, 0.6) * pow(max(m, 0.0), 300.0) * 0.5;
+            a = max(a, smoothstep(0.99955, 0.9997, m) * 0.8);
+            float mt = h < 0.11 ? 0.026 + relief(t, 0.05, 0.022, 0.008) : 0.0;
+            if (h < mt) { float ne = smoothstep(mt - 0.024 - 0.012 * n1(t * 90.0, 90.0), mt - 0.006, h); c = mix(mix(vec3(0.1, 0.13, 0.24), vec3(0.58, 0.64, 0.8), ne), uBrumeC, 0.3); a = 0.0; }
+          } else if (uCiel < 2.5) {                              // nuit lunaire : ciel noir, étoiles fixes, Voie lactée, Soleil, la Terre, collines grises
+            c = vec3(0.0);
+            float voie = exp(-pow(dot(d, normalize(vec3(0.25, 0.5, -0.83))) * 5.0, 2.0));
+            if (voie > 0.03) c += vec3(0.06, 0.06, 0.09) * voie * (0.4 + 0.9 * n3(d * 7.0));
+            float st = etoile(d, 0.975, 160.0, 0.0) + etoile(d, 0.95 - 0.08 * voie, 330.0, 0.0) * 0.45;
+            c += vec3(0.92, 0.94, 1.0) * st; a = st * 0.5;
+            float s = max(dot(d, uSol), 0.0), disque = smoothstep(0.99985, 0.99992, s);
+            c += vec3(1.0, 0.98, 0.94) * (disque * 2.0 + pow(s, 900.0) * 0.7 + pow(s, 60.0) * 0.06); a = max(a, disque);
+            float re = 0.06;
+            if (dot(d, uAstre) > cos(re * 1.4)) {
+              vec3 u = normalize(cross(uAstre, vec3(0.0, 1.0, 0.0))), v = cross(u, uAstre);
+              vec2 p = vec2(dot(d, u), dot(d, v)) / re; float l = length(p);
+              if (l < 1.0) {
+                vec3 n = p.x * u + p.y * v - sqrt(1.0 - l * l) * uAstre;
+                float lum = clamp(dot(n, uSol) * 1.3 + 0.08, 0.0, 1.0);
+                float terre = smoothstep(0.5, 0.56, n3(n * 2.4 + 3.0) * 0.65 + n3(n * 5.5) * 0.35);
+                float nuage = smoothstep(0.52, 0.72, n3(n * 4.5 + vec3(uT * 0.004, 0.0, 0.0)) * 0.6 + n3(n * 11.0) * 0.4);
+                vec3 sc = mix(vec3(0.06, 0.2, 0.55), vec3(0.3, 0.45, 0.2), terre);
+                c = mix(sc, vec3(0.97), nuage) * lum + vec3(0.15, 0.3, 0.7) * pow(l, 5.0) * lum * 0.8 + vec3(0.01, 0.015, 0.03); a = 0.4 * lum;
+              } else c += vec3(0.25, 0.5, 1.0) * (1.0 - smoothstep(1.0, 1.35, l)) * 0.4 * clamp(dot(normalize(p.x * u + p.y * v), uSol) + 0.4, 0.0, 1.0);
+            }
+            float mt = h < 0.055 ? 0.012 + relief(t, 0.026, 0.011, 0.004) : 0.0;
+            if (h < mt) { c = vec3(0.16, 0.16, 0.17) * (0.6 + 0.7 * max(0.0, -dot(normalize(d.xz + vec2(1e-5, 0.0)), normalize(uSol.xz)))); a = 0.0; }
+          } else {                                               // coucher de soleil sur le canyon : nuages effilés, mesas au loin
+            vec3 hor = vec3(1.0, 0.68, 0.34), bas = vec3(0.98, 0.47, 0.3), mil = vec3(0.52, 0.27, 0.42), haut = vec3(0.14, 0.13, 0.34);
+            c = mix(mix(hor, bas, smoothstep(0.0, 0.12, h)), mix(mil, haut, smoothstep(0.32, 0.9, h)), smoothstep(0.1, 0.42, h));
+            float s = max(dot(d, uSol), 0.0);
+            c += vec3(1.0, 0.55, 0.22) * pow(s, 5.0) * 0.5 + vec3(1.0, 0.82, 0.5) * pow(s, 80.0) * 0.6;
+            float bande = smoothstep(0.05, 0.11, h) * (1.0 - smoothstep(0.24, 0.36, h));
+            if (bande > 0.0) {
+              float nu = smoothstep(0.5, 0.8, n1(h * 48.0 + n1(t * 9.0, 9.0) * 3.0, 1e4) * (0.5 + n1(t * 17.0, 17.0)));
+              c = mix(c, mix(vec3(1.0, 0.62, 0.55), vec3(1.0, 0.85, 0.6), pow(s, 4.0)), nu * bande * 0.55);
+            }
+            float disque = smoothstep(0.9992, 0.9995, s); c = mix(c, vec3(1.0, 0.95, 0.78), disque); a = disque * 0.9 + pow(s, 80.0) * 0.3;
+            float m = h < 0.08 ? 0.016 + 0.05 * smoothstep(0.45, 0.62, n1(t * 9.0, 9.0)) + 0.012 * n1(t * 31.0, 31.0) : 0.0;
+            if (h < m) { c = mix(vec3(0.45, 0.18, 0.17), uBrumeC, 0.5); a = 0.0; }
           }
-          vec3 lune = normalize(vec3(0.55, 0.42, 0.72)); float m = dot(d, lune);
-          c = mix(c, vec3(1.0, 0.97, 0.88), smoothstep(0.99955, 0.9997, m)); c += vec3(0.5, 0.45, 0.6) * pow(max(m, 0.0), 300.0) * 0.5;
-          a = max(a, smoothstep(0.99955, 0.9997, m) * 0.8);
+          if ((uCiel > 0.5 && uCiel < 1.5) || uCiel > 2.5) c = mix(c, uBrumeC, smoothstep(0.0, -0.05, h));
           gl_FragColor = vec4(c, a);
         }`, ['aP']);
     vPlat = gl.createBuffer(); vTex = gl.createBuffer();
@@ -2134,24 +2315,46 @@ const RENDU = (function () {
     }
     return pts;
   }
+  /* distance d'un point au mur du terrain (> 0 dehors) : distance au polygone intérieur P', moins R */
+  function distMur(x, z) {
+    let sd = -1e9;
+    for (const e of A.inter) sd = Math.max(sd, e.d - (e.nx * x + e.nz * z));
+    if (sd <= 0) return sd - A.R;
+    let best = 1e18;
+    for (const e of A.inter) {
+      const ex = e.bx - e.ax, ez = e.bz - e.az, L2 = ex * ex + ez * ez;
+      let t = ((x - e.ax) * ex + (z - e.az) * ez) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const dx = x - e.ax - ex * t, dz = z - e.az - ez * t; best = Math.min(best, dx * dx + dz * dz);
+    }
+    return Math.sqrt(best) - A.R;
+  }
+  /* distance au centre, dans la direction a, du point qui est à d mètres du mur */
+  function rayonA(a, d) {
+    const c = Math.cos(a), s = Math.sin(a); let lo = 0, hi = A.rayon + d + 60;
+    for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (distMur(c * m, s * m) < d) lo = m; else hi = m; }
+    return hi;
+  }
+  /* un bruit périodique en angle (pour les falaises) */
+  const bruitA = (a, k) => 0.5 * Math.sin(3 * a + 1.3 * k) + 0.3 * Math.sin(7 * a + 0.4 + 2.1 * k) + 0.2 * Math.sin(13 * a + 2.1 + 0.7 * k);
   /* couleur du néon d'un point du mur : la couleur de l'équipe près de son but, un blanc chaud ailleurs */
   function couleurMur(A, x, z) {
     const E = EQ(); let best = 1e9, eq = -1;
     for (const b of A.buts) { const d = Math.hypot(x - b.x, z - b.z); if (d < best) { best = d; eq = b.equipe; } }
-    const k = 1 - Math.min(1, Math.max(0, (best - 8) / 18));
+    const k = 1 - Math.min(1, Math.max(0, (best - 6 * ECH) / (13 * ECH)));
     const c = mix3([1, 0.86, 0.72], E[eq], k); c.k = k; return c;
   }
   function terrain(Ar) {
     A = Ar; if (!gl) return;
+    T = THEMES[(A.carte && A.carte.id) || 'stade'] || THEMES.stade;
     const E = EQ();
-    graine = 11;
+    graine = 11; reflets = []; clignos = [];
     const F = new Forme(200000), V = { f: new Float32Array(20000 * NP), n: 0 }, L = { f: new Float32Array(40000 * NP), n: 0 }, O = new Forme(20000);
-    const S = A.rayon + A.GD + 3;                               // la texture de la pelouse couvre [−S ; S]²
-    rayonOmbre = A.rayon + 12;
+    const S = A.rayon + A.GD + 3;                               // la texture du sol couvre [−S ; S]²
+    if (texSol) gl.deleteTexture(texSol);
     texSol = construireTextureSol(A, S);
-    /* --- pelouse : éventail depuis le centre sur le tour des murs, plus le fond des buts --- */
+    /* --- sol : éventail depuis le centre sur le tour des murs, plus le fond des buts --- */
     const C = contour(A, 0, 12);
-    F.mat([1, 1, 1], 0, 0.06, 0);
+    F.mat([1, 1, 1], 0, T.solBrille, 0);
     const uv = (x, z) => [(x + S) / (2 * S), (z + S) / (2 * S)];
     for (let i = 0; i < C.length; i++) {
       const a = C[i], b = C[(i + 1) % C.length], ua = uv(a.x, a.z), ub = uv(b.x, b.z), uc = uv(0, 0);
@@ -2166,8 +2369,8 @@ const RENDU = (function () {
       else F.quad(q[0], q[1], q[2], q[3], [0, 1, 0], u4);
     }
     const nSol = F.n;
-    /* --- murs : bas rembourré, vitre jusqu'en haut (transparente), rails lumineux --- */
-    const HB = 1.25, H = A.H;
+    /* --- murs : bas (rembourré, bande de patinoire, métal ou bois selon la map), vitre jusqu'en haut (transparente), rails lumineux --- */
+    const HB = 1.25, H = A.H, M = T.mur;
     for (let i = 0; i < C.length; i++) {
       const a = C[i], b = C[(i + 1) % C.length];
       if (a.b0) {                                               // embouchure d'un but : seulement au-dessus de la barre
@@ -2175,27 +2378,25 @@ const RENDU = (function () {
         F.mat(mul3(col, 0.55), 0, 0.5, 0.18).quad([a.x, but.GH + 0.35, a.z], [b.x, but.GH + 0.35, b.z], [b.x, but.GH + 1.6, b.z], [a.x, but.GH + 1.6, a.z], [a.nx, 0, a.nz]);
         F.mat(col, 0, 0.6, 0.9).quad([a.x + a.nx * 0.05, but.GH + 1.15, a.z + a.nz * 0.05], [b.x + b.nx * 0.05, but.GH + 1.15, b.z + b.nz * 0.05], [b.x + b.nx * 0.05, but.GH + 1.35, b.z + b.nz * 0.05], [a.x + a.nx * 0.05, but.GH + 1.35, a.z + a.nz * 0.05], [a.nx, 0, a.nz]);
         F.mat([0.08, 0.07, 0.12], 0, 0.3, 0).quad([b.x - a.nx * 0.4, but.GH + 0.35, b.z - a.nz * 0.4], [a.x - a.nx * 0.4, but.GH + 0.35, a.z - a.nz * 0.4], [a.x, but.GH + 0.35, a.z], [b.x, but.GH + 0.35, b.z], [0, -1, 0]);
-        verre(V, [a.x, but.GH + 1.6, a.z], [b.x, but.GH + 1.6, b.z], H, couleurMur(A, (a.x + b.x) / 2, (a.z + b.z) / 2));
+        verre(V, [a.x, but.GH + 1.6, a.z], [b.x, but.GH + 1.6, b.z], H, couleurMur(A, (a.x + b.x) / 2, (a.z + b.z) / 2), M.vitre);
         rail(F, L, a, b, H, couleurMur(A, a.x, a.z), couleurMur(A, b.x, b.z));
         continue;
       }
       const ca = couleurMur(A, a.x, a.z), cb = couleurMur(A, b.x, b.z);
-      // rembourrage : un bourrelet arrondi (trois bandes), sombre, une ligne de couleur en haut
+      // le bas : un bourrelet (trois bandes), une ligne de couleur
       const nx = (a.nx + b.nx) / 2, nz = (a.nz + b.nz) / 2;
       const bande = (y0, y1, o0, o1, c, em, gls) => {
         F.mat(c, 0, gls, em);
-        const n0 = [nx * (o1 - o0 === 0 ? 1 : 0.7), (o1 - o0) !== 0 ? (y1 - y0 > 0 ? 0.7 : -0.7) : 0, nz * (o1 - o0 === 0 ? 1 : 0.7)];
         F.quad([a.x + a.nx * o0, y0, a.z + a.nz * o0], [b.x + b.nx * o0, y0, b.z + b.nz * o0], [b.x + b.nx * o1, y1, b.z + b.nz * o1], [a.x + a.nx * o1, y1, a.z + a.nz * o1], o0 === o1 ? [nx, 0, nz] : null);
       };
-      const sombre = [0.13, 0.11, 0.2];
-      bande(0, 0.18, 0.0, 0.22, [0.07, 0.06, 0.1], 0, 0.1);
-      bande(0.18, HB - 0.2, 0.22, 0.22, sombre, 0, 0.25);
-      bande(HB - 0.2, HB, 0.22, 0.0, sombre, 0, 0.25);
+      const brille = T.id === 'glace' ? 0.55 : T.id === 'lune' ? 0.6 : 0.25;
+      bande(0, 0.18, 0.0, 0.22, M.pied, 0, 0.1);
+      bande(0.18, HB - 0.2, 0.22, 0.22, M.bas, 0, brille);
+      bande(HB - 0.2, HB, 0.22, 0.0, T.id === 'glace' ? [0.97, 0.98, 1] : M.bas, 0, brille);
       F.mat(mix3(ca, cb, 0.5), 0, 0.5, 0.85).quad([a.x + a.nx * 0.225, 0.62, a.z + a.nz * 0.225], [b.x + b.nx * 0.225, 0.62, b.z + b.nz * 0.225], [b.x + b.nx * 0.225, 0.74, b.z + b.nz * 0.225], [a.x + a.nx * 0.225, 0.74, a.z + a.nz * 0.225], [nx, 0, nz]);
-      // poteau de la vitre au début de chaque côté droit et tous les ~7 m
-      verre(V, [a.x, HB, a.z], [b.x, HB, b.z], H, mix3(ca, cb, 0.5));
+      verre(V, [a.x, HB, a.z], [b.x, HB, b.z], H, mix3(ca, cb, 0.5), M.vitre);
       rail(F, L, a, b, H, ca, cb);
-      if (a.c >= 0 || i % 3 === 0) { F.mat([0.16, 0.15, 0.22], 0, 0.6, 0); F.cyl([a.x - a.nx * 0.05, HB, a.z - a.nz * 0.05], [a.x - a.nx * 0.05, H, a.z - a.nz * 0.05], 0.07, 6); }
+      if (a.c >= 0 || i % 3 === 0) { F.mat(M.poteau, 0, 0.6, 0); F.cyl([a.x - a.nx * 0.05, HB, a.z - a.nz * 0.05], [a.x - a.nx * 0.05, H, a.z - a.nz * 0.05], 0.07, 6); }
     }
     /* --- buts : cadre de la couleur de l'équipe, filet lumineux, fond sombre --- */
     for (const b of A.buts) {
@@ -2215,70 +2416,81 @@ const RENDU = (function () {
       F.quad(p(b.GW + e, b.GD + e, 0), p(-b.GW - e, b.GD + e, 0), p(-b.GW - e, b.GD + e, b.GH + e), p(b.GW + e, b.GD + e, b.GH + e));
       F.quad(p(-b.GW - e, b.GD + e, 0), p(-b.GW - e, 0, 0), p(-b.GW - e, 0, b.GH + e), p(-b.GW - e, b.GD + e, b.GH + e));
       F.quad(p(b.GW + e, 0, 0), p(b.GW + e, b.GD + e, 0), p(b.GW + e, b.GD + e, b.GH + e), p(b.GW + e, 0, b.GH + e));
+      F.quad(p(-b.GW - e, b.GD + e, b.GH + e), p(-b.GW - e, 0, b.GH + e), p(b.GW + e, 0, b.GH + e), p(b.GW + e, b.GD + e, b.GH + e), [0, 1, 0]);   // toit du but
       // filet : quadrillage lumineux (additif)
-      const fc = mix3(col, [1, 1, 1], 0.25), pas = 0.55, ep = 0.035;
+      const fc = mix3(col, [1, 1, 1], 0.25), pas = 0.62, ep = 0.035;
       const ligne = (q0, q1) => { trait2(L, q0, q1, ep, fc, 0.55); };
       for (let u = -b.GW; u <= b.GW + 1e-6; u += (2 * b.GW) / Math.round(2 * b.GW / pas)) { ligne(p(u, b.GD, 0), p(u, b.GD, b.GH)); ligne(p(u, 0, b.GH), p(u, b.GD, b.GH)); }
       for (let y = 0; y <= b.GH + 1e-6; y += b.GH / Math.round(b.GH / pas)) { ligne(p(-b.GW, b.GD, y), p(b.GW, b.GD, y)); ligne(p(-b.GW, 0, y), p(-b.GW, b.GD, y)); ligne(p(b.GW, 0, y), p(b.GW, b.GD, y)); }
       for (let w = 0; w <= b.GD + 1e-6; w += b.GD / Math.round(b.GD / pas)) { ligne(p(-b.GW, w, 0), p(-b.GW, w, b.GH)); ligne(p(b.GW, w, 0), p(b.GW, w, b.GH)); ligne(p(-b.GW, w, b.GH), p(b.GW, w, b.GH)); }
       // lueur de l'embouchure
-      for (let k = 0; k <= 8; k++) { const q = p(-b.GW + 2 * b.GW * k / 8, 0.1, b.GH); lueur(L, q[0], q[1], q[2], 1.3, col, 0.18); }
+      for (let k = 0; k <= 10; k++) { const q = p(-b.GW + 2 * b.GW * k / 10, 0.1, b.GH); lueur(L, q[0], q[1], q[2], 1.4, col, 0.18); }
     }
-    /* --- tribunes : gradins qui suivent le tour (à 6 m du mur), public en blocs colorés --- */
-    const D0 = A.GD + 2.4, RANGS = 9, PAS = 1.15, HAUT = 0.62;
+    /* --- piliers (Canyon) : colonnes de roche, avec leur ombre --- */
+    for (const pl of A.piliers || []) pilierRoche(F, O, pl);
+    /* --- tribunes : gradins qui suivent le tour (à ~7 m du mur), public en blocs colorés --- */
+    const Tr = T.trib, D0 = A.GD + 2.4, RANGS = Tr.rangs, PAS = 1.15, HAUT = 0.62, toit = !!Tr.toit;
     const Ct = contour(A, D0, 8);
-    const habits = [[0.95, 0.95, 0.95], [0.15, 0.17, 0.25], [0.9, 0.3, 0.35], [0.25, 0.55, 0.95], [0.95, 0.75, 0.25], [0.35, 0.8, 0.45], [0.95, 0.5, 0.75], [0.55, 0.4, 0.3]];
-    const peaux = [[0.98, 0.82, 0.68], [0.86, 0.64, 0.48], [0.62, 0.42, 0.3], [0.42, 0.28, 0.2]];
+    // le public : l'espacement est choisi pour ne pas dépasser ~2600 personnes (le grand terrain n'en dessine pas plus que l'ancien)
+    let longueur = 0;
+    for (let i = 0; i < Ct.length; i++) { const a = Ct[i], b = Ct[(i + 1) % Ct.length]; for (let r = 0; r < RANGS; r++) { const o = (r + 0.5) * PAS; longueur += Math.hypot(b.x - b.nx * o - a.x + a.nx * o, b.z - b.nz * o - a.z + a.nz * o); } }
+    const ESP = Math.max(0.95, longueur * 0.92 / 3000), LARGE = Math.min(1.3, ESP / 0.95);
     for (let i = 0; i < Ct.length; i++) {
       const a = Ct[i], b = Ct[(i + 1) % Ct.length];
       const sx = -a.nx, sz = -a.nz, tx = -b.nx, tz = -b.nz;          // vers l'extérieur
+      const nIn = [(a.nx + b.nx) / 2, 0, (a.nz + b.nz) / 2];
+      F.mat(Tr.dos, 0, 0.15, 0); F.quad([a.x, 0, a.z], [b.x, 0, b.z], [b.x, 0.9, b.z], [a.x, 0.9, a.z], nIn);   // devant du premier rang
       for (let r = 0; r < RANGS; r++) {
         const o0 = r * PAS, o1 = (r + 1) * PAS, y0 = 0.9 + r * HAUT, y1 = y0 + HAUT;
         const A0 = [a.x + sx * o0, y0, a.z + sz * o0], B0 = [b.x + tx * o0, y0, b.z + tz * o0];
         const A1 = [a.x + sx * o0, y1, a.z + sz * o0], B1 = [b.x + tx * o0, y1, b.z + tz * o0];
         const A2 = [a.x + sx * o1, y1, a.z + sz * o1], B2 = [b.x + tx * o1, y1, b.z + tz * o1];
-        F.mat(r % 2 ? [0.2, 0.18, 0.27] : [0.24, 0.22, 0.31], 0, 0.15, 0);
-        F.quad(A0, B0, B1, A1, [(a.nx + b.nx) / 2, 0, (a.nz + b.nz) / 2]);
-        F.mat([0.3, 0.28, 0.38], 0, 0.15, 0);
+        F.mat(Tr.marches[r % 2], 0, 0.15, 0);
+        F.quad(A0, B0, B1, A1, nIn);
+        F.mat(Tr.dessus, 0, T.id === 'lune' ? 0.4 : 0.15, 0);
         F.quad(A1, B1, B2, A2, [0, 1, 0]);
-        // le public : des personnes en blocs, couleurs au hasard (celles de l'équipe derrière son but)
-        const L2 = Math.hypot(B1[0] - A1[0], B1[2] - A1[2]), nb = Math.max(1, Math.floor(L2 / 0.95));
+        // le public (couleurs de l'équipe derrière son but)
+        const L2 = Math.hypot(B1[0] - A1[0], B1[2] - A1[2]), nb = Math.max(1, Math.floor(L2 / ESP));
         for (let k = 0; k < nb; k++) {
-          if (hz() < 0.12) continue;
+          if (hz() < 0.08) continue;
           const t = (k + 0.5) / nb, ox = (o0 + o1) / 2 + (hz() - 0.5) * 0.2;
           const px = a.x + (b.x - a.x) * t + (sx + (tx - sx) * t) * ox, pz = a.z + (b.z - a.z) * t + (sz + (tz - sz) * t) * ox;
           const cm = couleurMur(A, px, pz), proche = cm.k > 0.3 && hz() < 0.75 * cm.k + 0.1;
-          const hab = proche ? mix3(cm, [1, 1, 1], hz() * 0.15) : habits[Math.floor(hz() * habits.length)];
-          const ang = Math.atan2(sz + (tz - sz) * t, sx + (tx - sx) * t), ph = hz() * 6.28;
-          F.m = [hab[0], hab[1], hab[2], 20, 0.15, 0]; boiteFoule(F, px, y1 + 0.42, pz, 0.24, 0.36, 0.2, ang, ph);
-          const pe = peaux[Math.floor(hz() * peaux.length)];
-          F.m = [pe[0], pe[1], pe[2], 20, 0.2, 0]; boiteFoule(F, px, y1 + 0.95, pz, 0.15, 0.16, 0.15, ang, ph);
-          if (proche && hz() < 0.3) { F.m = [cm[0], cm[1], cm[2], 20, 0.3, 0.3]; boiteFoule(F, px + Math.cos(ang) * 0.1, y1 + 1.35, pz + Math.sin(ang) * 0.1, 0.04, 0.3, 0.3, ang, ph); }
+          personne(F, px, y1, pz, Math.atan2(sz + (tz - sz) * t, sx + (tx - sx) * t), hz() * 6.28, cm, proche, Tr.foule, LARGE);
         }
       }
-      // dos des tribunes et toit léger
-      const oz = RANGS * PAS, yT = 0.9 + RANGS * HAUT;
+      // dos des tribunes, toit léger (stade)
+      const oz = RANGS * PAS, yT = 0.9 + RANGS * HAUT, hD = toit ? 3.2 : 1.1;
       const Ab = [a.x + sx * oz, 0, a.z + sz * oz], Bb = [b.x + tx * oz, 0, b.z + tz * oz];
-      F.mat([0.14, 0.12, 0.2], 0, 0.2, 0);
-      F.quad([Ab[0], yT + 3.2, Ab[2]], [Bb[0], yT + 3.2, Bb[2]], [Bb[0], 0, Bb[2]], [Ab[0], 0, Ab[2]], [-(a.nx + b.nx) / 2, 0, -(a.nz + b.nz) / 2]);
-      F.quad([Ab[0], 0, Ab[2]], [Bb[0], 0, Bb[2]], [Bb[0], yT + 3.2, Bb[2]], [Ab[0], yT + 3.2, Ab[2]], [(a.nx + b.nx) / 2, 0, (a.nz + b.nz) / 2]);
-      F.mat([0.3, 0.26, 0.4], 0, 0.4, 0);
-      F.quad([Ab[0] - sx * 3.5, yT + 3.3, Ab[2] - sz * 3.5], [Bb[0] - tx * 3.5, yT + 3.3, Bb[2] - tz * 3.5], [Bb[0], yT + 3.2, Bb[2]], [Ab[0], yT + 3.2, Ab[2]], [0, 1, 0]);
-      F.quad([Ab[0], yT + 3.1, Ab[2]], [Bb[0], yT + 3.1, Bb[2]], [Bb[0] - tx * 3.5, yT + 3.2, Bb[2] - tz * 3.5], [Ab[0] - sx * 3.5, yT + 3.2, Ab[2] - sz * 3.5], [0, -1, 0]);
-      // guirlande d'ampoules sous le toit (en creux entre deux points)
-      const amp = [[1, 0.35, 0.3], [1, 0.82, 0.3], [0.4, 1, 0.5], [0.35, 0.7, 1], [1, 0.45, 0.85]];
-      const nA = Math.max(2, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / 1.6));
+      F.mat(Tr.dos, 0, 0.2, 0);
+      F.quad([Ab[0], yT + hD, Ab[2]], [Bb[0], yT + hD, Bb[2]], [Bb[0], 0, Bb[2]], [Ab[0], 0, Ab[2]], [-nIn[0], 0, -nIn[2]]);
+      F.quad([Ab[0], 0, Ab[2]], [Bb[0], 0, Bb[2]], [Bb[0], yT + hD, Bb[2]], [Ab[0], yT + hD, Ab[2]], nIn);
+      if (toit) {
+        F.mat(Tr.toit, 0, 0.4, 0);
+        F.quad([Ab[0] - sx * 3.5, yT + 3.3, Ab[2] - sz * 3.5], [Bb[0] - tx * 3.5, yT + 3.3, Bb[2] - tz * 3.5], [Bb[0], yT + 3.2, Bb[2]], [Ab[0], yT + 3.2, Ab[2]], [0, 1, 0]);
+        F.quad([Ab[0], yT + 3.1, Ab[2]], [Bb[0], yT + 3.1, Bb[2]], [Bb[0] - tx * 3.5, yT + 3.2, Bb[2] - tz * 3.5], [Ab[0] - sx * 3.5, yT + 3.2, Ab[2] - sz * 3.5], [0, -1, 0]);
+      } else {
+        F.mat(Tr.dessus, 0, 0.2, 0);
+        F.quad([Ab[0] + sx * 0.4, yT + hD, Ab[2] + sz * 0.4], [Bb[0] + tx * 0.4, yT + hD, Bb[2] + tz * 0.4], [Bb[0], yT + hD, Bb[2]], [Ab[0], yT + hD, Ab[2]], [0, 1, 0]);
+      }
+      // guirlande (ampoules de fête, lumières d'hiver, voyants de la base lunaire, lanternes du canyon)
+      const G = Tr.guirlande;
+      const amp = G === 'cyan' ? [[0.35, 0.9, 1], [0.8, 0.95, 1]] : G === 'lanternes' ? [[1, 0.55, 0.2], [1, 0.72, 0.3], [1, 0.42, 0.22]] :
+        G === 'hiver' ? [[1, 0.82, 0.5], [1, 0.3, 0.25], [1, 0.82, 0.5], [0.4, 0.9, 0.5], [1, 0.82, 0.5], [0.45, 0.65, 1]] : [[1, 0.35, 0.3], [1, 0.82, 0.3], [0.4, 1, 0.5], [0.35, 0.7, 1], [1, 0.45, 0.85]];
+      const pasG = G === 'lanternes' ? 3.6 : G === 'cyan' ? 2.8 : 2.2, rB = G === 'lanternes' ? 0.24 : 0.1;
+      const nA = Math.max(2, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / pasG));
       for (let k = 0; k < nA; k++) {
-        const t = k / nA, ox = oz - 3.3, px = a.x + (b.x - a.x) * t + (sx + (tx - sx) * t) * ox, pz = a.z + (b.z - a.z) * t + (sz + (tz - sz) * t) * ox;
-        const py = yT + 2.95 - 0.55 * Math.sin(Math.PI * ((i * 7 + k) % 6) / 6);
+        const t = k / nA, ox = toit ? oz - 3.3 : oz - 0.1, px = a.x + (b.x - a.x) * t + (sx + (tx - sx) * t) * ox, pz = a.z + (b.z - a.z) * t + (sz + (tz - sz) * t) * ox;
+        const py = (toit ? yT + 2.95 : yT + hD + 0.35) - (G === 'cyan' ? 0 : 0.55 * Math.sin(Math.PI * ((i * 7 + k) % 6) / 6));
         const ca = amp[(i * 3 + k) % amp.length];
-        F.mat(ca, 0, 0.8, 1); F.super(px, py, pz, 0.09, 0.11, 0.09, 1, 1, 6, 4);
-        lueur(L, px, py, pz, 0.6, ca, 0.38);
+        F.mat(ca, 0, 0.8, 1); F.super(px, py, pz, rB * 0.9, rB * 1.1, rB * 0.9, 1, 1, 6, 4);
+        lueur(L, px, py, pz, G === 'lanternes' ? 1.4 : 0.7, ca, 0.38);
       }
     }
-    /* --- sol extérieur (sombre, jusqu'à l'horizon) --- */
-    F.mat([0.09, 0.08, 0.12], 0, 0.05, 0);
-    const RX = 420;
+    const DT = D0 + RANGS * PAS;                                // du mur au dos des tribunes
+    /* --- sol extérieur (jusqu'à l'horizon) --- */
+    F.mat(T.fond, 0, T.id === 'glace' ? 0.25 : 0.05, 0);
+    const RX = 800;
     for (let i = 0; i < 24; i++) { const a0 = i / 24 * Math.PI * 2, a1 = (i + 1) / 24 * Math.PI * 2; F.v(0, -0.3, 0, 0, 1, 0); F.v(Math.cos(a1) * RX, -0.3, Math.sin(a1) * RX, 0, 1, 0); F.v(Math.cos(a0) * RX, -0.3, Math.sin(a0) * RX, 0, 1, 0); }
     /* --- pylônes-bobines électriques aux coins (entre le mur et les gradins) et tours d'éclairage --- */
     bobines = [];
@@ -2296,31 +2508,141 @@ const RENDU = (function () {
       O.mat([0.5, 0.5, 0.5], 0, 0.5, 0); O.cyl([bx, 0, bz], [bx, hB, bz], 0.6, 8);
       lueur(L, bx, hB, bz, 3.2, [0.55, 0.8, 1.0], 0.22);
       bobines.push([bx, hB + 0.55, bz]);
-      // tour d'éclairage derrière les gradins
-      const tx = e.bx + mx * (A.R + D0 + RANGS * PAS + 4), tz = e.bz + mz * (A.R + D0 + RANGS * PAS + 4), hT = 26;
-      F.mat([0.25, 0.24, 0.32], 0, 0.5, 0); F.cyl([tx, 0, tz], [tx, hT, tz], 0.5, 8, false, 0.32);
+      // tour d'éclairage derrière les gradins (octogone : un coin sur deux)
+      if (!T.tours || (n > 6 && i % 2)) continue;
+      const tx = e.bx + mx * (A.R + DT + 4), tz = e.bz + mz * (A.R + DT + 4), hT = T.tours.h, ct = T.tours.c;
+      F.mat([0.25, 0.24, 0.32], 0, 0.5, 0); F.cyl([tx, 0, tz], [tx, hT, tz], 0.55, 8, false, 0.34);
       const ang = Math.atan2(-mz, -mx);
-      F.mat([0.2, 0.2, 0.27], 0, 0.4, 0); F.boite(tx - mx * 0.4, hT + 1.4, tz - mz * 0.4, 0.35, 1.6, 2.6, ang + Math.PI / 2 - Math.PI / 2);
+      F.mat([0.2, 0.2, 0.27], 0, 0.4, 0); F.boite(tx - mx * 0.4, hT + 1.4, tz - mz * 0.4, 0.35, 1.6, 2.6, ang);
       for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) {
         const lx = tx - mx * 0.8 + (-mz) * (k - 1.5) * 1.15, lz = tz - mz * 0.8 + mx * (k - 1.5) * 1.15, ly = hT + 0.5 + r * 0.95;
-        F.mat([1, 0.97, 0.88], 0, 0.9, 1); F.super(lx, ly, lz, 0.12, 0.38, 0.38, 0.3, 1, 8, 4);
-        lueur(L, lx - mx * 0.3, ly, lz - mz * 0.3, 2.6, [1, 0.95, 0.85], 0.35);
+        F.mat(ct, 0, 0.9, 1); F.super(lx, ly, lz, 0.12, 0.38, 0.38, 0.3, 1, 8, 4);
+        lueur(L, lx - mx * 0.3, ly, lz - mz * 0.3, 2.6, ct, 0.35);
+        if (T.reflets && r === 1 && k % 2) reflets.push({ x: lx, y: ly, z: lz, c: ct, s: 2.2 });
       }
     }
-    /* --- allée de lampadaires autour du stade, flaques de lumière au sol --- */
-    { const RA = A.rayon + D0 + RANGS * PAS + 16;
-      for (let i = 0; i < 36; i++) {
-        const a = i / 36 * Math.PI * 2, lx = Math.cos(a) * RA, lz = Math.sin(a) * RA, ca = [[1, 0.78, 0.45], [1, 0.55, 0.7], [0.6, 0.8, 1]][i % 3];
-        F.mat([0.2, 0.19, 0.26], 0, 0.4, 0); F.cyl([lx, 0, lz], [lx, 4.2, lz], 0.12, 5);
-        F.mat(ca, 0, 0.9, 1); F.super(lx, 4.35, lz, 0.28, 0.28, 0.28, 1, 1, 6, 4);
-        lueur(L, lx, 4.35, lz, 2.4, ca, 0.45); disqueSol(L, lx, 0.03, lz, 7, ca, 0.16);
-      }
+    /* --- les alentours de chaque map --- */
+    if (T.id === 'glace') decorGlace(F, L, DT);
+    else if (T.id === 'lune') { decorLune(F, L, DT); for (let i = 0; i < 26; i++) { const a = hz() * Math.PI * 2, r = A.rayon + DT + 10 + hz() * 220, x = Math.cos(a) * r, z = Math.sin(a) * r, rr = 18 + hz() * 50, q = hz() * 3; quadSol(V, x, -0.26, z, Math.cos(q) * rr, Math.sin(q) * rr, -Math.sin(q) * rr * 0.6, Math.cos(q) * rr * 0.6, [0.08, 0.08, 0.09], 0.22 + hz() * 0.2); } }
+    else if (T.id === 'canyon') decorCanyon(F, L, DT);
+    else decorStade(F, L, DT);
+    flocons = null;
+    if (T.neige) { const nf = logiciel ? 500 : 900; flocons = new Float32Array(nf * 4); for (let i = 0; i < nf; i++) { flocons[i * 4] = hz() * 80; flocons[i * 4 + 1] = hz() * 34; flocons[i * 4 + 2] = hz() * 80; flocons[i * 4 + 3] = hz() * 6.28; } }
+    /* --- boîte des ombres portées : tout le terrain (et le fond des buts), vu de la lumière --- */
+    const pts = [];
+    for (const p of C) { pts.push([p.x, 0, p.z, 1]); pts.push([p.x, A.plafond, p.z, 0]); }
+    for (const b of A.buts) for (const u of [-b.GW - 1, b.GW + 1]) { const m = P.versMonde(b, u, b.GD + 1); pts.push([m.x, 0, m.z, 1]); }
+    for (const p of bobines) pts.push([p[0], p[1], p[2], 0]);
+    boiteOmbre(pts);
+    /* --- envoi --- */
+    for (const o of [stat, statOmb, statVerre, statLum]) if (o) gl.deleteBuffer(o.b);
+    stat = envoyer(F); statOmb = envoyer(O);
+    stat.nSol = nSol;
+    gl.bindBuffer(gl.ARRAY_BUFFER, statVerre = gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, V.f.subarray(0, V.n * NP), gl.STATIC_DRAW); statVerre = { b: statVerre, n: V.n };
+    const lb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferData(gl.ARRAY_BUFFER, L.f.subarray(0, L.n * NP), gl.STATIC_DRAW); statLum = { b: lb, n: L.n };
+    if (!roueGeante) construireGrandeRoue();
+  }
+  /* boîte des ombres dans le repère de la lumière : x, y d'après les points au sol (dernier nombre 1), profondeur d'après tous */
+  function boiteOmbre(pts) {
+    const L = T.L1; regarder(TMP, L[0] * 160, L[1] * 160, L[2] * 160, 0, 0, 0, true);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, d0 = 1e9, d1 = -1e9;
+    for (const p of pts) {
+      const vx = TMP[0] * p[0] + TMP[4] * p[1] + TMP[8] * p[2] + TMP[12], vy = TMP[1] * p[0] + TMP[5] * p[1] + TMP[9] * p[2] + TMP[13], vz = TMP[2] * p[0] + TMP[6] * p[1] + TMP[10] * p[2] + TMP[14];
+      if (p[3]) { x0 = Math.min(x0, vx); x1 = Math.max(x1, vx); y0 = Math.min(y0, vy); y1 = Math.max(y1, vy); }
+      d0 = Math.min(d0, -vz); d1 = Math.max(d1, -vz);
     }
-    /* --- fête foraine au loin : chapiteaux rayés, guirlandes --- */
+    ombreB = [x0 - 3, x1 + 3, y0 - 3, y1 + 3, Math.max(1, d0 - 20), d1 + 20];
+  }
+  /* une personne du public (case 20 : elle saute) ; ang : vers l'extérieur ; sortes : fête, hiver (bonnets), astronautes */
+  const HABITS = {
+    fete: [[0.95, 0.95, 0.95], [0.15, 0.17, 0.25], [0.9, 0.3, 0.35], [0.25, 0.55, 0.95], [0.95, 0.75, 0.25], [0.35, 0.8, 0.45], [0.95, 0.5, 0.75], [0.55, 0.4, 0.3]],
+    hiver: [[0.82, 0.16, 0.2], [0.13, 0.17, 0.34], [0.92, 0.92, 0.94], [0.16, 0.42, 0.27], [0.78, 0.66, 0.5], [0.3, 0.55, 0.88], [0.36, 0.3, 0.33], [0.95, 0.7, 0.2]],
+    astro: [[0.92, 0.93, 0.95], [0.86, 0.87, 0.9], [0.95, 0.96, 0.98], [0.95, 0.55, 0.2]]
+  };
+  const PEAUX = [[0.98, 0.82, 0.68], [0.86, 0.64, 0.48], [0.62, 0.42, 0.3], [0.42, 0.28, 0.2]];
+  function personne(F, px, y1, pz, ang, ph, cm, proche, sorte, lg) {
+    const hs = HABITS[sorte] || HABITS.fete, c = Math.cos(ang), s = Math.sin(ang);
+    const hab = proche ? mix3(cm, [1, 1, 1], sorte === 'astro' ? 0.45 : hz() * 0.15) : hs[Math.floor(hz() * hs.length)];
+    F.m = [hab[0], hab[1], hab[2], 20, 0.15, 0]; boiteFoule(F, px, y1 + 0.42, pz, 0.24, 0.36, 0.2 * (lg || 1), ang, ph);
+    if (sorte === 'astro') {                                    // casque blanc, visière dorée tournée vers le terrain
+      F.m = [0.93, 0.94, 0.97, 20, 0.6, 0]; boiteFoule(F, px, y1 + 0.97, pz, 0.18, 0.18, 0.18, ang, ph);
+      const v = (u, w) => [px - c * 0.186 - s * u, y1 + 0.97 + w, pz - s * 0.186 + c * u];
+      F.m = [0.95, 0.72, 0.3, 20, 0.95, 0.15]; F.quad(v(0.12, -0.09), v(-0.12, -0.09), v(-0.12, 0.1), v(0.12, 0.1), [-c, 0, -s], [ph, 0, ph, 0, ph, 0, ph, 0]);
+      return;
+    }
+    const pe = PEAUX[Math.floor(hz() * PEAUX.length)];
+    F.m = [pe[0], pe[1], pe[2], 20, 0.2, 0]; boiteFoule(F, px, y1 + 0.95, pz, 0.15, 0.16, 0.15, ang, ph);
+    if (sorte === 'hiver' && hz() < 0.5) { const b = hs[Math.floor(hz() * hs.length)]; F.m = [b[0], b[1], b[2], 20, 0.2, 0]; boiteFoule(F, px, y1 + 1.16, pz, 0.165, 0.07, 0.165, ang, ph); }
+    else if (proche && hz() < 0.3) { F.m = [cm[0], cm[1], cm[2], 20, 0.3, 0.3]; boiteFoule(F, px + c * 0.1, y1 + 1.35, pz + s * 0.1, 0.04, 0.3, 0.3, ang, ph); }
+  }
+  function boiteFoule(F, x, y, z, hx, hy, hz2, a, ph) {          // une boîte du public (case 20 : elle saute) ; la phase dans u ; sans dos ni dessous (jamais vus)
+    const c = Math.cos(a), s = Math.sin(a);
+    const Pp = (px, py, pz) => [x + px * c - pz * s, y + py, z + px * s + pz * c];
+    const v = [Pp(-hx, -hy, -hz2), Pp(hx, -hy, -hz2), Pp(hx, hy, -hz2), Pp(-hx, hy, -hz2), Pp(-hx, -hy, hz2), Pp(hx, -hy, hz2), Pp(hx, hy, hz2), Pp(-hx, hy, hz2)];
+    const N = (px, py, pz) => [px * c - pz * s, py, px * s + pz * c], u = [ph, 0, ph, 0, ph, 0, ph, 0];
+    F.quad(v[4], v[5], v[6], v[7], N(0, 0, 1), u); F.quad(v[1], v[0], v[3], v[2], N(0, 0, -1), u);
+    F.quad(v[0], v[4], v[7], v[3], N(-1, 0, 0), u);
+    F.quad(v[7], v[6], v[2], v[3], N(0, 1, 0), u);
+  }
+  /* un pilier : colonne de roche irrégulière en strates (rayon moyen pl.r : celui de la physique) */
+  function pilierRoche(F, O, pl) {
+    const NS = 13, NL = 6, R = T.roche, niv = [], forme = [1.1, 1.0, 0.94, 0.9, 0.93, 1.04, 0.98];
+    for (let j = 0; j <= NL; j++) {
+      const k = j / NL, ring = [];
+      for (let i = 0; i < NS; i++) ring.push(pl.r * forme[j] * (1 + (hz() - 0.5) * 0.2));
+      niv.push({ ring, ox: (hz() - 0.5) * 0.9 * k, oz: (hz() - 0.5) * 0.9 * k, y: j === 0 ? -0.05 : j === NL ? pl.h : pl.h * k + (hz() - 0.5) * pl.h / NL * 0.5 });
+    }
+    const pt = (j, i) => { const L = niv[j], an = (i % NS) / NS * Math.PI * 2, r = L.ring[i % NS]; return [pl.x + L.ox + Math.cos(an) * r, L.y, pl.z + L.oz + Math.sin(an) * r]; };
+    // normales lissées (rayon du sommet, un peu de bosses) : une roche, pas un tonneau à facettes
+    const nr = (j, i) => { const an = (i % NS) / NS * Math.PI * 2, b = niv[j].ring[i % NS] / pl.r - 1; return nrm([Math.cos(an) + b * Math.sin(an * 3 + j), 0.12 + b, Math.sin(an) - b * Math.cos(an * 2 + j)]); };
+    const dec = Math.floor(hz() * R.length);
+    for (let j = 0; j < NL; j++) {
+      F.mat(R[(j + dec) % R.length], 0, 0.12, 0);
+      for (let i = 0; i < NS; i++) for (const [jj, ii] of [[j, i], [j + 1, i], [j + 1, i + 1], [j, i], [j + 1, i + 1], [j, i + 1]]) { const p = pt(jj, ii), n = nr(jj, ii); F.v(p[0], p[1], p[2], n[0], n[1], n[2]); }
+    }
+    F.mat(mix3(R[R.length - 1], [1, 0.9, 0.75], 0.15), 0, 0.1, 0);
+    const top = niv[NL], cx = pl.x + top.ox, cz = pl.z + top.oz;
+    for (let i = 0; i < NS; i++) { const a = pt(NL, i), b = pt(NL, i + 1); F.v(cx, pl.h + 0.35, cz, 0, 1, 0); F.v(b[0], b[1], b[2], 0, 1, 0); F.v(a[0], a[1], a[2], 0, 1, 0); }
+    O.mat([0.5, 0.5, 0.5], 0, 0.5, 0); O.cyl([pl.x, 0, pl.z], [pl.x, pl.h, pl.z], pl.r * 0.96, 10, true);
+  }
+  function verre(V, a, b, H, c, teinte) {                       // vitre transparente légèrement teintée, reflet en haut
+    const g = mix3(teinte || [0.55, 0.6, 0.8], c, 0.25);
+    pv(V, a[0], a[1], a[2], g[0], g[1], g[2], 0.09, -2, 0, 0); pv(V, b[0], b[1], b[2], g[0], g[1], g[2], 0.09, -2, 0, 0); pv(V, b[0], H, b[2], g[0], g[1], g[2], 0.16, -2, 0, 0);
+    pv(V, a[0], a[1], a[2], g[0], g[1], g[2], 0.09, -2, 0, 0); pv(V, b[0], H, b[2], g[0], g[1], g[2], 0.16, -2, 0, 0); pv(V, a[0], H, a[2], g[0], g[1], g[2], 0.16, -2, 0, 0);
+  }
+  function rail(F, L, a, b, H, ca, cb) {                        // rail lumineux en haut de la vitre
+    F.mat(mix3(ca, cb, 0.5), 0, 0.8, 0.7);
+    F.cyl([a.x, H, a.z], [b.x, H, b.z], 0.08, 6);
+    const n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / 2.6));
+    for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, c = mix3(ca, cb, t); lueur(L, a.x + (b.x - a.x) * t, H, a.z + (b.z - a.z) * t, 1.3, c, 0.07); }
+  }
+  function trait2(L, a, b, e, c, al) {                          // trait fixe (filet) : ruban vertical ou horizontal selon sa direction
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+    let px, py, pz;
+    if (Math.abs(dy) > 0.5 * Math.hypot(dx, dy, dz)) { px = 1; py = 0; pz = 1; } else { px = -dz; py = 0; pz = dx; }
+    let l = Math.hypot(px, py, pz) || 1; px *= e / l; py *= e / l; pz *= e / l;
+    // deux rubans en croix : visible sous tous les angles
+    quadNet(L, [a[0] - px, a[1] - py, a[2] - pz], [a[0] + px, a[1] + py, a[2] + pz], [b[0] + px, b[1] + py, b[2] + pz], [b[0] - px, b[1] - py, b[2] - pz], c, al);
+    const qy = e;
+    if (Math.abs(dy) < 0.5 * Math.hypot(dx, dy, dz)) quadNet(L, [a[0], a[1] - qy, a[2]], [a[0], a[1] + qy, a[2]], [b[0], b[1] + qy, b[2]], [b[0], b[1] - qy, b[2]], c, al);
+    else { const rx = -pz, rz = px; quadNet(L, [a[0] - rx, a[1], a[2] - rz], [a[0] + rx, a[1], a[2] + rz], [b[0] + rx, b[1], b[2] + rz], [b[0] - rx, b[1], b[2] - rz], c, al); }
+  }
+
+  /* ---------------------------------------------------------------- alentours, une fonction par map (DT : du mur au dos des tribunes) */
+  function decorStade(F, L, DT) {
+    /* allée de lampadaires autour du stade, flaques de lumière au sol */
+    const RA = A.rayon + DT + 16, nL = Math.max(36, Math.round(2 * Math.PI * RA / 19));
+    for (let i = 0; i < nL; i++) {
+      const a = i / nL * Math.PI * 2, lx = Math.cos(a) * RA, lz = Math.sin(a) * RA, ca = [[1, 0.78, 0.45], [1, 0.55, 0.7], [0.6, 0.8, 1]][i % 3];
+      F.mat([0.2, 0.19, 0.26], 0, 0.4, 0); F.cyl([lx, 0, lz], [lx, 4.2, lz], 0.12, 5);
+      F.mat(ca, 0, 0.9, 1); F.super(lx, 4.35, lz, 0.28, 0.28, 0.28, 1, 1, 6, 4);
+      lueur(L, lx, 4.35, lz, 2.4, ca, 0.45); disqueSol(L, lx, 0.03, lz, 7, ca, 0.16);
+    }
+    /* fête foraine au loin : chapiteaux rayés, guirlandes (la grande roue est dessinée à part, elle tourne) */
     for (let i = 0; i < 9; i++) {
       const a = i / 9 * Math.PI * 2 + 0.4, R2 = A.rayon + 70 + (i % 3) * 22, cx = Math.cos(a) * R2, cz = Math.sin(a) * R2;
       if (Math.abs(a - 0.4 - Math.PI * 1.5) < 0.5) continue;
-      const rr = 7 + (i % 2) * 3, hh = 6 + (i % 3) * 2, c1 = [[0.9, 0.25, 0.3], [0.25, 0.45, 0.9], [0.95, 0.75, 0.2]][i % 3];
+      const rr = 8 + (i % 2) * 3.5, hh = 7 + (i % 3) * 2.2, c1 = [[0.9, 0.25, 0.3], [0.25, 0.45, 0.9], [0.95, 0.75, 0.2]][i % 3];
       for (let k = 0; k < 12; k++) {
         const b0 = k / 12 * Math.PI * 2, b1 = (k + 1) / 12 * Math.PI * 2;
         F.mat(k % 2 ? c1 : [0.95, 0.93, 0.9], 0, 0.2, 0.05);
@@ -2333,92 +2655,305 @@ const RENDU = (function () {
       disqueSol(L, cx, 0.02, cz, rr * 2.6, mix3(c1, [1, 0.75, 0.45], 0.5), 0.22);
       lueur(L, cx, hh + 0.3, cz, 2.2, [1, 0.5, 0.4], 0.5);
     }
-    stat = envoyer(F); statOmb = envoyer(O);
-    stat.nSol = nSol;
-    gl.bindBuffer(gl.ARRAY_BUFFER, statVerre = gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, V.f.subarray(0, V.n * NP), gl.STATIC_DRAW); statVerre = { b: statVerre, n: V.n };
-    const lb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferData(gl.ARRAY_BUFFER, L.f.subarray(0, L.n * NP), gl.STATIC_DRAW); statLum = { b: lb, n: L.n };
-    construireGrandeRoue();
   }
-  function boiteFoule(F, x, y, z, hx, hy, hz2, a, ph) {          // une boîte du public (case 20 : elle saute) ; la phase dans u
-    const c = Math.cos(a), s = Math.sin(a);
-    const Pp = (px, py, pz) => [x + px * c - pz * s, y + py, z + px * s + pz * c];
-    const v = [Pp(-hx, -hy, -hz2), Pp(hx, -hy, -hz2), Pp(hx, hy, -hz2), Pp(-hx, hy, -hz2), Pp(-hx, -hy, hz2), Pp(hx, -hy, hz2), Pp(hx, hy, hz2), Pp(-hx, hy, hz2)];
-    const N = (px, py, pz) => [px * c - pz * s, py, px * s + pz * c], u = [ph, 0, ph, 0, ph, 0, ph, 0];
-    F.quad(v[4], v[5], v[6], v[7], N(0, 0, 1), u); F.quad(v[1], v[0], v[3], v[2], N(0, 0, -1), u);
-    F.quad(v[5], v[1], v[2], v[6], N(1, 0, 0), u); F.quad(v[0], v[4], v[7], v[3], N(-1, 0, 0), u);
-    F.quad(v[7], v[6], v[2], v[3], N(0, 1, 0), u);
+  /* Patinoire : soirée d'hiver au village. Neige, sapins enneigés, chalets aux fenêtres allumées, lampadaires reliés par des guirlandes,
+     un grand sapin illuminé ; les montagnes sont dans le ciel ; les flocons tombent (image) */
+  function sapin(F, L, x, z, k, deco) {
+    F.mat([0.28, 0.18, 0.12], 0, 0.2, 0); F.cyl([x, -0.3, z], [x, 1.5 * k, z], 0.32 * k, 5);
+    for (let j = 0; j < 3; j++) {
+      const y0 = (1.0 + j * 2.1) * k, hh = (3.6 - j * 0.55) * k, r = (3.0 - j * 0.8) * k;
+      F.mat([0.08, 0.2, 0.14], 0, 0.15, 0); F.cyl([x, y0, z], [x, y0 + hh, z], r, 8, true, 0.05);
+      F.mat([0.88, 0.92, 0.98], 0, 0.3, 0.02); F.cyl([x, y0 + hh * 0.48, z], [x, y0 + hh + 0.05 * k, z], r * 0.58, 8, false, 0.04);
+    }
+    if (deco) {                                                   // le grand sapin : ampoules en spirale, étoile au sommet
+      const cs = [[1, 0.3, 0.25], [1, 0.85, 0.4], [0.4, 0.9, 0.5], [0.45, 0.65, 1], [1, 0.5, 0.85]], top = (1.0 + 2 * 2.1) * k + (3.6 - 2 * 0.55) * k;
+      for (let i = 0; i < 70; i++) {
+        const t = i / 70, y = 1.2 * k + t * (top - 1.6 * k), r = (3.0 * k) * (1 - t) * 0.95 + 0.3, a = t * 26;
+        const c = cs[i % cs.length]; F.mat(c, 0, 0.8, 1); F.super(x + Math.cos(a) * r, y, z + Math.sin(a) * r, 0.16, 0.16, 0.16, 1, 1, 5, 3);
+        lueur(L, x + Math.cos(a) * r, y, z + Math.sin(a) * r, 1.1, c, 0.5);
+      }
+      F.mat([1, 0.85, 0.35], 0, 0.9, 1); F.super(x, top + 0.6, z, 0.7, 0.7, 0.25, 0.4, 0.4, 8, 4);
+      lueur(L, x, top + 0.6, z, 5, [1, 0.85, 0.4], 0.6);
+    }
   }
-  function verre(V, a, b, H, c) {                               // vitre transparente légèrement teintée, reflet en haut
-    const g = mix3([0.55, 0.6, 0.8], c, 0.25);
-    pv(V, a[0], a[1], a[2], g[0], g[1], g[2], 0.09, -2, 0, 0); pv(V, b[0], b[1], b[2], g[0], g[1], g[2], 0.09, -2, 0, 0); pv(V, b[0], H, b[2], g[0], g[1], g[2], 0.16, -2, 0, 0);
-    pv(V, a[0], a[1], a[2], g[0], g[1], g[2], 0.09, -2, 0, 0); pv(V, b[0], H, b[2], g[0], g[1], g[2], 0.16, -2, 0, 0); pv(V, a[0], H, a[2], g[0], g[1], g[2], 0.16, -2, 0, 0);
+  function decorGlace(F, L, DT) {
+    graine = 23;
+    const R0 = A.rayon + DT;
+    /* lampadaires (lumière chaude) reliés par des guirlandes */
+    const RA = R0 + 10, nP = Math.round(2 * Math.PI * RA / 15), lamp = [];
+    for (let i = 0; i < nP; i++) {
+      const a = i / nP * Math.PI * 2, lx = Math.cos(a) * RA, lz = Math.sin(a) * RA;
+      F.mat([0.16, 0.16, 0.2], 0, 0.5, 0); F.cyl([lx, -0.3, lz], [lx, 5, lz], 0.12, 5);
+      F.mat([1, 0.9, 0.7], 0, 0.9, 1); F.super(lx, 5.15, lz, 0.3, 0.3, 0.3, 1, 1, 6, 4);
+      lueur(L, lx, 5.15, lz, 2.6, [1, 0.85, 0.6], 0.45); disqueSol(L, lx, -0.27, lz, 6, [1, 0.8, 0.55], 0.12);
+      lamp.push([lx, 4.9, lz]); reflets.push({ x: lx, y: 5.15, z: lz, c: [1, 0.8, 0.55], s: 1.1 });
+    }
+    const coul = [[1, 0.3, 0.25], [1, 0.85, 0.5], [0.35, 0.9, 0.45], [0.4, 0.6, 1], [1, 0.85, 0.5], [1, 0.5, 0.85]];
+    for (let i = 0; i < nP; i++) {
+      const p = lamp[i], q = lamp[(i + 1) % nP];
+      for (let k = 1; k < 10; k++) { const t = k / 10, y = p[1] - 1.5 * Math.sin(Math.PI * t), c = coul[(i * 2 + k) % coul.length]; lueur(L, p[0] + (q[0] - p[0]) * t, y, p[2] + (q[2] - p[2]) * t, 0.8, c, 0.6); }
+    }
+    /* le grand sapin illuminé, derrière la tribune du fond */
+    { const a = Math.PI / 2 + 0.25, r = rayonA(a, DT + 14), x = Math.cos(a) * r, z = Math.sin(a) * r; sapin(F, L, x, z, 3.1, true); }
+    /* chalets (fenêtres allumées), face au stade */
+    const nC = 13, chalets = [];
+    for (let i = 0; i < nC; i++) {
+      const a = (i + 0.5) / nC * Math.PI * 2 + (hz() - 0.5) * 0.2, r = rayonA(a, DT + 30 + hz() * 30), x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (Math.abs(a - Math.PI / 2 - 0.25) < 0.22) continue;
+      chalet(F, L, x, z, a + Math.PI, 0.9 + hz() * 0.35); chalets.push([x, z]);
+    }
+    /* sapins enneigés */
+    for (let essai = 0, nT = 0; essai < 500 && nT < 80; essai++) {
+      const a = hz() * Math.PI * 2, r = rayonA(a, DT + 16) + Math.pow(hz(), 0.8) * 120, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (chalets.some(c => Math.hypot(c[0] - x, c[1] - z) < 10)) continue;
+      sapin(F, L, x, z, 0.85 + hz() * 1.0, false); nT++;
+    }
   }
-  function rail(F, L, a, b, H, ca, cb) {                        // rail lumineux en haut de la vitre
-    F.mat(mix3(ca, cb, 0.5), 0, 0.8, 0.7);
-    F.cyl([a.x, H, a.z], [b.x, H, b.z], 0.08, 6);
-    const n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / 2.2));
-    for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, c = mix3(ca, cb, t); lueur(L, a.x + (b.x - a.x) * t, H, a.z + (b.z - a.z) * t, 1.2, c, 0.07); }
+  function chalet(F, L, x, z, ang, k) {                         // ang : direction de sa façade
+    const c = Math.cos(ang), s = Math.sin(ang), hx = 3 * k, hy = 1.8 * k, hz2 = 2.6 * k, rh = 2.2 * k;
+    const p = (u, y, w) => [x + u * c - w * s, y, z + u * s + w * c], n = (u, y, w) => [u * c - w * s, y, u * s + w * c];
+    F.mat([0.44, 0.27, 0.15], 0, 0.15, 0); F.boite(x, hy - 0.3, z, hx, hy, hz2, ang);
+    // pignons (bois)
+    F.v(...p(hx, 2 * hy - 0.3, -hz2), ...n(1, 0, 0)); F.v(...p(hx, 2 * hy - 0.3, hz2), ...n(1, 0, 0)); F.v(...p(hx, 2 * hy - 0.3 + rh, 0), ...n(1, 0, 0));
+    F.v(...p(-hx, 2 * hy - 0.3, hz2), ...n(-1, 0, 0)); F.v(...p(-hx, 2 * hy - 0.3, -hz2), ...n(-1, 0, 0)); F.v(...p(-hx, 2 * hy - 0.3 + rh, 0), ...n(-1, 0, 0));
+    // toit enneigé (débord)
+    const ye = 2 * hy - 0.55, yr = 2 * hy - 0.3 + rh + 0.15, ux = hx + 0.7, wz = hz2 + 0.9;
+    F.mat([0.9, 0.93, 0.98], 0, 0.3, 0.02);
+    F.quad(p(-ux, ye, -wz), p(ux, ye, -wz), p(ux, yr, 0), p(-ux, yr, 0)); F.quad(p(ux, ye, wz), p(-ux, ye, wz), p(-ux, yr, 0), p(ux, yr, 0));
+    // fenêtres allumées et porte, sur la façade ; une fenêtre dans le pignon
+    const fen = (w, y, lw, lh) => { F.mat([1, 0.74, 0.38], 0, 0.5, 1); F.quad(p(hx + 0.03, y - lh, w - lw), p(hx + 0.03, y - lh, w + lw), p(hx + 0.03, y + lh, w + lw), p(hx + 0.03, y + lh, w - lw), n(1, 0, 0)); const q = p(hx + 0.6, y, w); lueur(L, q[0], q[1], q[2], 1.6 * k, [1, 0.7, 0.35], 0.35); };
+    fen(-hz2 * 0.55, hy * 1.05, 0.45 * k, 0.5 * k); fen(hz2 * 0.55, hy * 1.05, 0.45 * k, 0.5 * k); fen(0, 2 * hy + rh * 0.3, 0.35 * k, 0.4 * k);
+    F.mat([0.25, 0.15, 0.08], 0, 0.2, 0); F.quad(p(hx + 0.02, -0.3, -0.5 * k), p(hx + 0.02, -0.3, 0.5 * k), p(hx + 0.02, 1.9 * k, 0.5 * k), p(hx + 0.02, 1.9 * k, -0.5 * k), n(1, 0, 0));
+    // cheminée
+    const ch = p(-hx * 0.4, 0, hz2 * 0.45); F.mat([0.5, 0.45, 0.42], 0, 0.2, 0); F.boite(ch[0], 2 * hy + rh * 0.7, ch[2], 0.35 * k, 0.8 * k, 0.35 * k, ang);
   }
-  function trait2(L, a, b, e, c, al) {                          // trait fixe (filet) : ruban vertical ou horizontal selon sa direction
-    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
-    let px, py, pz;
-    if (Math.abs(dy) > 0.5 * Math.hypot(dx, dy, dz)) { px = 1; py = 0; pz = 1; } else { px = -dz; py = 0; pz = dx; }
-    let l = Math.hypot(px, py, pz) || 1; px *= e / l; py *= e / l; pz *= e / l;
-    // deux rubans en croix : visible sous tous les angles
-    quadNet(L, [a[0] - px, a[1] - py, a[2] - pz], [a[0] + px, a[1] + py, a[2] + pz], [b[0] + px, b[1] + py, b[2] + pz], [b[0] - px, b[1] - py, b[2] - pz], c, al);
-    const qx = 0, qy = e, qz = 0;
-    if (Math.abs(dy) < 0.5 * Math.hypot(dx, dy, dz)) quadNet(L, [a[0], a[1] - qy, a[2]], [a[0], a[1] + qy, a[2]], [b[0], b[1] + qy, b[2]], [b[0], b[1] - qy, b[2]], c, al);
-    else { const rx = -pz, rz = px; quadNet(L, [a[0] - rx, a[1], a[2] - rz], [a[0] + rx, a[1], a[2] + rz], [b[0] + rx, b[1], b[2] + rz], [b[0] - rx, b[1], b[2] - rz], c, al); }
+  /* Base lunaire : régolithe et cratères, modules d'habitation et dômes, panneaux solaires, antennes (tournées vers la Terre), mâts à feux
+     clignotants, un atterrisseur ; les collines et la Terre sont dans le ciel */
+  function decorLune(F, L, DT) {
+    graine = 31;
+    const R0 = A.rayon + DT, sol = T.fond, terre = T.terre, soleil = T.L1;
+    const place = (a, d) => { const r = rayonA(a, DT + d); return [Math.cos(a) * r, Math.sin(a) * r]; };
+    /* cratères */
+    for (let i = 0, nc = 0; i < 300 && nc < 28; i++) {
+      const a = hz() * Math.PI * 2, r = R0 + 14 + hz() * 170, x = Math.cos(a) * r, z = Math.sin(a) * r, rc = 4 + Math.pow(hz(), 1.5) * 16;
+      if (distMur(x, z) < DT + rc + 4) continue;
+      cratere(F, x, z, rc, sol); nc++;
+    }
+    /* rochers gris */
+    for (let i = 0, nr = 0; i < 300 && nr < 50; i++) {
+      const a = hz() * Math.PI * 2, r = R0 + 8 + hz() * 150, x = Math.cos(a) * r, z = Math.sin(a) * r, k = 0.6 + Math.pow(hz(), 2) * 3.5;
+      if (distMur(x, z) < DT + 4) continue;
+      F.mat(mul3(sol, 0.8 + hz() * 0.35), 0, 0.08, 0); F.super(x, k * 0.3 - 0.3, z, k, k * 0.65, k * (0.6 + hz() * 0.6), 0.7, 0.6, 9, 5); nr++;
+    }
+    /* trois modules : habitats couchés, dôme, tunnels, hublots lumineux */
+    const blanc = [0.86, 0.87, 0.9];
+    for (const [a0, d] of [[0.55, 26], [2.5, 30], [4.15, 24]]) {
+      const [x, z] = place(a0, d), tx = -Math.sin(a0), tz = Math.cos(a0), ox = Math.cos(a0), oz = Math.sin(a0);
+      for (const sg of [-1, 1]) {
+        const cx = x + tx * sg * 11, cz = z + tz * sg * 11, r = 2.6;
+        F.mat(blanc, 0, 0.5, 0); F.cyl([cx - ox * 7, r, cz - oz * 7], [cx + ox * 7, r, cz + oz * 7], r, 14, true);
+        F.mat([0.35, 0.36, 0.42], 0, 0.6, 0); for (const k of [-4.5, 0, 4.5]) F.cyl([cx + ox * (k - 0.3), r, cz + oz * (k - 0.3)], [cx + ox * (k + 0.3), r, cz + oz * (k + 0.3)], r + 0.08, 14);
+        for (let k = -2; k <= 2; k++) { const q = [cx + ox * k * 2.2 - tx * sg * (r + 0.05), r + 0.6, cz + oz * k * 2.2 - tz * sg * (r + 0.05)]; F.mat([0.5, 0.95, 1], 0, 0.6, 1); F.super(q[0], q[1], q[2], 0.35, 0.35, 0.35, 1, 1, 6, 4); lueur(L, q[0], q[1], q[2], 0.9, [0.5, 0.9, 1], 0.4); }
+        F.mat([0.7, 0.72, 0.78], 0, 0.5, 0); F.cyl([x + tx * sg * 1.5, 1.4, z + tz * sg * 1.5], [cx - tx * sg * r, 1.4, cz - tz * sg * r], 1.1, 10);
+      }
+      F.mat([0.55, 0.75, 0.95], 0, 1.0, 0.22); F.super(x, 0, z, 5.5, 5, 5.5, 1, 1, 18, 8, 0, 1);
+      lueur(L, x, 2.5, z, 6, [0.55, 0.85, 1], 0.28);
+      // panneaux solaires tournés vers le soleil, derrière le module
+      const sn = nrm([soleil[0], Math.max(0.5, soleil[1]), soleil[2]]), e1 = nrm([-sn[2], 0, sn[0]]), e2 = [e1[1] * sn[2] - e1[2] * sn[1], e1[2] * sn[0] - e1[0] * sn[2], e1[0] * sn[1] - e1[1] * sn[0]];
+      for (let row = 0; row < 2; row++) for (let k = -2; k <= 2; k++) {
+        const c = [x + ox * (13 + row * 6) + tx * k * 5, 2.4, z + oz * (13 + row * 6) + tz * k * 5], q = (u, v) => [c[0] + e1[0] * u + e2[0] * v, c[1] + e1[1] * u + e2[1] * v, c[2] + e1[2] * u + e2[2] * v];
+        F.mat([0.5, 0.5, 0.55], 0, 0.5, 0); F.cyl([c[0], -0.3, c[2]], c, 0.1, 4);
+        F.mat([0.08, 0.13, 0.32], 0, 0.95, 0.04); F.quad(q(-2.2, -1.2), q(2.2, -1.2), q(2.2, 1.2), q(-2.2, 1.2), sn);
+        F.mat([0.3, 0.32, 0.38], 0, 0.6, 0); F.quad(q(-2.2, 1.2), q(2.2, 1.2), q(2.2, 1.35), q(-2.2, 1.35), sn);
+      }
+    }
+    /* grandes antennes paraboliques tournées vers la Terre */
+    for (const [a0, d, Rd] of [[5.35, 22, 7], [1.55, 40, 4.5], [3.3, 42, 4]]) {
+      const [x, z] = place(a0, d), hM = Rd * 1.3 + 2, c = [x, hM, z], ax = terre;
+      const u = nrm([-ax[2], 0, ax[0]]), v = [u[1] * ax[2] - u[2] * ax[1], u[2] * ax[0] - u[0] * ax[2], u[0] * ax[1] - u[1] * ax[0]], fo = Rd * 0.7;
+      F.mat([0.5, 0.51, 0.56], 0, 0.5, 0); F.cyl([x, -0.3, z], c, Rd * 0.12, 8, true, Rd * 0.07);
+      F.mat([0.9, 0.91, 0.94], 0, 0.6, 0);
+      F.surf(18, 5, (s, t) => {
+        const an = s * Math.PI * 2, rr = t * Rd, dep = rr * rr / (4 * fo), ca = Math.cos(an), sa = Math.sin(an);
+        const nx = ax[0] - (u[0] * ca + v[0] * sa) * rr / (2 * fo), ny = ax[1] - (u[1] * ca + v[1] * sa) * rr / (2 * fo), nz = ax[2] - (u[2] * ca + v[2] * sa) * rr / (2 * fo), l = Math.hypot(nx, ny, nz);
+        return [c[0] + (u[0] * ca + v[0] * sa) * rr + ax[0] * dep, c[1] + (u[1] * ca + v[1] * sa) * rr + ax[1] * dep, c[2] + (u[2] * ca + v[2] * sa) * rr + ax[2] * dep, nx / l, ny / l, nz / l];
+      });
+      // le dos de la parabole : une coque grise juste derrière, éclairée de son côté (sinon, vue de dos, c'est un disque pâle sans relief)
+      F.mat([0.5, 0.51, 0.55], 0, 0.5, 0);
+      F.surf(18, 5, (s, t) => {
+        const an = s * Math.PI * 2, rr = t * Rd * 0.995, dep = rr * rr / (4 * fo) - 0.12 - Rd * 0.05 * (1 - t), ca = Math.cos(an), sa = Math.sin(an);
+        const nx = ax[0] - (u[0] * ca + v[0] * sa) * rr / (2 * fo), ny = ax[1] - (u[1] * ca + v[1] * sa) * rr / (2 * fo), nz = ax[2] - (u[2] * ca + v[2] * sa) * rr / (2 * fo), l = -Math.hypot(nx, ny, nz);
+        return [c[0] + (u[0] * ca + v[0] * sa) * rr + ax[0] * dep, c[1] + (u[1] * ca + v[1] * sa) * rr + ax[1] * dep, c[2] + (u[2] * ca + v[2] * sa) * rr + ax[2] * dep, nx / l, ny / l, nz / l];
+      });
+      F.mat([0.4, 0.41, 0.46], 0, 0.6, 0); F.cyl(c, [c[0] + ax[0] * fo, c[1] + ax[1] * fo, c[2] + ax[2] * fo], Rd * 0.04, 5);
+      const pf = [c[0] + ax[0] * fo, c[1] + ax[1] * fo, c[2] + ax[2] * fo];
+      clignos.push({ x: pf[0], y: pf[1] + 0.3, z: pf[2], c: [1, 0.25, 0.2], s: 1.2, ph: a0 * 3 });
+    }
+    /* mâts radio à feux rouges clignotants */
+    for (const [a0, d] of [[1.0, 18], [3.75, 16], [5.9, 34]]) {
+      const [x, z] = place(a0, d), h = 30;
+      F.mat([0.6, 0.6, 0.65], 0, 0.5, 0); F.cyl([x, -0.3, z], [x, h, z], 0.35, 6, false, 0.15);
+      for (let k = 1; k < 4; k++) { F.mat([0.85, 0.3, 0.25], 0, 0.5, 0); F.cyl([x, h * k / 4 - 0.4, z], [x, h * k / 4 + 0.4, z], 0.36 - 0.05 * k, 6); }
+      clignos.push({ x, y: h + 0.3, z, c: [1, 0.2, 0.15], s: 2.4, ph: a0 });
+      clignos.push({ x, y: h * 0.5, z, c: [1, 0.2, 0.15], s: 1.6, ph: a0 + 1.5 });
+    }
+    /* un atterrisseur sur ses quatre pieds */
+    { const [x, z] = place(1.25, 22), y = 3.2;
+      F.mat([0.86, 0.64, 0.22], 0, 0.95, 0.05); F.boite(x, y, z, 2.2, 1.1, 2.2, 0.3);
+      F.mat([0.78, 0.79, 0.83], 0, 0.7, 0); F.boite(x, y + 2.1, z, 1.5, 1.0, 1.4, 0.3);
+      F.mat([0.1, 0.12, 0.2], 0, 1, 0.1); F.boite(x, y + 2.4, z, 1.52, 0.35, 0.6, 0.3);
+      F.mat([0.6, 0.6, 0.64], 0, 0.6, 0);
+      for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const c = Math.cos(0.3), s = Math.sin(0.3), lx = sx * 2 * c - sz * 2 * s, lz = sx * 2 * s + sz * 2 * c; F.cyl([x + lx, y, z + lz], [x + lx * 1.9, -0.25, z + lz * 1.9], 0.12, 5); F.super(x + lx * 1.9, -0.2, z + lz * 1.9, 0.6, 0.1, 0.6, 1, 1, 8, 3); }
+      clignos.push({ x, y: y + 3.3, z, c: [0.4, 1, 0.5], s: 1, ph: 2 });
+    }
+  }
+  function cratere(F, x, z, rc, sol) {
+    const w = rc * 0.55, hR = rc * 0.08, NU = 20;
+    F.mat(mul3(sol, 0.8), 0, 0.05, 0);
+    for (let i = 0; i < NU; i++) {
+      const a0 = i / NU * Math.PI * 2, a1 = (i + 1) / NU * Math.PI * 2, r = rc - w * 0.5;
+      F.v(x, -0.22, z, 0, 1, 0); F.v(x + Math.cos(a1) * r, -0.22, z + Math.sin(a1) * r, 0, 1, 0); F.v(x + Math.cos(a0) * r, -0.22, z + Math.sin(a0) * r, 0, 1, 0);
+    }
+    F.mat(sol, 0, 0.05, 0);
+    F.surf(NU, 4, (s, t) => {
+      const an = s * Math.PI * 2, rr = rc - w * 0.6 + t * w * 1.3, y = -0.3 + Math.sin(t * Math.PI) * hR + 0.08 * (1 - t);
+      const dd = Math.PI * Math.cos(t * Math.PI) * hR / (w * 1.3), l = Math.hypot(dd, 1);
+      return [x + Math.cos(an) * rr, y, z + Math.sin(an) * rr, -Math.cos(an) * dd / l, 1 / l, -Math.sin(an) * dd / l];
+    });
+  }
+  /* Canyon : falaises de roche rouge en strates tout autour (avec une échancrure), rochers, lanternes ; les mesas lointaines sont dans le ciel */
+  function decorCanyon(F, L, DT) {
+    graine = 41;
+    const R = T.roche, NA = 120, NL = 6, ring = [];
+    for (let i = 0; i < NA; i++) {
+      const a = i / NA * Math.PI * 2;
+      const r0 = rayonA(a, DT + 26) + 12 + 9 * bruitA(a, 1);
+      const creux = Math.pow(Math.max(0, Math.cos(a - 2.3)), 14) * 0.85 + Math.pow(Math.max(0, Math.cos(a - 5.2)), 18) * 0.6;
+      ring.push({ a, r0, h: Math.max(3, (36 + 14 * bruitA(a, 2)) * (1 - creux)) });
+    }
+    const grille = [];
+    const hj = [0, 0.2, 0.33, 0.5, 0.64, 0.82, 1];                            // hauteur des strates (fraction de la paroi)
+    for (let j = 0; j <= NL; j++) { const l = []; for (let i = 0; i < NA; i++) { const p = ring[i], r = p.r0 + j * 2.4 + (j > 0 && j < NL ? (hz() - 0.5) * 0.9 : 0) + (j % 2) * 0.8, y = p.h * hj[j] + (j > 0 && j < NL ? (hz() - 0.5) * 0.4 : 0); l.push([Math.cos(p.a) * r, y - 0.3 * (j === 0), Math.sin(p.a) * r]); } grille.push(l); }
+    // normales lissées aux sommets (paroi douce, strates franches) ; vers le terrain
+    const nrmG = (j, i) => {
+      const a = grille[j][(i + 1) % NA], b = grille[j][(i + NA - 1) % NA], c = grille[Math.min(NL, j + 1)][i], d = grille[Math.max(0, j - 1)][i];
+      const ux = a[0] - b[0], uy = a[1] - b[1], uz = a[2] - b[2], vx = c[0] - d[0], vy = c[1] - d[1], vz = c[2] - d[2];
+      return nrm([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]);
+    };
+    const NG = grille.map((l, j) => l.map((_, i) => nrmG(j, i)));
+    for (let j = 0; j < NL; j++) {
+      F.mat(R[j % R.length], 0, 0.1, 0);
+      for (let i = 0; i < NA; i++) {
+        const i2 = (i + 1) % NA, q = [[j, i], [j, i2], [j + 1, i2], [j, i], [j + 1, i2], [j + 1, i]];
+        for (const [jj, ii] of q) { const p = grille[jj][ii], n = NG[jj][ii]; F.v(p[0], p[1], p[2], n[0], n[1], n[2]); }
+      }
+    }
+    F.mat(mix3(R[4], [0.9, 0.7, 0.5], 0.15), 0, 0.05, 0);                         // le plateau, en haut
+    for (let i = 0; i < NA; i++) {
+      const p = grille[NL][i], q = grille[NL][(i + 1) % NA], a = ring[i].a, b = ring[(i + 1) % NA].a;
+      F.quad(p, q, [Math.cos(b) * 900, q[1], Math.sin(b) * 900], [Math.cos(a) * 900, p[1], Math.sin(a) * 900], [0, 1, 0]);
+    }
+    /* rochers éboulés au pied des falaises et entre les tribunes et la paroi */
+    for (let essai = 0, nR = 0; essai < 400 && nR < 60; essai++) {
+      const a = hz() * Math.PI * 2, d = DT + 6 + hz() * 30, r = rayonA(a, d), x = Math.cos(a) * r, z = Math.sin(a) * r, s = 0.8 + Math.pow(hz(), 2) * 4.5;
+      F.mat(mix3(R[Math.floor(hz() * R.length)], [0.3, 0.18, 0.12], 0.25), 0, 0.1, 0);
+      F.super(x, s * 0.35 - 0.3, z, s, s * 0.7, s * (0.7 + hz() * 0.5), 0.75, 0.6, 10, 6); nR++;
+    }
+    /* lanternes sur poteaux de bois entre les tribunes et la paroi */
+    const RA = A.rayon + DT + 9, nP = Math.round(2 * Math.PI * RA / 22);
+    for (let i = 0; i < nP; i++) {
+      const a = i / nP * Math.PI * 2, lx = Math.cos(a) * RA, lz = Math.sin(a) * RA;
+      F.mat([0.32, 0.2, 0.12], 0, 0.2, 0); F.cyl([lx, -0.3, lz], [lx, 4.5, lz], 0.14, 5);
+      F.mat([1, 0.6, 0.25], 0, 0.8, 1); F.super(lx, 4.6, lz, 0.3, 0.42, 0.3, 1, 1, 6, 4);
+      lueur(L, lx, 4.6, lz, 2.2, [1, 0.6, 0.25], 0.4);
+    }
   }
   function construireTextureSol(A, S) {
     const N = 2048, c = document.createElement('canvas'); c.width = N; c.height = N;
-    const x = c.getContext('2d'), k = N / (2 * S), E = EQ(), css = a => 'rgb(' + a.map(v => Math.round(v * 255)).join(',') + ')';
+    const x = c.getContext('2d'), k = N / (2 * S), E = EQ(), e2 = ECH, id = T.id;
+    const rgba = (a, al) => 'rgba(' + a.map(v => Math.round(v * 255)).join(',') + ',' + al + ')';
     x.setTransform(k, 0, 0, k, S * k, S * k);
-    x.fillStyle = '#1d3a1f'; x.fillRect(-S, -S, 2 * S, 2 * S);
+    const SOLS = { stade: ['#1d3a1f', '#244a26', '#3f8f3c'], glace: ['#a4b0be', '#b2bfcc', '#c6d0db'], lune: ['#5e5d59', '#676662', '#8e8d88'], canyon: ['#94643a', '#a87644', '#d3a066'] };
+    const [cDehors, cBut, cSol] = SOLS[id] || SOLS.stade;
+    x.fillStyle = cDehors; x.fillRect(-S, -S, 2 * S, 2 * S);
     const C = contour(A, 0, 16);
     const chemin = () => { x.beginPath(); C.forEach((p, i) => i ? x.lineTo(p.x, p.z) : x.moveTo(p.x, p.z)); x.closePath(); };
-    // fond des buts (herbe plus sombre)
+    const tache = (px, pz, r, coul) => { const g = x.createRadialGradient(px, pz, 0, px, pz, r); g.addColorStop(0, coul); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - r, pz - r, 2 * r, 2 * r); };
+    // fond des buts (un peu plus sombre)
     for (const b of A.buts) {
       const p = (u, w) => { const m = P.versMonde(b, u, w); return [m.x, m.z]; };
-      x.fillStyle = '#244a26'; x.beginPath(); [p(-b.GW, -0.2), p(b.GW, -0.2), p(b.GW, b.GD + 0.5), p(-b.GW, b.GD + 0.5)].forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.fill();
+      x.fillStyle = cBut; x.beginPath(); [p(-b.GW, -0.2), p(b.GW, -0.2), p(b.GW, b.GD + 0.5), p(-b.GW, b.GD + 0.5)].forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.fill();
     }
     x.save(); chemin(); x.clip();
-    x.fillStyle = '#3f8f3c'; x.fillRect(-S, -S, 2 * S, 2 * S);
-    // bandes de tonte : perpendiculaires à l'axe des buts (2 équipes), en anneaux (3 et 4 équipes)
-    if (A.nbEq === 2) { for (let i = -20; i < 20; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.06)'; x.fillRect(i * 4.6, -S, 4.6, 2 * S); } }
-    else { for (let r = 0; r < 40; r++) { x.fillStyle = r % 2 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.06)'; x.beginPath(); x.arc(0, 0, (r + 1) * 4.6, 0, 2 * Math.PI); if (r) x.arc(0, 0, r * 4.6, 0, 2 * Math.PI, true); x.fill(); } }
-    // taches d'herbe (variations douces)
+    x.fillStyle = cSol; x.fillRect(-S, -S, 2 * S, 2 * S);
     graine = 5;
-    for (let i = 0; i < 260; i++) { const px = (hz() - 0.5) * 2 * S, pz = (hz() - 0.5) * 2 * S, r = 1.5 + hz() * 5; const g = x.createRadialGradient(px, pz, 0, px, pz, r); g.addColorStop(0, hz() < 0.5 ? 'rgba(255,255,200,0.05)' : 'rgba(0,30,0,0.07)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - r, pz - r, 2 * r, 2 * r); }
-    // zones des équipes : devant chaque but, teintées
+    const alea = () => (hz() - 0.5) * 2 * S;
+    if (id === 'glace') {
+      // glace : voiles plus blancs ou bleutés, rayures des roues
+      for (let i = 0; i < 320; i++) tache(alea(), alea(), 3 + hz() * 14, hz() < 0.55 ? 'rgba(255,255,255,0.16)' : 'rgba(140,175,210,0.1)');
+      for (let i = 0; i < 300; i++) { x.strokeStyle = hz() < 0.6 ? 'rgba(255,255,255,0.4)' : 'rgba(120,150,185,0.16)'; x.lineWidth = 0.04 + hz() * 0.1; const r = 5 + hz() * 30, a = hz() * 6.28; x.beginPath(); x.arc(alea(), alea(), r, a, a + 0.25 + hz() * 0.8); x.stroke(); }
+    } else if (id === 'lune') {
+      // régolithe : poussière claire et sombre, cratères (bord éclairé du côté opposé au soleil, ombre du côté du soleil), cailloux
+      for (let i = 0; i < 600; i++) tache(alea(), alea(), 1 + hz() * 8, hz() < 0.5 ? 'rgba(255,255,250,0.06)' : 'rgba(0,0,0,0.09)');
+      const as = Math.atan2(T.L1[2], T.L1[0]);
+      for (let i = 0; i < 520; i++) {
+        const px = alea(), pz = alea(), r = 0.25 + Math.pow(hz(), 3) * 4.5, f = 0.6 + hz() * 0.6;
+        const g = x.createRadialGradient(px, pz, 0, px, pz, r); g.addColorStop(0, 'rgba(0,0,0,' + (0.12 * f) + ')'); g.addColorStop(0.8, 'rgba(0,0,0,' + (0.07 * f) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, pz, r, 0, 6.29); x.fill();
+        x.lineWidth = r * 0.1; x.strokeStyle = 'rgba(255,255,248,' + (0.13 * f) + ')'; x.beginPath(); x.arc(px, pz, r * 0.86, as + Math.PI - 1.1, as + Math.PI + 1.1); x.stroke();
+        x.strokeStyle = 'rgba(0,0,0,' + (0.1 * f) + ')'; x.beginPath(); x.arc(px, pz, r * 0.8, as - 1.0, as + 1.0); x.stroke();
+      }
+      x.fillStyle = 'rgba(40,40,40,0.25)'; for (let i = 0; i < 1800; i++) { x.beginPath(); x.arc(alea(), alea(), 0.04 + hz() * 0.12, 0, 6.29); x.fill(); }
+    } else if (id === 'canyon') {
+      // sable : taches, rides du vent, cailloux ; sol plus sombre au pied des piliers
+      for (let i = 0; i < 520; i++) tache(alea(), alea(), 2 + hz() * 12, hz() < 0.5 ? 'rgba(255,225,175,0.08)' : 'rgba(95,45,15,0.08)');
+      x.strokeStyle = 'rgba(110,60,25,0.12)'; x.lineWidth = 0.22;
+      for (let j = -S; j < S; j += 1.7) { x.beginPath(); for (let xx = -S; xx <= S; xx += 2) { const y = j + Math.sin(xx * 0.13 + j * 0.31) * 1.3 + Math.sin(xx * 0.47 + j) * 0.3; if (xx === -S) x.moveTo(xx, y); else x.lineTo(xx, y); } x.stroke(); }
+      x.fillStyle = 'rgba(80,40,15,0.3)'; for (let i = 0; i < 1500; i++) { x.beginPath(); x.arc(alea(), alea(), 0.05 + hz() * 0.14, 0, 6.29); x.fill(); }
+      for (const pl of A.piliers || []) tache(pl.x, pl.z, pl.r * 2.2, 'rgba(60,25,10,0.35)');
+    } else {
+      // pelouse : bandes de tonte perpendiculaires à l'axe des buts (2 équipes), en anneaux (3 et 4 équipes) ; taches d'herbe
+      const lb = 4.6 * e2;
+      if (A.nbEq === 2) { for (let i = -24; i < 24; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.06)'; x.fillRect(i * lb, -S, lb, 2 * S); } }
+      else { for (let r = 0; r < 30; r++) { x.fillStyle = r % 2 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.06)'; x.beginPath(); x.arc(0, 0, (r + 1) * lb, 0, 2 * Math.PI); if (r) x.arc(0, 0, r * lb, 0, 2 * Math.PI, true); x.fill(); } }
+      for (let i = 0; i < 520; i++) tache(alea(), alea(), (1.5 + hz() * 5) * 1.4, hz() < 0.5 ? 'rgba(255,255,200,0.05)' : 'rgba(0,30,0,0.07)');
+      for (const pl of A.piliers || []) tache(pl.x, pl.z, pl.r * 2.2, 'rgba(20,30,10,0.35)');
+    }
+    // zones des équipes : devant chaque but, teintées, avec leurs lignes
+    const lw = 0.3 * Math.sqrt(e2) * 1.15, blanc = id === 'glace' ? 'rgba(36,92,205,0.9)' : id === 'canyon' ? 'rgba(255,250,236,0.8)' : 'rgba(255,255,255,0.88)';
+    const teinte = id === 'glace' ? 0.26 : id === 'canyon' ? 0.3 : 0.34;
     for (const b of A.buts) {
-      const col = E[b.equipe], p = (u, w) => { const m = P.versMonde(b, u, w); return [m.x, m.z]; };
-      const g = x.createRadialGradient(b.x, b.z, 0, b.x, b.z, 20);
-      g.addColorStop(0, 'rgba(' + col.map(v => Math.round(v * 255)).join(',') + ',0.34)'); g.addColorStop(1, 'rgba(' + col.map(v => Math.round(v * 255)).join(',') + ',0)');
-      x.fillStyle = g; x.beginPath(); x.arc(b.x, b.z, 20, 0, 2 * Math.PI); x.fill();
-      x.strokeStyle = 'rgba(255,255,255,0.88)'; x.lineWidth = 0.28;
-      const BW = b.GW + 4.5, BD = 8;
+      const col = E[b.equipe], p = (u, w) => { const m = P.versMonde(b, u, w); return [m.x, m.z]; }, rz = 20 * e2;
+      const g = x.createRadialGradient(b.x, b.z, 0, b.x, b.z, rz);
+      g.addColorStop(0, rgba(col, teinte)); g.addColorStop(1, rgba(col, 0));
+      x.fillStyle = g; x.beginPath(); x.arc(b.x, b.z, rz, 0, 2 * Math.PI); x.fill();
+      x.strokeStyle = blanc; x.lineWidth = lw;
+      const BW = b.GW + 4.5 * e2, BD = 8 * e2;
       x.beginPath(); [p(-BW, 0), p(-BW, -BD), p(BW, -BD), p(BW, 0)].forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.stroke();
       const cpt = p(0, -BD), ang = Math.atan2(-b.nz, -b.nx);
-      x.beginPath(); x.arc(cpt[0], cpt[1], 4.2, ang - Math.PI / 2, ang + Math.PI / 2); x.stroke();
-      x.beginPath(); [p(-b.GW, 0), p(b.GW, 0)].forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.lineWidth = 0.34; x.stroke();
+      x.beginPath(); x.arc(cpt[0], cpt[1], 4.2 * e2, ang - Math.PI / 2, ang + Math.PI / 2); x.stroke();
+      x.strokeStyle = id === 'glace' ? 'rgba(205,40,55,0.9)' : blanc;
+      x.beginPath(); [p(-b.GW, 0), p(b.GW, 0)].forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.lineWidth = lw * 1.3; x.stroke();
     }
     // lignes : tour, centre, médiane ou rayons
-    x.strokeStyle = 'rgba(255,255,255,0.9)'; x.lineWidth = 0.3;
-    const C2 = contour(A, -0.9, 16); x.beginPath(); C2.forEach((p, i) => i ? x.lineTo(p.x, p.z) : x.moveTo(p.x, p.z)); x.closePath(); x.stroke();
-    x.beginPath(); x.arc(0, 0, 9, 0, 2 * Math.PI); x.stroke();
-    x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.arc(0, 0, 0.5, 0, 2 * Math.PI); x.fill();
-    if (A.nbEq === 2) { x.beginPath(); x.moveTo(0, -S); x.lineTo(0, S); x.stroke(); }
-    else {
+    x.strokeStyle = blanc; x.lineWidth = lw;
+    const C2 = contour(A, -0.9 * e2, 16); x.beginPath(); C2.forEach((p, i) => i ? x.lineTo(p.x, p.z) : x.moveTo(p.x, p.z)); x.closePath(); x.stroke();
+    const rc = 9 * e2;
+    x.beginPath(); x.arc(0, 0, rc, 0, 2 * Math.PI); x.stroke();
+    x.fillStyle = blanc; x.beginPath(); x.arc(0, 0, 0.5 * e2, 0, 2 * Math.PI); x.fill();
+    if (A.nbEq === 2) {
+      if (id === 'glace') { x.strokeStyle = 'rgba(205,40,55,0.88)'; x.lineWidth = lw * 2.6; }
+      x.beginPath(); x.moveTo(0, -S); x.lineTo(0, S); x.stroke();
+      x.strokeStyle = blanc; x.lineWidth = lw;
+    } else {
       // rayons du cercle central vers le milieu des côtés sans but (3 équipes) ou vers les coins (4 équipes)
       const cibles = [];
       if (A.nbEq === 3) A.cotes.forEach(c => { if (c.but < 0) cibles.push([(c.ax + c.bx) / 2, (c.az + c.bz) / 2]); });
       else A.pts.forEach(p => cibles.push(p));
-      for (const q of cibles) { const l = Math.hypot(q[0], q[1]); x.beginPath(); x.moveTo(q[0] / l * 9, q[1] / l * 9); x.lineTo(q[0], q[1]); x.stroke(); }
+      for (const q of cibles) { const l = Math.hypot(q[0], q[1]); x.beginPath(); x.moveTo(q[0] / l * rc, q[1] / l * rc); x.lineTo(q[0], q[1]); x.stroke(); }
     }
     // éclair au centre (l'emblème du jeu)
-    x.save(); x.rotate(A.nbEq === 2 ? 0 : -Math.PI / 2); x.scale(1.05, 1.05);
-    x.fillStyle = 'rgba(255,232,110,0.3)'; x.strokeStyle = 'rgba(255,255,255,0.6)'; x.lineWidth = 0.2; x.lineJoin = 'miter';
+    x.save(); x.rotate(A.nbEq === 2 ? 0 : -Math.PI / 2); x.scale(1.05 * e2, 1.05 * e2);
+    x.fillStyle = id === 'glace' ? 'rgba(255,200,40,0.45)' : 'rgba(255,232,110,0.3)'; x.strokeStyle = id === 'glace' ? 'rgba(36,92,205,0.7)' : 'rgba(255,255,255,0.6)'; x.lineWidth = 0.2; x.lineJoin = 'miter';
     x.beginPath(); [[-0.4, -6.4], [3.0, -6.4], [1.1, -1.3], [3.4, -1.3], [-2.4, 6.6], [-0.6, 1.1], [-3.0, 1.1]].forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fill(); x.stroke();
     x.restore();
     x.restore();
@@ -2590,6 +3125,61 @@ const RENDU = (function () {
     }
   }
 
+  /* ---------------------------------------------------------------- animé, à chaque image : neige, reflets sur la glace, feux clignotants */
+  function quadSol(B, x, y, z, ux, uz, vx, vz, c, a) {          // tache douce posée au sol, d'axes u et v (demi-longueurs)
+    pv(B, x - ux - vx, y, z - uz - vz, c[0], c[1], c[2], a, -1, -1, 0); pv(B, x + ux - vx, y, z + uz - vz, c[0], c[1], c[2], a, 1, -1, 0); pv(B, x + ux + vx, y, z + uz + vz, c[0], c[1], c[2], a, 1, 1, 0);
+    pv(B, x - ux - vx, y, z - uz - vz, c[0], c[1], c[2], a, -1, -1, 0); pv(B, x + ux + vx, y, z + uz + vz, c[0], c[1], c[2], a, 1, 1, 0); pv(B, x - ux + vx, y, z - uz + vz, c[0], c[1], c[2], a, -1, 1, 0);
+  }
+  function decorAnime(t) {
+    if (flocons) {                                              // flocons dans une boîte de 80 m autour de la caméra : ils tombent et dérivent
+      const W = 80, H = 34, n = flocons.length / 4;
+      for (let i = 0; i < n; i++) {
+        const o = i * 4, ph = flocons[o + 3];
+        let fx = flocons[o] + t * 0.7 + Math.sin(t * 0.9 + ph) * 0.8 - cam.x, fz = flocons[o + 2] + t * 0.3 + Math.cos(t * 0.7 + ph) * 0.8 - cam.z;
+        fx = ((fx % W) + W * 1.5) % W - W / 2; fz = ((fz % W) + W * 1.5) % W - W / 2;
+        const fy = (((flocons[o + 1] - t * (1.1 + (i % 3) * 0.25)) % H) + H) % H;
+        lueur(platA, cam.x + fx, fy, cam.z + fz, 0.09 + (i % 4) * 0.025, [1, 1, 1], 0.8);
+      }
+    }
+    if (T.reflets && cam.y > 0.2) {                             // reflet d'une lumière sur la glace : là où le rayon vers son image (sous la glace) traverse le sol
+      for (const r of reflets) {
+        const k = cam.y / (cam.y + r.y), px = cam.x + (r.x - cam.x) * k, pz = cam.z + (r.z - cam.z) * k;
+        if (distMur(px, pz) > -1.5) continue;
+        let dx = px - cam.x, dz = pz - cam.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
+        const g = Math.min(8, d / (cam.y + 1)), lg = r.s * (1 + 0.6 * g), la = r.s * 0.32;   // traînée étroite, d'autant plus longue qu'on regarde la glace de biais
+        quadSol(plat, px, 0.03, pz, dx * lg, dz * lg, -dz * la, dx * la, r.c, 0.16);
+      }
+    }
+    for (const c of clignos) if (Math.sin(t * 3 + c.ph) > 0.2) lueur(plat, c.x, c.y, c.z, c.s, c.c, 0.85);
+  }
+  /* ---------------------------------------------------------------- où marquer : au-dessus de chaque but cible, une colonne de lumière verte
+     qui pulse et des chevrons qui descendent vers le but ; l'embouchure soulignée, une nappe verte devant. Vert vif : aucune équipe ne l'a.
+     Additif et transparent : on voit le jeu au travers. */
+  const VERT = [0.22, 1, 0.3], VERT_C = [0.75, 1, 0.75];
+  function reperesCibles(cibles, t) {
+    if (!cibles || !cibles.length || !A || !P) return;
+    const pul = 0.5 + 0.5 * Math.sin(t * 5);
+    for (const ib of cibles) {
+      const b = A.buts[ib]; if (!b) continue;
+      const cx = b.x + b.nx * b.GD * 0.45, cz = b.z + b.nz * b.GD * 0.45, y0 = b.GH + 0.8, y1 = 50;
+      // colonne : halo large (additif) et cœur vert (mélangé : il reste vert même sur un ciel orange ou rose), qui s'effacent vers le haut
+      trait(plat, cx, y0, cz, cx, y1, cz, 4.6, VERT, 0.28 + 0.14 * pul, 0.02);
+      trait(platA, cx, y0, cz, cx, y1 * 0.85, cz, 1.1, VERT, 0.5 + 0.15 * pul, 0);
+      trait(plat, cx, y0, cz, cx, y1 * 0.75, cz, 0.3, VERT_C, 0.45 + 0.2 * pul, 0);
+      for (let k = 0; k < 4; k++) {                                                              // chevrons qui descendent
+        const p = (t * 0.55 + k / 4) % 1, y = y0 + 2 + (1 - p) * 28, al = Math.sin(p * Math.PI), w = 4.6, hh = 3.1;
+        for (const sg of [-1, 1]) {
+          const ax = cx + cam.rx * w * sg, az = cz + cam.rz * w * sg;
+          trait(platA, ax, y + hh, az, cx, y, cz, 0.75, VERT, 0.9 * al);
+          trait(plat, ax, y + hh, az, cx, y, cz, 0.2, VERT_C, 0.6 * al);
+        }
+      }
+      const q = (u, y) => { const m = P.versMonde(b, u, -0.35); return [m.x, y, m.z]; }, q0 = q(-b.GW, 0.05), q1 = q(-b.GW, b.GH), q2 = q(b.GW, b.GH), q3 = q(b.GW, 0.05);
+      for (const [m, n] of [[q0, q1], [q1, q2], [q2, q3]]) { trait(platA, m[0], m[1], m[2], n[0], n[1], n[2], 0.3, VERT, 0.45 + 0.3 * pul); trait(plat, m[0], m[1], m[2], n[0], n[1], n[2], 0.6, VERT, 0.15 + 0.15 * pul); }
+      quadSol(plat, b.x - b.nx * 6, 0.05, b.z - b.nz * 6, b.ux * (b.GW + 2), b.uz * (b.GW + 2), -b.nx * 6, -b.nz * 6, VERT, 0.1 + 0.08 * pul);
+    }
+  }
+
   /* ---------------------------------------------------------------- l'image */
   function tailles() {
     const dpr = Math.min(2, (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1));
@@ -2631,11 +3221,11 @@ const RENDU = (function () {
     gl.useProgram(pr.p);
     gl.uniformMatrix4fv(pr.u.uVP, false, VP);
     gl.uniform3f(pr.u.uCam, cam.x, cam.y, cam.z);
-    // éclairage du soir : projecteurs (chauds), lumière de remplissage bleutée, ciel violet, rebond de la pelouse
-    gl.uniform3f(pr.u.uL1, 0.36, 0.82, 0.44); gl.uniform3f(pr.u.uL1C, 1.05, 0.98, 0.9);
-    gl.uniform3f(pr.u.uL2, -0.55, 0.6, -0.58); gl.uniform3f(pr.u.uL2C, 0.32, 0.36, 0.55);
-    gl.uniform3f(pr.u.uHaut, 0.42, 0.38, 0.62); gl.uniform3f(pr.u.uBas, 0.16, 0.2, 0.15);
-    gl.uniform3f(pr.u.uBrumeC, 0.3, 0.17, 0.33); gl.uniform1f(pr.u.uBrume, 1 / (260 * 260));
+    // éclairage de la map : projecteurs ou soleil, lumière de remplissage, ciel et rebond du sol, brouillard (THEMES)
+    gl.uniform3fv(pr.u.uL1, T.L1); gl.uniform3fv(pr.u.uL1C, T.L1C);
+    gl.uniform3fv(pr.u.uL2, T.L2); gl.uniform3fv(pr.u.uL2C, T.L2C);
+    gl.uniform3fv(pr.u.uHaut, T.haut); gl.uniform3fv(pr.u.uBas, T.bas);
+    gl.uniform3fv(pr.u.uBrumeC, T.brumeC); gl.uniform1f(pr.u.uBrume, 1 / (T.brume * T.brume)); gl.uniform1f(pr.u.uGrain, T.grain);
     gl.uniform1f(pr.u.uT, tFrame); gl.uniform1f(pr.u.uFoule, foule);
     gl.uniform3fv(pr.u.uDirs, DIRS);
     if (pr === pLitO) { gl.uniformMatrix4fv(pr.u.uOVP, false, OVP); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texOmbre); gl.uniform1i(pr.u.uO, 1); gl.activeTexture(gl.TEXTURE0); }
@@ -2668,7 +3258,7 @@ const RENDU = (function () {
   function liePlat() {
     gl.useProgram(pPlat.p); gl.uniformMatrix4fv(pPlat.u.uVP, false, VP);
     gl.uniform3f(pPlat.u.uCR, cam.rx, cam.ry, cam.rz); gl.uniform3f(pPlat.u.uCU, cam.ux, cam.uy, cam.uz); gl.uniform3f(pPlat.u.uCam, cam.x, cam.y, cam.z);
-    gl.uniform1f(pPlat.u.uBrume, 1 / (300 * 300));
+    gl.uniform1f(pPlat.u.uBrume, 1 / (T.brume * T.brume * 1.3));
   }
   function dessinPlat(B, additif) {
     if (!B.n) return;
@@ -2742,7 +3332,7 @@ const RENDU = (function () {
     const C = sc.cam || { ex: 0, ey: 30, ez: -40, tx: 0, ty: 0, tz: 0, fov: 1 };
     const asp = largeur / hauteur; let fov = C.fov || 1.0;
     { const tMin = Math.tan(0.62); if (Math.tan(fov / 2) * asp < tMin) fov = Math.min(1.7, 2 * Math.atan(tMin / asp)); }   // fenêtre étroite : on garde assez de champ en largeur
-    perspective(PROJ, fov, asp, 0.3, 700); regarder(VUE, C.ex, C.ey, C.ez, C.tx, C.ty, C.tz); mul(VP, PROJ, VUE);
+    perspective(PROJ, fov, asp, 0.3, 1000); regarder(VUE, C.ex, C.ey, C.ez, C.tx, C.ty, C.tz); mul(VP, PROJ, VUE);
     cam.tany = Math.tan(fov / 2); cam.tanx = cam.tany * asp;
     // ballon : rotation accumulée (roulement)
     const B = sc.ballon;
@@ -2758,9 +3348,9 @@ const RENDU = (function () {
     // ----- ombres portées : voitures, ballon, cadres des buts, bobines
     const avecOmbres = riche && ombres && ombresPossibles;
     if (avecOmbres) {
-      const L = [0.36, 0.82, 0.44], Rr = rayonOmbre;
-      regarder(TMP, L[0] * 120, L[1] * 120, L[2] * 120, 0, 0, 0, true);
-      ortho(TMP2, -Rr, Rr, -Rr, Rr, 10, 260); mul(OVP, TMP2, TMP);
+      const L = T.L1, ob = ombreB;                               // la boîte couvre tout le terrain (boiteOmbre)
+      regarder(TMP, L[0] * 160, L[1] * 160, L[2] * 160, 0, 0, 0, true);
+      ortho(TMP2, ob[0], ob[1], ob[2], ob[3], ob[4], ob[5]); mul(OVP, TMP2, TMP);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbOmbre); gl.viewport(0, 0, TO, TO);
       gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);   // faces avant : le sol sous la voiture se compare au dessus de la caisse (pas de rayures)
@@ -2774,12 +3364,13 @@ const RENDU = (function () {
     // ----- la scène
     if (riche) { gl.bindFramebuffer(gl.FRAMEBUFFER, fbs.sc.f); } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, largeur, hauteur);
-    gl.clearColor(0.1, 0.06, 0.12, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clearColor(T.brumeC[0], T.brumeC[1], T.brumeC[2], 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     // ciel
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false);
     gl.useProgram(pCiel.p);
     gl.uniform3f(pCiel.u.uF, cam.fx, cam.fy, cam.fz); gl.uniform3f(pCiel.u.uR, cam.rx, cam.ry, cam.rz); gl.uniform3f(pCiel.u.uU, cam.ux, cam.uy, cam.uz);
     gl.uniform2f(pCiel.u.uTan, cam.tanx, cam.tany); gl.uniform1f(pCiel.u.uT, t);
+    gl.uniform1f(pCiel.u.uCiel, T.ciel); gl.uniform3fv(pCiel.u.uSol, T.L1); gl.uniform3fv(pCiel.u.uAstre, T.terre || [0, 1, 0]); gl.uniform3fv(pCiel.u.uBrumeC, T.brumeC);
     gl.bindBuffer(gl.ARRAY_BUFFER, vCiel); gl.enableVertexAttribArray(0); for (let i = 1; i < 5; i++) gl.disableVertexAttribArray(i);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
@@ -2793,7 +3384,7 @@ const RENDU = (function () {
     gl.uniformMatrix4fv(pr.u.uMod, false, ID);
     attribLit(stat.b); gl.drawArrays(gl.TRIANGLES, stat.nSol, stat.n - stat.nSol); tri += (stat.n - stat.nSol) / 3;
     // grande roue
-    if (roueGeante) {
+    if (roueGeante && T.id === 'stade') {
       const ang = t * 0.08, cxr = -(A.rayon + 95) * 0.7, czr = (A.rayon + 95) * 0.7, hr = 33;
       const ca = Math.cos(Math.PI / 4), sa = Math.sin(Math.PI / 4);
       // repère : axe de la roue tourné vers le centre du stade
@@ -2831,6 +3422,11 @@ const RENDU = (function () {
     gl.enable(gl.BLEND); gl.depthMask(false);
     liePlat();
     platA.n = 0; plat.n = 0;
+    // sans ombres portées : l'ombre des piliers est une tache allongée à l'opposé de la lumière
+    if (!avecOmbres && A.piliers && A.piliers.length) {
+      const L1 = T.L1, lh = Math.hypot(L1[0], L1[2]) || 1, dx = -L1[0] / lh, dz = -L1[2] / lh;
+      for (const pl of A.piliers) { const Ls = pl.h * lh / Math.max(0.2, L1[1]), m = Ls / 2 + pl.r; quadSol(platA, pl.x + dx * Ls / 2, 0.03, pl.z + dz * Ls / 2, dx * m, dz * m, -dz * pl.r * 1.15, dx * pl.r * 1.15, [0.12, 0.05, 0.03], 0.65); }
+    }
     // ombres rondes (voitures, ballon), sous-lumière d'équipe
     for (const v of voit) {
       const h = Math.max(0, v.y), k = 1 / (1 + h * 0.35);
@@ -2879,6 +3475,9 @@ const RENDU = (function () {
       lueur(plat, v.x - c * 1.14 + s * 0.53, v.y + 2.22, v.z - s * 1.14 - c * 0.53, 0.55, v.vide ? [1, 0.2, 0.15] : couleurBatt(b), v.vide ? (Math.sin(t * 9) > 0 ? 0.6 : 0.1) : 0.5);
       if (v.acc === 5) lueur(plat, v.x - c * 1.14 + s * 0.53, v.y + 2.42, v.z - s * 1.14 - c * 0.53, 1.0, hex(v.casque), 0.4);
     }
+    // la map : neige qui tombe, reflets des lumières sur la glace, feux qui clignotent ; repère des buts où marquer
+    decorAnime(t);
+    reperesCibles(sc.cibles, t);
     // éclairs des bobines (but), crépitement de temps en temps
     for (const a of arcs) {
       if (hz() < 0.55) {
@@ -2984,21 +3583,41 @@ if (typeof module !== 'undefined') module.exports = RENDU;
    Données sous v1/survolte/<salle>/ :
      etat    { ph: 'attente' | 'compte' | 'jeu', m (n° de partie), dl (heure du coup d'envoi prévu), t0 (heure du premier coup d'envoi),
                nbEq, D (durée en ms), rob (0/1 : robots pour compléter), bt (batterie en s), pe (voitures par équipe : taille du terrain),
-               fin { m, score, t, nbEq } }
+               c (la map de la partie : PHYS.CARTES), fin { m, score, t, nbEq, c, buts [ { p, e, q, b, t } ] } }
      places  { <id>: équipe }             une seule clé, changée par transaction (équipes équilibrées) ; effacée à la déconnexion
-     joueurs/<id> { p (prénom), c (apparence « casque.deco.acc »), enc (partie en cours, 0 sinon) }   effacé à la déconnexion
+     joueurs/<id> { p (prénom), c (apparence « casque.deco.acc »), enc (partie en cours, 0 sinon), v (map votée), vm (n° de partie au
+                  moment du vote : le vote compte pour la partie SUIVANTE, tant que vm === etat.m) }   effacé à la déconnexion
      pos/<id>     « t,x,y,z,θ,vx,vy,vz,drapeaux,batterie » (64 signes au plus, 3 à 10 fois par seconde) ; les robots : pos/_r<éq>_<n°>
      bal          { de (qui l'envoie), tch (dernier qui l'a touché), eq (son équipe), n (numéro), t (heure), s « x,y,z,vx,vy,vz » }
      jeu/<m>      { score: [ … ], k (n° du coup d'envoi), tk (heure où le jeu reprend), ec (temps de jeu écoulé à ce moment, ms),
-                    dernier { eq (but pris), par (équipe qui marque, −1 contre son camp), p (prénom du buteur), b (son identifiant), t } }
-     cfg          { nbEq (2/3), duree (s), batt (s), rob (0/1), bloque (0/1) }      réglages de la page prof
+                    dernier { eq (but pris), par (équipe qui marque, −1 contre son camp), p (prénom du buteur), b (son identifiant), t },
+                    buts [ { p (prénom, '' pour un robot), e (équipe qui marque, −1 contre son camp), q (but pris), b (identifiant), t (s de jeu) } ] }
+     cfg          { nbEq (2/3), duree (s), batt (s), rob (0/1), bloque (0/1), carte (−1 : vote des élèves ; sinon la map imposée) }
      stats/<jour>/<clé du prénom> { p, n (réponses), j (justes), s/<sorte>/{n, j}, b (buts), c (parties) }
      exclus/<id> 1
+   La map (sa demande du 18.12.2026 : « plusieurs maps », carte « Vote de la classe ») : chacun vote (joueurs/<id>.v) ; au coup d'envoi, la
+   map la plus votée (égalité : au hasard entre les premières ; aucun vote : la même qu'avant) ; le prof peut aussi en imposer une.
    Le même code tourne sur le fond « mémoire » (hors ligne, essais, « Jouer tout seul ») et sur Firebase. */
 const SALLE = (function () {
   'use strict';
-  const DELAIS = { attente: 15000, solo: 3000, entre: 30000, envoi: 4000, pauseBut: 6000, prolong: 90000 };
-  const CFG0 = { nbEq: 2, duree: 240, batt: 10, rob: 1, bloque: 0 };
+  /* pauseBut : après un but, le ballon revient au centre 3 s plus tard (sa demande du 18.12.2026 : « ne respawn pas les voitures ») */
+  const DELAIS = { attente: 15000, solo: 3000, entre: 30000, envoi: 4000, pauseBut: 3000, prolong: 90000 };
+  const CFG0 = { nbEq: 2, duree: 600, batt: 10, rob: 1, bloque: 0, carte: -1 };     // parties de 10 min (sa demande : « après 10 minutes, on voit le classement »)
+  const NB_CARTES = 4;
+  /* les votes pour la prochaine partie : nombre de voix par map (seuls comptent les votes faits depuis la dernière partie) */
+  function votes(joueurs, m) {
+    const n = new Array(NB_CARTES).fill(0);
+    for (const k of Object.keys(joueurs || {})) { const j = joueurs[k]; if (j && j.vm === m && j.v >= 0 && j.v < NB_CARTES) n[j.v | 0]++; }
+    return n;
+  }
+  function choisirCarte(joueurs, m, avant) {
+    const n = votes(joueurs, m), mx = Math.max.apply(null, n);
+    if (!mx) return avant >= 0 && avant < NB_CARTES ? avant : 0;
+    const l = []; for (let c = 0; c < NB_CARTES; c++) if (n[c] === mx) l.push(c);
+    return l[Math.floor(Math.random() * l.length)];
+  }
+  /* Firebase rend un tableau comme un objet { 0: …, 1: … } : la liste des buts, dans l'ordre */
+  const liste = v => !v ? [] : Array.isArray(v) ? v.filter(x => x) : Object.keys(v).sort((a, b) => a - b).map(k => v[k]).filter(x => x);
   const jour = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const cleNom = p => String(p || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 24) || 'x';
 
@@ -3077,7 +3696,9 @@ const SALLE = (function () {
       const poser = () => {
         if (!S.present || ferme) return;
         sur(db.onDisconnect(base + 'joueurs/' + id, 'remove')); sur(db.onDisconnect(base + 'pos/' + id, 'remove')); sur(db.onDisconnect(base + 'places/' + id, 'remove'));
-        sur(db.set(base + 'joueurs/' + id, { p: profil.p, c: profil.c, enc: S.enJeu ? S.etat.m : 0 }));
+        const j = { p: profil.p, c: profil.c, enc: S.enJeu ? S.etat.m : 0 };
+        if (profil.v >= 0 && profil.vm === S.etat.m) { j.v = profil.v; j.vm = profil.vm; }
+        sur(db.set(base + 'joueurs/' + id, j));
       };
       if (!S._co) { S._co = true; arrets.push(db.connected(ok => { if (ok) poser(); })); }
       poser();
@@ -3089,6 +3710,12 @@ const SALLE = (function () {
       sur(db.transaction(base + 'places', cur => { if (!cur || cur[id] == null) return undefined; delete cur[id]; return cur; }));
     };
     S.monEquipe = () => S.places[id] != null ? S.places[id] : -1;
+    /* voter pour la map de la prochaine partie */
+    S.voter = function (c) { if (!S.present || !profil) return; profil.v = c; profil.vm = S.etat.m || 0; sur(db.update(base + 'joueurs/' + id, { v: c, vm: profil.vm })); };
+    S.monVote = () => { const j = S.joueurs[id]; return j && j.vm === (S.etat.m || 0) && j.v >= 0 ? j.v : -1; };
+    S.votes = () => votes(S.joueurs, S.etat.m || 0);
+    /* la map de la prochaine partie si elle partait maintenant (imposée par le prof, sinon la plus votée ; égalité : la première) */
+    S.carteProchaine = () => { if (S.cfg.carte >= 0) return S.cfg.carte; const n = S.votes(), mx = Math.max.apply(null, n); return mx ? n.indexOf(mx) : (S.etat.c >= 0 ? S.etat.c : 0); };
 
     /* ---- choisir son équipe (transaction : deux élèves qui cliquent en même temps ne déséquilibrent pas les équipes) ---- */
     S.rejoindre = function (eq) {
@@ -3164,7 +3791,8 @@ const SALLE = (function () {
       sur(db.transaction(base + 'etat', cur => {
         if (!cur || cur.ph !== 'compte' || t < cur.dl) return undefined;
         if (!Object.keys(S.places).length) return { ph: 'attente', m: cur.m || 0, fin: cur.fin || null };
-        return { ph: 'jeu', m: (cur.m || 0) + 1, t0: t + D.envoi, nbEq: cfg.nbEq, D: cfg.duree * 1000, rob: cfg.rob ? 1 : 0, bt: cfg.batt, pe: parEquipe(S.places, cfg.nbEq, cfg.rob) };
+        const c = cfg.carte >= 0 && cfg.carte < NB_CARTES ? cfg.carte : choisirCarte(S.joueurs, cur.m || 0, cur.c);
+        return { ph: 'jeu', m: (cur.m || 0) + 1, t0: t + D.envoi, nbEq: cfg.nbEq, D: cfg.duree * 1000, rob: cfg.rob ? 1 : 0, bt: cfg.batt, pe: parEquipe(S.places, cfg.nbEq, cfg.rob), c };
       })).then(r => {
         libre();
         if (r && r.committed && r.value && r.value.ph === 'jeu') {
@@ -3176,11 +3804,11 @@ const SALLE = (function () {
       });
     }
     function finir() {
-      const m = S.etat.m, sc = (S.jeu && S.jeu.score) || [];
+      const m = S.etat.m, sc = (S.jeu && S.jeu.score) || [], buts = liste(S.jeu && S.jeu.buts);
       prise();
       sur(db.transaction(base + 'etat', cur => {
         if (!cur || cur.ph !== 'jeu' || cur.m !== m) return undefined;
-        return { ph: 'attente', m, fin: { m, score: sc, t: S.maintenant(), nbEq: cur.nbEq } };
+        return { ph: 'attente', m, c: cur.c || 0, fin: { m, score: sc, t: S.maintenant(), nbEq: cur.nbEq, c: cur.c || 0, buts } };
       })).then(libre);
     }
     S.arreter = function () { if (S.etat.ph === 'jeu') finir(); };   // page prof
@@ -3198,12 +3826,14 @@ const SALLE = (function () {
         if (!cur || cur.k !== k || t < cur.tk) return undefined;
         const sc = tab(cur.score, S.etat.nbEq);
         if (par >= 0) sc[par]++; else for (let e = 0; e < sc.length; e++) if (e !== eq) sc[e]++;
-        return { score: sc, k: k + 1, tk: t + D.pauseBut, ec, dernier: { eq, par, p: prenom || '', b: String(buteur || '').slice(0, 20), t } };
+        const b = String(buteur || '').slice(0, 20), buts = liste(cur.buts).slice(0, 199);
+        buts.push({ p: prenom || '', e: par, q: eq, b, t: Math.round(ec / 1000) });
+        return { score: sc, k: k + 1, tk: t + D.pauseBut, ec, dernier: { eq, par, p: prenom || '', b, t }, buts };
       })).then(r => {
         const ok = !!(r && r.committed);
         if (ok) {
-          sur(db.set(base + 'bal', { de: '', tch: '', eq: -1, n: Date.now() % 1e9, t: t + D.pauseBut - 3000, s: '0,' + (1.45 + 4) + ',0,0,0,0' }));
-          if (buteur && prenom && par >= 0 && buteur.charAt(0) !== '_') sur(db.update(base + 'stats/' + jour(t) + '/' + cleNom(prenom), { p: prenom, b: db.INC(1) }));
+          sur(db.set(base + 'bal', { de: '', tch: '', eq: -1, n: Date.now() % 1e9, t: t + D.pauseBut, s: '0,' + (1.45 + 6) + ',0,0,0,0' }));
+          if (buteur && prenom && par >= 0 && String(buteur).charAt(0) !== '_') sur(db.update(base + 'stats/' + jour(t) + '/' + cleNom(prenom), { p: prenom, b: db.INC(1) }));
         }
         return ok;
       }, e => { refus(e); return false; });
@@ -3225,7 +3855,7 @@ const SALLE = (function () {
     S.fermer = function () { ferme = true; for (const a of arrets) if (typeof a === 'function') a(); if (arretJeu) arretJeu(); if (statsArret) statsArret(); };
     return S;
   }
-  return { ouvrir, permises, compte, robots, parEquipe, jour, cleNom, DELAIS, CFG0 };
+  return { ouvrir, permises, compte, robots, parEquipe, jour, cleNom, votes, choisirCarte, liste, DELAIS, CFG0, NB_CARTES };
 })();
 if (typeof module !== 'undefined') module.exports = SALLE;
 
@@ -3569,7 +4199,7 @@ const JEU = (function () {
   const distants = {};                                           // les autres voitures (élèves et robots d'un autre hôte) : clé → { c (dessin), r (reçu), nom, look, eq, vu }
   const robots = {};                                             // mes robots (si je suis l'hôte) : clé → { c, ia, e }
   let ballon = P.ballon(), balN = -1, balT = 0, balDe = '', balTch = '', balEq = -1, balGel = false, dernierEnvoiBal = 0, moiProprio = false;
-  let kVu = -1, resetFait = -1, dernierScore = null, evts = [], tAnim = 0, finVue = -1, enJeuDepuis = 0;
+  let kVu = -1, resetFait = -1, dernierScore = null, evts = [], tAnim = 0, finVue = -1, enJeuDepuis = 0, proVu = -1;
   let q = null, qEtat = 'aucune', qT = 0, qFin = 0, qChoisi = -1, rng = null, derniereSorte = '', famillesRecentes = [];
   let stats = { justes: 0, total: 0, buts: 0, touches: 0 };
   const cam = { ex: 0, ey: 30, ez: -40, tx: 0, ty: 0, tz: 0, fov: 1.05, mode: 'ballon', neuf: true, dy: 0, ang: 0 };
@@ -3649,12 +4279,19 @@ const JEU = (function () {
     $('hud').hidden = id !== 'jeu';
     $('coin').hidden = false;
   }
+  /* Un jeu à plusieurs classes (« Survolté calculs », banque de questions de Pagaille calculs, QUESTIONS.CLASSES) : chacun choisit sa classe
+     en entrant, ses questions viennent des familles de sa classe (et de leur part) ; tous jouent ensemble. Sa demande du 18.12.2026 :
+     « fais aussi une version survolté (pas besoin de traductions) avec des calculs de base ». */
+  const CLASSES = QUESTIONS.CLASSES ? QUESTIONS.CLASSES.map(k => k.id) : null;
+  const classeValide = c => CLASSES && CLASSES.indexOf(String(c)) >= 0 ? String(c) : '';
   function accueil() {
     phase = 'accueil'; montrer('accueil');
     $('titre').textContent = CFG.nom.split(' ')[0]; $('sous-titre').textContent = CFG.sous || '';
     const memo = lireMemo();
-    if (!profil) profil = { p: '', casque: memo.casque || CASQUES[Math.floor(Math.random() * 9)], deco: memo.deco || 0, acc: memo.acc || 0 };
+    if (!profil) profil = { p: '', casque: memo.casque || CASQUES[Math.floor(Math.random() * 9)], deco: memo.deco || 0, acc: memo.acc || 0, classe: classeValide(memo.classe) };
     $('prenom').value = profil.p;
+    $('acc-classe').hidden = !CLASSES;
+    if (CLASSES) boutons($('c-classe'), CLASSES, CLASSES.indexOf(profil.classe), v => { profil.classe = CLASSES[v]; $('acc-erreur').textContent = ''; });
     pastilles($('c-casque'), CASQUES, profil.casque, v => { profil.casque = v; });
     boutons($('c-deco'), DECOS, profil.deco, v => { profil.deco = v; });
     boutons($('c-acc'), ACCS, profil.acc, v => { profil.acc = v; });
@@ -3676,8 +4313,9 @@ const JEU = (function () {
   function entrer() {
     const p = $('prenom').value.trim().replace(/\s+/g, ' ').slice(0, 12);
     if (!p) { $('acc-erreur').textContent = 'Écris ton prénom.'; return; }
+    if (CLASSES && !classeValide(profil.classe)) { $('acc-erreur').textContent = 'Choisis ta classe.'; return; }
     profil.p = p;
-    try { sessionStorage.setItem('survolte', JSON.stringify({ casque: profil.casque, deco: profil.deco, acc: profil.acc })); } catch (e) { /* rien */ }
+    try { sessionStorage.setItem('survolte', JSON.stringify({ casque: profil.casque, deco: profil.deco, acc: profil.acc, classe: profil.classe || '' })); } catch (e) { /* rien */ }
     if (S.present) S.apparence({ p, c: apparence() }); else S.entrer({ p, c: apparence() });
     salle();
   }
@@ -3723,7 +4361,32 @@ const JEU = (function () {
     $('seul').hidden = !(mon >= 0 && e.ph === 'compte' && Object.keys(S.places).length <= 1);
     $('seul').onclick = () => S.partirMaintenant();
     $('changer').onclick = () => { accueil(); };
-    $('salle-sous').textContent = horsLigne ? 'Hors ligne : tu joues avec des robots.' : (nbEq === 3 ? 'Trois équipes, trois buts.' : 'Deux équipes, deux buts.');
+    $('salle-sous').textContent = (horsLigne ? 'Hors ligne : tu joues avec des robots. ' : '') + (nbEq === 3 ? 'Trois équipes, trois buts.' : 'Deux équipes, deux buts.');
+    majVotes($('salle-votes'));
+    if (phase === 'fin') majVotes($('fin-votes'));
+  }
+  /* le vote de la map (sa carte « Vote de la classe ») : une carte par map, le nombre de voix ; on clique pour voter (on peut changer) */
+  function majVotes(box) {
+    if (!box) return;
+    const n = S.votes(), mien = S.monVote(), impose = S.cfg.carte >= 0, prochaine = S.carteProchaine(), enJeu = S.etat.ph === 'jeu';
+    if (box.children.length !== P.CARTES.length + 1) {
+      box.textContent = '';
+      const t = document.createElement('p'); t.className = 'v-titre'; box.appendChild(t);
+      P.CARTES.forEach((C, i) => {
+        const b = document.createElement('button'); b.className = 'carte c-' + C.id;
+        b.innerHTML = '<b></b><small></small><em></em>';
+        b.children[0].textContent = C.nom; b.children[1].textContent = C.desc;
+        b.onclick = () => { if (S.cfg.carte >= 0) return; S.voter(i); majVotes(box); };
+        box.appendChild(b);
+      });
+    }
+    box.children[0].textContent = impose ? 'L\'enseignant a choisi la map : ' + P.CARTES[S.cfg.carte].nom + '.' : enJeu || phase === 'fin' ? 'Vote pour la map de la prochaine partie (la plus votée gagne) :' : 'Vote pour la map de la partie (la plus votée gagne) :';
+    P.CARTES.forEach((C, i) => {
+      const b = box.children[i + 1];
+      b.classList.toggle('mienne', mien === i); b.classList.toggle('tete', !enJeu && prochaine === i && (impose || n[i] > 0));
+      b.disabled = impose && S.cfg.carte !== i; b.classList.toggle('imposee', impose && S.cfg.carte === i);
+      b.children[2].textContent = impose ? (S.cfg.carte === i ? 'Choisie' : '') : n[i] + (n[i] > 1 ? ' voix' : ' voix') + (mien === i ? ' · ton vote' : '');
+    });
   }
   function surPlaces() {
     const e = S.monEquipe();
@@ -3744,17 +4407,22 @@ const JEU = (function () {
   }
 
   /* ---------------------------------------------------------------- la partie */
-  function terrain(nbEq, nbJ) {
-    const par = Math.max(1, Math.ceil(nbJ / nbEq)), cle = nbEq + ':' + par;
+  function terrain(nbEq, nbJ, carte) {
+    const par = Math.max(1, Math.ceil(nbJ / nbEq)), c = carte >= 0 && carte < P.CARTES.length ? carte | 0 : 0, cle = nbEq + ':' + par + ':' + c;
     if (cle === Acle && A) return;
-    Acle = cle; A = P.arene(nbEq, par); RENDU.terrain(A);
+    Acle = cle; A = P.arene(nbEq, par, c); RENDU.terrain(A);
+  }
+  /* derrière les écrans (accueil, salle, fin) : la map de la partie en cours, sinon celle qui gagne le vote */
+  function terrainDuFond() {
+    const e = S.etat, enJeu = e.ph === 'jeu';
+    terrain(enJeu ? e.nbEq : S.cfg.nbEq || 2, enJeu ? (e.pe || 2) * e.nbEq : 6, enJeu ? e.c : S.carteProchaine());
   }
   function entrerPartie() {
     if (phase === 'jeu') return;
     phase = 'jeu'; montrer('jeu');
     const e = S.etat;
     monEq = S.monEquipe();
-    terrain(e.nbEq, (e.pe || SALLE.parEquipe(S.places, e.nbEq, e.rob)) * e.nbEq);
+    terrain(e.nbEq, (e.pe || SALLE.parEquipe(S.places, e.nbEq, e.rob)) * e.nbEq, e.c);
     moi = P.voiture(monEq, 0); moi.batt = e.bt || 10;
     S.entrerEnJeu(); enJeuDepuis = performance.now();
     stats = { justes: 0, total: 0, buts: 0, touches: 0 };
@@ -3781,10 +4449,32 @@ const JEU = (function () {
     const sc = f.score || [], nbEq = f.nbEq || sc.length || 2, mx = Math.max.apply(null, sc.concat([0])), gagn = sc.map((s, i) => s === mx ? i : -1).filter(i => i >= 0);
     $('fin-titre').textContent = gagn.length === 1 ? 'Victoire des ' + P.EQUIPES[gagn[0]].nom + ' !' : 'Égalité !';
     $('fin-titre').style.color = gagn.length === 1 ? P.EQUIPES[gagn[0]].couleur : '#ffd84a';
+    // le classement des équipes (sa demande : « après 10 minutes, on voit le classement avec qui a marqué les buts »)
     const box = $('fin-score'); box.textContent = '';
-    for (let i = 0; i < nbEq; i++) { const s = document.createElement('span'); s.style.background = P.EQUIPES[i].couleur; s.textContent = P.EQUIPES[i].nom + ' ' + (sc[i] || 0); box.appendChild(s); }
+    const ordre = sc.map((s, i) => i).slice(0, nbEq).sort((a, b) => (sc[b] || 0) - (sc[a] || 0));
+    ordre.forEach(i => {
+      const rang = 1 + ordre.filter(x => (sc[x] || 0) > (sc[i] || 0)).length, s = document.createElement('span');
+      s.style.background = P.EQUIPES[i].couleur; s.textContent = rang + (rang === 1 ? 'er' : 'e') + ' · ' + P.EQUIPES[i].nom + ' : ' + (sc[i] || 0) + ((sc[i] || 0) > 1 ? ' buts' : ' but'); box.appendChild(s);
+    });
+    // qui a marqué : les buteurs, du plus de buts au moins (robots à part) ; les buts contre son camp à la fin
+    const lb = SALLE.liste(f.buts), tab = $('fin-buteurs'); tab.textContent = '';
+    const par = {}; let csc = [];
+    for (const b of lb) {
+      if (b.e < 0) { csc.push(b); continue; }
+      const cle = b.b && b.b.charAt(0) !== '_' ? 'j' + b.b : 'r' + b.e, nom = b.b && b.b.charAt(0) !== '_' ? (b.p || '?') : 'Robots des ' + P.EQUIPES[b.e].nom;
+      par[cle] = par[cle] || { nom, e: b.e, n: 0, robot: cle.charAt(0) === 'r', moi: b.b === monId }; par[cle].n++;
+    }
+    const lignes = Object.values(par).sort((a, b) => (a.robot - b.robot) || (b.n - a.n) || a.nom.localeCompare(b.nom));
+    $('fin-titre-buts').textContent = lb.length ? 'Qui a marqué' : 'Aucun but pendant cette partie.';
+    for (const l of lignes) {
+      const tr = document.createElement('tr'), t1 = document.createElement('td'), t2 = document.createElement('td'), pas = document.createElement('i');
+      pas.style.background = P.EQUIPES[l.e].couleur; t1.appendChild(pas); t1.appendChild(document.createTextNode(l.nom)); if (l.moi) tr.className = 'moi';
+      t2.textContent = l.n + (l.n > 1 ? ' buts' : ' but'); tr.appendChild(t1); tr.appendChild(t2); tab.appendChild(tr);
+    }
+    for (const b of csc) { const tr = document.createElement('tr'), t1 = document.createElement('td'), t2 = document.createElement('td'); t1.textContent = (b.p || 'Un robot') + ' : contre son camp'; t2.textContent = '1 but'; tr.className = 'csc'; tr.appendChild(t1); tr.appendChild(t2); tab.appendChild(tr); }
     $('fin-moi').textContent = `Tes questions : ${stats.justes} juste${stats.justes > 1 ? 's' : ''} sur ${stats.total}` + (stats.buts ? ` · ${stats.buts} but${stats.buts > 1 ? 's' : ''}` : '') + ` · ${stats.touches} touche${stats.touches > 1 ? 's' : ''} de ballon`;
     $('fin-changer').onclick = () => { salle(); };
+    $('fin-votes').textContent = '';
     majSalle();
   }
   /* ma place au coup d'envoi : les élèves de mon équipe (rangés par identifiant), puis les robots */
@@ -3844,7 +4534,8 @@ const JEU = (function () {
   function encoder(c, t) {
     const f = (c.sol ? 1 : 0) | (c.turbo ? 2 : 0) | (c.tB < 1 ? 4 : 0) | (c.batt <= 0 ? 8 : 0) | (c.charge < 1 ? 16 : 0) | (((c.dirB || 0) + 1) & 3) << 5 | (c.dir > 0.3 ? 1 : c.dir < -0.3 ? 2 : 0) << 7;
     const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
-    return [Math.round(t) % 1e8, r2(c.x), r2(c.y), r2(c.z), r2(c.th), r1(c.vx), r1(c.vy), r1(c.vz), f, Math.round(Math.max(0, Math.min(S.etat.bt || 10, c.batt)))].join(',');
+    let th = c.th % (2 * Math.PI); if (th > Math.PI) th -= 2 * Math.PI; if (th <= -Math.PI) th += 2 * Math.PI;
+    return [Math.round(t) % 1e8, r1(c.x), r2(c.y), r1(c.z), r2(th), r1(c.vx), r1(c.vy), r1(c.vz), f, Math.round(Math.max(0, Math.min(S.etat.bt || 10, c.batt)))].join(',');
   }
   /* les voitures des autres : là où elles devraient être maintenant (dernière position + vitesse), lissé */
   function avancerDistants(dt, t) {
@@ -3857,7 +4548,7 @@ const JEU = (function () {
       if (j) { d.nom = j.p; d.look = lireApparence(j.c); d.c.eq = S.places[k] != null ? S.places[k] : d.c.eq; }
       const age = Math.max(0, Math.min(0.35, (t - d.r.t) / 1000));
       const px = d.r.x + d.r.vx * age, pz = d.r.z + d.r.vz * age;
-      let py = d.r.y + d.r.vy * age - (d.r.fl & 1 ? 0 : 0.5 * P.G * age * age); if (py < 0) py = 0;
+      let py = d.r.y + d.r.vy * age - (d.r.fl & 1 ? 0 : 0.5 * ((A && A.G) || P.G) * age * age); if (py < 0) py = 0;
       const c = d.c, e = Math.hypot(px - c.x, pz - c.z);
       const k1 = e > 8 ? 1 : Math.min(1, dt * 12);
       c.x += (px - c.x) * k1; c.z += (pz - c.z) * k1; c.y += (py - c.y) * k1;
@@ -3906,7 +4597,7 @@ const JEU = (function () {
     if (dernierScore && j.k > kVu && kVu >= 0 && j.dernier) {
       const d = j.dernier, b = A.buts[d.eq] || A.buts[0];
       evts.push({ ty: 'but', eq: d.eq, x: b.x, y: 2, z: b.z, par: d.par });
-      const qui = d.par >= 0 ? (d.p ? d.p + ' marque pour les ' + P.EQUIPES[d.par].nom + ' !' : 'But des ' + P.EQUIPES[d.par].nom + ' !') : 'Contre son camp !';
+      const qui = d.par >= 0 ? (d.p ? d.p + ' marque pour les ' + P.EQUIPES[d.par].nom + ' !' : 'But des ' + P.EQUIPES[d.par].nom + ' !') : 'Contre son camp' + (d.p ? ' (' + d.p + ')' : '') + ' !';
       centre(qui, d.par >= 0 ? P.EQUIPES[d.par].couleur : '#ffffff', 3000);
       if (moi && d.b === monId && d.par >= 0) stats.buts++;
       balGel = true;
@@ -3917,12 +4608,16 @@ const JEU = (function () {
     const e = S.etat, j = S.jeu;
     if (!moi || e.ph !== 'jeu' || !j || !A) return;
     const regl = { batterie: e.bt || 10, conso: 1, consoTurbo: 3 };
-    const arret = t < j.tk;                                       // fête du but, compte à rebours
-    // remise en place pour le coup d'envoi : 3 s avant la reprise
-    if (j.k !== resetFait && t >= j.tk - 3000) {
-      resetFait = j.k; placerMoi(); moi.batt = Math.max(moi.batt, 0);
-      for (const k of Object.keys(robots)) { const r = robots[k]; const l = membres(r.e); P.placer(r.c, P.depart(A, r.e, Math.max(0, l.indexOf(k)))); }
-      ballon = P.ballon(); balGel = false;
+    /* Début de partie : les voitures à leur place, « 3, 2, 1, Partez ! ». Après un but (sa demande du 18.12.2026) : on continue de
+       rouler, le ballon reste dans le filet, et 3 s plus tard il revient au milieu du terrain ; les voitures ne sont pas replacées. */
+    const premier = j.k === 0, arret = premier && t < j.tk, attenteBallon = !premier && t < j.tk;
+    if (j.k !== resetFait && t >= (premier ? j.tk - 3000 : j.tk)) {
+      resetFait = j.k;
+      if (premier) {
+        placerMoi(); moi.batt = Math.max(moi.batt, 0);
+        for (const k of Object.keys(robots)) { const r = robots[k]; const l = membres(r.e); P.placer(r.c, P.depart(A, r.e, Math.max(0, l.indexOf(k)))); }
+      }
+      ballon = P.ballon(); balGel = false; balEq = -1; balTch = ''; balDe = ''; moiProprio = false;
     }
     const ent = arret ? { av: 0, dir: 0, saut: false, turbo: false } : entrees();
     const avant = moi.batt;
@@ -3946,7 +4641,7 @@ const JEU = (function () {
       for (const d of Object.values(distants)) P.chocVoitures(rl[i].c, d.c, false);
       P.chocVoitures(rl[i].c, moi, false);
     }
-    if (arret) return;
+    if (arret || attenteBallon) return;
     // ballon
     if (!balGel) {
       const g = P.pasBallon(A, ballon, DT);
@@ -3954,7 +4649,7 @@ const JEU = (function () {
         balGel = true;
         if (autoriteBallon()) {
           const par = balEq >= 0 && balEq !== g ? balEq : -1;
-          const prenom = par >= 0 ? (balTch === monId ? profil.p : (S.joueurs[balTch] && S.joueurs[balTch].p) || '') : '';
+          const prenom = balTch === monId ? profil.p : (S.joueurs[balTch] && S.joueurs[balTch].p) || '';
           S.but(j.k, g, par, balTch, prenom);
         }
       }
@@ -4025,16 +4720,29 @@ const JEU = (function () {
 
   /* ---------------------------------------------------------------- questions */
   const SORTES = QUESTIONS.SORTES;
+  /* une banque à une classe : tirage selon les poids, jamais deux fois la même sorte, jamais trois fois la même famille de suite ;
+     une banque à plusieurs classes : les familles de ma classe, chacune avec sa part (1052 : priorités 70 %, calcul mental 30 % ;
+     1051 : livrets 70 %, écrire les nombres 15 %, comparer 15 %), jamais deux fois la même sorte, une petite famille jamais deux fois de suite */
+  function sortesPossibles() {
+    if (!CLASSES) return SORTES.filter(s => s.id !== derniereSorte && !(famillesRecentes.length >= 2 && famillesRecentes[0] === s.famille && famillesRecentes[1] === s.famille)).map(s => [s, s.poids]);
+    const K = QUESTIONS.CLASSES.find(k => k.id === profil.classe) || QUESTIONS.CLASSES[0], l = [];
+    for (const [f, part] of K.part) {
+      const fam = SORTES.filter(s => s.famille === f); let tot = 0; for (const s of fam) tot += s.poids;
+      if (part < 0.5 && famillesRecentes[0] === f) continue;
+      for (const s of fam) if (s.id !== derniereSorte) l.push([s, part * s.poids / tot]);
+    }
+    return l;
+  }
   function tirerSorte() {
-    let tot = 0; const l = SORTES.filter(s => s.id !== derniereSorte && !(famillesRecentes.length >= 2 && famillesRecentes[0] === s.famille && famillesRecentes[1] === s.famille));
-    for (const s of l) tot += s.poids;
-    let x = rng() * tot; for (const s of l) { if (x < s.poids) return s; x -= s.poids; }
-    return l[l.length - 1];
+    const l = sortesPossibles(); let tot = 0;
+    for (const [, p] of l) tot += p;
+    let x = rng() * tot; for (const [s, p] of l) { if (x < p) return s; x -= p; }
+    return l[l.length - 1][0];
   }
   function nouvelleQuestion() {
     const s = tirerSorte();
     derniereSorte = s.id; famillesRecentes.unshift(s.famille); famillesRecentes.length = Math.min(famillesRecentes.length, 2);
-    try { q = QUESTIONS.faire(s.id, rng); } catch (e) { q = QUESTIONS.faire('pq-fois', rng); }
+    try { q = QUESTIONS.faire(s.id, rng); } catch (e) { q = QUESTIONS.faire(SORTES[0].id, rng); }
     qEtat = 'ouverte'; qT = performance.now(); qChoisi = -1;
     afficherQuestion();
   }
@@ -4109,25 +4817,39 @@ const JEU = (function () {
   function camera(dt) {
     let ex, ey, ez, tx, ty, tz;
     if (moi && A) {
+      /* Sa remarque du 18.12.2026 : « quand on touche quelque chose ça a tendance à bouger brusquement la caméra ». Donc rien ne bascule
+         d'un coup : le regard passe en douceur de l'avant de la voiture au ballon selon sa distance (avant : bascule à 3,5 m, juste au
+         moment où l'on touche le ballon), il tourne au plus d'environ 2,6 rad/s, et l'esquive des murs (angle, recul) se fait en fondu. */
       const c = moi, fx = Math.cos(c.th), fz = Math.sin(c.th);
       const bx = ballon.x - c.x, bz = ballon.z - c.z, bd = Math.hypot(bx, bz);
-      let ux = fx, uz = fz, recul = 9.5, h = 3.8;
-      if (cam.mode === 'ballon' && bd > 3.5) {
-        ux = bx / bd; uz = bz / bd; recul = 10; h = 4 + Math.min(1, Math.max(0, (ballon.y - 3) / 12)) * 2;
-        tx = c.x + ux * Math.min(bd, 14); tz = c.z + uz * Math.min(bd, 14); ty = 1.2 + Math.min(ballon.y, 12) * 0.45;
-      } else { tx = c.x + fx * 6; tz = c.z + fz * 6; ty = c.y + 1.4; }
+      const lim = (x, a, b) => x < a ? a : x > b ? b : x, ang = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+      const wb = cam.mode === 'ballon' ? lim((bd - 3) / 9, 0, 1) : 0;            // 0 : regarder devant la voiture ; 1 : vers le ballon
+      let wx = fx, wz = fz;
+      if (wb > 0) { wx = fx * (1 - wb) + bx / bd * wb; wz = fz * (1 - wb) + bz / bd * wb; }
+      const wl = Math.hypot(wx, wz); if (wl < 0.25) { wx = fx; wz = fz; } else { wx /= wl; wz /= wl; }
+      const yawV = Math.atan2(wz, wx);
+      if (cam.neuf || cam.yaw == null) cam.yaw = yawV;
+      else { const da = ang(yawV - cam.yaw), m = 2.6 * dt; cam.yaw = ang(cam.yaw + lim(da * Math.min(1, dt * 5), -m, m)); }
+      const ux = Math.cos(cam.yaw), uz = Math.sin(cam.yaw);
+      const recul = 9.5 + 0.5 * wb, h = 3.8 + wb * (0.2 + lim((ballon.y - 3) / 12, 0, 1) * 2);
+      const loin = 6 + (Math.min(bd, 14) - 6) * wb;
+      tx = c.x + ux * loin; tz = c.z + uz * loin; ty = (c.y + 1.4) * (1 - wb) + (1.2 + Math.min(ballon.y, 12) * 0.45) * wb;
       // l'œil reste dans le stade : contre un mur, il tourne autour de la voiture (on la voit de côté), se rapproche et monte ; jamais à travers un mur
       const essai = a => { const ca = Math.cos(a), sa = Math.sin(a), vx = -(ux * ca - uz * sa), vz = -(ux * sa + uz * ca); let d = recul; while (d > 1 && P.bord(A, c.x + vx * d, c.z + vz * d, 1.5)) d -= 0.5; return { a, vx, vz, d }; };
       let r = essai(0);                                           // derrière la voiture si on peut ; sinon le côté choisi la dernière fois (pas de va-et-vient)
       if (r.d < 7 && cam.ang) { const e2 = essai(cam.ang); if (e2.d >= 7) r = e2; }
       if (r.d < 7) for (const a of [0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) { const e2 = essai(a); if (e2.d > r.d + 0.5) r = e2; if (r.d >= 8) break; }
       cam.ang = r.a;
-      ex = c.x + r.vx * r.d; ez = c.z + r.vz * r.d; ey = c.y + h + (recul - r.d) * 0.5;
+      if (cam.neuf || cam.angS == null) { cam.angS = r.a; cam.dS = r.d; }
+      else { cam.angS += (r.a - cam.angS) * Math.min(1, dt * 2.5); cam.dS += (r.d - cam.dS) * Math.min(1, dt * (r.d < cam.dS ? 5 : 1.8)); }
+      const ca = Math.cos(cam.angS), sa = Math.sin(cam.angS), vx = -(ux * ca - uz * sa), vz = -(ux * sa + uz * ca);
+      ex = c.x + vx * cam.dS; ez = c.z + vz * cam.dS; ey = c.y + h + (recul - cam.dS) * 0.5;
       const k = P.bord(A, ex, ez, 1.2); if (k) { ex += k.nx * k.p; ez += k.nz * k.p; }
-      // la voiture hors du cadre (dans un but, contre un mur) : on la regarde, elle
+      // la voiture sort du cadre (dans un but, contre un mur) : on se tourne vers elle, en fondu
       const ax = c.x - ex, ay = c.y + 0.6 - ey, az = c.z - ez, bx2 = tx - ex, by2 = ty - ey, bz2 = tz - ez;
       const cosv = (ax * bx2 + ay * by2 + az * bz2) / (Math.hypot(ax, ay, az) * Math.hypot(bx2, by2, bz2) || 1);
-      if (cosv < 0.9) { tx = c.x; ty = c.y + 1; tz = c.z; }
+      const fv = lim((0.93 - cosv) / 0.12, 0, 1);
+      tx += (c.x - tx) * fv; ty += (c.y + 1 - ty) * fv; tz += (c.z - tz) * fv;
       ty += cam.dy;                                               // on regarde un peu plus bas si la question cache la voiture (petits écrans)
     } else if (A && spectateur && S.etat.ph === 'jeu') {           // page prof : vue de la tribune, qui suit le ballon
       const R = A.rayon; ex = ballon.x * 0.55; ez = R * 0.98; ey = R * 0.62; tx = ballon.x * 0.8; ty = 0; tz = ballon.z * 0.45;
@@ -4135,7 +4857,7 @@ const JEU = (function () {
       const a = performance.now() / 1000 * 0.06, R = A.rayon;
       ex = Math.cos(a) * R * 0.95; ez = Math.sin(a) * R * 0.95; ey = R * 0.55; tx = 0; ty = 0; tz = 0;
     } else { ex = 0; ey = 40; ez = -60; tx = 0; ty = 0; tz = 0; }
-    const kk = cam.neuf ? 1 : Math.min(1, dt * 7), kt = cam.neuf ? 1 : Math.min(1, dt * 9);
+    const kk = cam.neuf ? 1 : Math.min(1, dt * 7), kt = cam.neuf ? 1 : Math.min(1, dt * 7);
     cam.ex += (ex - cam.ex) * kk; cam.ey += (ey - cam.ey) * kk; cam.ez += (ez - cam.ez) * kk;
     cam.tx += (tx - cam.tx) * kt; cam.ty += (ty - cam.ty) * kt; cam.tz += (tz - cam.tz) * kt;
     cam.neuf = false;
@@ -4156,7 +4878,7 @@ const JEU = (function () {
       if (profil) v.push(dessin(vit, profil, '', true));
     }
     const e = evts; evts = [];
-    return { t: tAnim, cam: camera(dt), voitures: v, ballon: { x: ballon.x, y: ballon.y, z: ballon.z, vx: ballon.vx, vy: ballon.vy, vz: ballon.vz }, dernier: balEq, evts: e };
+    return { t: tAnim, cam: camera(dt), voitures: v, ballon: { x: ballon.x, y: ballon.y, z: ballon.z, vx: ballon.vx, vy: ballon.vy, vz: ballon.vz }, dernier: balEq, evts: e, cibles: phase === 'jeu' ? cibles() : [] };
   }
 
   /* ---------------------------------------------------------------- HUD */
@@ -4169,10 +4891,14 @@ const JEU = (function () {
     let n = 0; for (const el of box.children) { if (el.classList.contains('sc')) { el.textContent = sc[n] || 0; el.classList.toggle('mienne', n === monEq); n++; } }
     const ec = S.ecoule(t), reste = Math.max(0, e.D - ec), pro = S.prolongation(t);
     $('h-chrono').textContent = pro ? 'Prolongation' : Math.floor(reste / 60000) + ':' + String(Math.floor(reste / 1000) % 60).padStart(2, '0');
-    // compte à rebours du coup d'envoi
-    if (t < j.tk && t >= j.tk - 3000) centre(String(Math.ceil((j.tk - t) / 1000)), '#ffffff', 400);
-    else if (t >= j.tk && t < j.tk + 700 && ($('h-centre').dataset.go !== String(j.k))) { $('h-centre').dataset.go = String(j.k); centre(pro ? 'Le prochain but gagne !' : 'Partez !', '#ffd84a', 900); }
-    if (!moi) { carte(); return; }
+    // compte à rebours du coup d'envoi (début de partie) ; après un but, le ballon revient au centre
+    if (j.k === 0 && t < j.tk && t >= j.tk - 3000) centre(String(Math.ceil((j.tk - t) / 1000)), '#ffffff', 400);
+    else if (t >= j.tk && t < j.tk + 700 && ($('h-centre').dataset.go !== e.m + ':' + j.k)) {
+      $('h-centre').dataset.go = e.m + ':' + j.k;
+      if (j.k === 0) centre('Partez !', '#ffd84a', 900); else centre('Le ballon revient au centre !', '#ffd84a', 1200, true);
+    }
+    if (pro && proVu !== e.m) { proVu = e.m; centre('Prolongation : le prochain but gagne !', '#ffd84a', 2500, true); }
+    if (!moi) { carte(); $('h-viser').hidden = true; reperes(); return; }
     // la voiture reste au-dessus de la question (sinon on ne la voit pas sur un petit écran)
     const qr = $('h-q').getBoundingClientRect(), H = innerHeight, lim = qr.top - H * 0.05, pc = RENDU.projeter(moi.x, moi.y + 0.6, moi.z);
     if (pc.devant && pc.y > lim) cam.dy = Math.max(-9, cam.dy - Math.min(1.2, (pc.y - lim) / H * 14));
@@ -4183,9 +4909,58 @@ const JEU = (function () {
     $('b-jauge').style.background = f > 0.5 ? '#3fe07f' : f > 0.2 ? '#ffd84a' : '#ff5a4f';
     $('h-batt').classList.toggle('vide', moi.batt <= 0);
     $('b-txt').textContent = moi.batt <= 0 ? 'vide' : Math.ceil(moi.batt) + ' s';
-    $('h-vit').textContent = (moi.batt <= 0 ? 'Vitesse ÷ 2 · ' : '') + Math.round(Math.hypot(moi.vx, moi.vz) * 3.6) + ' km/h';
+    $('h-vit').textContent = (moi.batt <= 0 ? 'Vitesse ÷ 4 · ' : '') + Math.round(Math.hypot(moi.vx, moi.vz) * 3.6) + ' km/h';
+    viser();
     carte();
     fleche();
+    reperes();
+  }
+  /* où marquer (sa demande du 18.12.2026 : « ça doit être clair où il faut marquer ») : sous le score, le ou les buts à viser ;
+     dans le stade, une colonne de lumière verte au-dessus (rendu.js, « cibles ») et l'étiquette « Marque ici » (reperes) */
+  const cibles = () => moi && A ? A.buts.map((b, i) => b.equipe !== monEq ? i : -1).filter(i => i >= 0) : [];
+  function viser() {
+    const el = $('h-viser'), l = cibles().map(i => A.buts[i].equipe), cle = l.join(',');
+    el.hidden = !l.length;
+    if (el.dataset.v === cle) return; el.dataset.v = cle; el.textContent = '';
+    el.appendChild(document.createTextNode(l.length > 1 ? 'Marque dans les buts ' : 'Marque dans le but '));
+    l.forEach((e, n) => { if (n) el.appendChild(document.createTextNode(' ou ')); const b = document.createElement('b'); b.textContent = l.length > 1 ? P.EQUIPES[e].nom : 'des ' + P.EQUIPES[e].nom; b.style.background = P.EQUIPES[e].couleur; el.appendChild(b); });
+  }
+  /* direction d'un point vu de la caméra, à plat : 0 devant, ±π derrière, positif à droite (droite de l'écran = avant × haut, rendu.js) */
+  function angleVu(x, z) {
+    const fx = cam.tx - cam.ex, fz = cam.tz - cam.ez, gx = x - cam.ex, gz = z - cam.ez;
+    return Math.atan2(gx * -fz + gz * fx, gx * fx + gz * fz);
+  }
+  /* hors de l'écran : au bord, comme une boussole autour du centre (en haut = devant, sur les côtés = à gauche ou à droite,
+     en bas = derrière soi), entre les bandeaux du haut et la question ; tout derrière, à côté de sa voiture (en bas à gauche
+     ou à droite, sans sauter d'un côté à l'autre quand on roule droit) ; rend l'angle à l'écran, pour tourner la flèche */
+  const DERRIERE = 2.4;
+  function auBord(el, a, rx) {
+    const W = innerWidth, H = innerHeight, hb = id => { const e = $(id); if (!e || e.hidden) return 0; const r = e.getBoundingClientRect(); return r.height ? r.bottom : 0; };
+    const haut = Math.max(hb('h-viser'), hb('h-touches'), H * 0.12) + 34, qr = $('h-q').getBoundingClientRect(), bas = (!$('h-q').hidden && qr.height ? qr.top : H) - 34;
+    const cy = (haut + bas) / 2, ry = Math.max(40, (bas - haut) / 2);
+    let b = a;
+    if (Math.abs(a) > DERRIERE) { const c = Math.abs(a) > 2.9 && el.dataset.cote ? +el.dataset.cote : (a < 0 ? -1 : 1); el.dataset.cote = c; b = c * DERRIERE; }
+    else delete el.dataset.cote;
+    el.style.left = (W / 2 + Math.sin(b) * W * rx) + 'px'; el.style.top = (cy - Math.cos(b) * ry) + 'px';
+    return Math.atan2(-Math.cos(a) * ry, Math.sin(a) * W * rx);
+  }
+  /* l'étiquette verte « Marque ici » au-dessus de chaque but à viser ; hors de l'écran, une flèche verte au bord */
+  function reperes() {
+    const box = $('h-reperes'), l = cibles(), W = innerWidth, H = innerHeight;
+    while (box.children.length < l.length) { const d = document.createElement('div'); d.className = 'repere'; d.innerHTML = '<span>Marque ici</span><i></i>'; box.appendChild(d); }
+    for (let n = 0; n < box.children.length; n++) {
+      const el = box.children[n];
+      if (n >= l.length) { el.hidden = true; continue; }
+      const b = A.buts[l[n]], x = b.x + b.nx * 1.5, z = b.z + b.nz * 1.5, p = RENDU.projeter(x, b.GH + 4.5, z);
+      el.hidden = false;
+      if (p.devant && p.x > 40 && p.x < W - 40 && p.y > 60 && p.y < H - 40) {
+        el.firstChild.textContent = 'Marque ici'; el.className = 'repere'; el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.transform = 'translate(-50%,-100%)'; el.lastChild.style.transform = '';
+      } else {
+        const av = angleVu(x, z), a = auBord(el, av, 0.44);
+        el.firstChild.textContent = Math.abs(av) > DERRIERE ? 'Marque ici : derrière toi' : 'Marque ici';
+        el.className = 'repere bord'; el.style.transform = 'translate(-50%,-50%)'; el.lastChild.style.transform = 'rotate(' + (a - Math.PI / 2) + 'rad)';
+      }
+    }
   }
   function carte() {
     const cv = $('h-carte'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, R = A.rayon * 1.08, k = Math.min(W, H) / (2 * R);
@@ -4193,6 +4968,7 @@ const JEU = (function () {
     const X = x => W / 2 + x * k, Z = z => H / 2 + z * k;
     ctx.fillStyle = 'rgba(20,60,30,.75)'; ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2;
     ctx.beginPath(); A.pts.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Z(p[1])) : ctx.moveTo(X(p[0]), Z(p[1]))); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(150,90,60,.95)'; for (const q of A.piliers || []) { ctx.beginPath(); ctx.arc(X(q.x), Z(q.z), Math.max(2.5, q.r * k), 0, 7); ctx.fill(); }
     for (const b of A.buts) { ctx.strokeStyle = P.EQUIPES[b.equipe].couleur; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X(b.x - b.ux * b.GW), Z(b.z - b.uz * b.GW)); ctx.lineTo(X(b.x + b.ux * b.GW), Z(b.z + b.uz * b.GW)); ctx.stroke(); }
     const point = (c, r, coul, bordure) => { ctx.fillStyle = coul; ctx.beginPath(); ctx.arc(X(c.x), Z(c.z), r, 0, 7); ctx.fill(); if (bordure) { ctx.strokeStyle = bordure; ctx.lineWidth = 2; ctx.stroke(); } };
     for (const r of Object.values(robots)) point(r.c, 3.5, P.EQUIPES[r.c.eq].couleur);
@@ -4204,9 +4980,7 @@ const JEU = (function () {
   function fleche() {
     const p = RENDU.projeter(ballon.x, ballon.y, ballon.z), el = $('h-fleche'), W = innerWidth, H = innerHeight;
     if (p.devant && p.x > 30 && p.x < W - 30 && p.y > 30 && p.y < H - 30) { el.hidden = true; return; }
-    let dx = p.x - W / 2, dy = p.y - H / 2; if (!p.devant) { dx = -dx; dy = -dy; }
-    const a = Math.atan2(dy, dx), r = Math.min(W, H) * 0.42;
-    el.hidden = false; el.style.left = (W / 2 + Math.cos(a) * r) + 'px'; el.style.top = (H / 2 + Math.sin(a) * r * 0.85) + 'px'; el.style.transform = 'translate(-50%,-50%) rotate(' + a + 'rad)';
+    el.hidden = false; const a = auBord(el, angleVu(ballon.x, ballon.z), 0.4); el.style.transform = 'translate(-50%,-50%) rotate(' + a + 'rad)';
   }
   let centreFin = 0;
   function centre(txt, coul, ms, petit) {
@@ -4223,7 +4997,7 @@ const JEU = (function () {
     requestAnimationFrame(boucle);
     const dtR = tPrec ? Math.min(0.1, (now - tPrec) / 1000) : 1 / 60; tPrec = now; tAnim += dtR;
     const vitesse = demo && demo.rapide ? 2 : 1;                 // « Jouer tout seul », Rapide : le temps du jeu passe deux fois plus vite
-    if (!A) terrain(S.cfg.nbEq || 2, 6);
+    if (!A) terrainDuFond();
     S.battre();
     const t = S.maintenant();
     if (moi) {
@@ -4244,7 +5018,11 @@ const JEU = (function () {
         }
       }
     } else { avancerDistants(dtR, t); if (spectateur) regarder(dtR, t); }
-    if (now - dernierHud > 90) { dernierHud = now; hud(t); if (phase === 'salle' || phase === 'fin') majSalleChrono(t); }
+    if (now - dernierHud > 90) {
+      dernierHud = now; hud(t);
+      if (phase === 'salle' || phase === 'fin') majSalleChrono(t);
+      if (!moi && !(spectateur && S.etat.ph === 'jeu')) terrainDuFond();
+    }
     if (performance.now() > centreFin && !$('h-centre').hidden) $('h-centre').hidden = true;
     RENDU.image(scene(dtR));
   }
@@ -4254,11 +5032,11 @@ const JEU = (function () {
     document.body.classList.toggle('spect', enJeu); $('hud').hidden = !enJeu;
     if (!enJeu) { acc = 0; return; }
     if (e.m !== mVu) { mVu = e.m; kVu = -1; resetFait = -1; dernierScore = null; balGel = false; ballon = P.ballon(); }
-    terrain(e.nbEq, (e.pe || 2) * e.nbEq);
+    terrain(e.nbEq, (e.pe || 2) * e.nbEq, e.c);
     acc += dtR; let n = 0;
     while (acc >= DT && n++ < 24) {
       const ts = t - acc * 1000; acc -= DT;
-      if (j.k !== resetFait && ts >= j.tk - 3000) { resetFait = j.k; ballon = P.ballon(); balGel = false; }
+      if (j.k !== resetFait && ts >= (j.k === 0 ? j.tk - 3000 : j.tk)) { resetFait = j.k; ballon = P.ballon(); balGel = false; }
       if (ts < j.tk || balGel) continue;
       if (P.pasBallon(A, ballon, DT) >= 0) { balGel = true; continue; }
       for (const d of Object.values(distants)) if (d.r) P.chocBallon(Object.assign({}, d.c, { coup: 1 }), ballon);
@@ -4282,7 +5060,7 @@ const JEU = (function () {
     const t0 = Date.now(), f = o.rapide ? 2 : 1;
     S = SALLE.ouvrir({ db, salle: salleCode, id: monId, solo: true, sansStats: true, horloge: () => t0 + (Date.now() - t0) * f, delais: { solo: 1500, entre: 12000 } });
     brancher(S);
-    S.regler({ nbEq: o.nbEq || 2, duree: 120, batt: o.batt || 10, rob: 1, bloque: 0 });
+    S.regler({ nbEq: o.nbEq || 2, duree: 120, batt: o.batt || 10, rob: 1, bloque: 0, carte: o.carte >= 0 ? o.carte : Math.floor(Math.random() * P.CARTES.length) });
     profil = { p: 'Démo', casque: '#ffffff', deco: 2, acc: 7 };
     const ia = ROBOTS.cerveau(0.9, 99), delai = o.rapide ? 1000 : 2000;
     let tq = 0, vu = null;
@@ -4310,7 +5088,7 @@ const JEU = (function () {
     get salle() { return S; }, get horsLigne() { return horsLigne; }, get code() { return salleCode; }, get phase() { return phase; },
     get moi() { return moi; }, get ballon() { return ballon; }, get question() { return q; }, get qEtat() { return qEtat; }, get stats() { return stats; },
     get robots() { return robots; }, get distants() { return distants; }, get A() { return A; }, get demo() { return demo; }, repondre,
-    _essai: { touches, entrerPartie, nouvelleQuestion, pas },
+    _essai: { touches, entrerPartie, nouvelleQuestion, pas, encoder, cam, question: () => q, profil: () => profil, etatBallon: () => ({ gel: balGel, de: balDe, tch: balTch, proprio: moiProprio, n: balN, t: balT, auto: autoriteBallon() }) },
   };
 })();
 

@@ -4858,17 +4858,18 @@ const RENDU = (function () {
   }
 
   /* ---------------------------------------------------------------- particules */
-  /* sorte : 'poussiere', 'etoile', 'confetti', 'trainee', 'goutte' ; n grains autour du point */
+  /* sorte : 'poussiere', 'etoile', 'confetti', 'trainee', 'goutte', 'prise' (attraper) ; n grains autour du point */
   const CONF = [[0.95, 0.3, 0.4], [1, 0.8, 0.2], [0.3, 0.7, 1], [0.4, 0.9, 0.5], [0.85, 0.4, 0.9]];
   function eclat(sorte, x, y, z, n, col) {
     // avec les effets riches, les éclats sont plus généreux (poussière, étoiles, confettis) et on en garde davantage à la fois
     const max = riche ? 1500 : 520;
-    if (riche && sorte !== 'trainee' && sorte !== 'goutte') n = Math.ceil(n * (sorte === 'confetti' ? 1.8 : 1.6));
+    if (riche && sorte !== 'trainee' && sorte !== 'goutte' && sorte !== 'prise') n = Math.ceil(n * (sorte === 'confetti' ? 1.8 : 1.6));
     for (let i = 0; i < n && part.length < max; i++) {
       const a = Math.random() * 6.2832;
       if (sorte === 'poussiere') { const v = 1 + Math.random() * 1.6; part.push({ x, y: y + 0.1, z, vx: Math.cos(a) * v, vy: 0.5 + Math.random(), vz: Math.sin(a) * v, t: 0, d: 0.55, g: 0.6, s: 0.2, c: col || [0.97, 0.95, 0.9], grossit: 2.2, al: 0.55, rond: true }); }
       else if (sorte === 'confetti') { const v = 2.5 + Math.random() * 4; part.push({ x, y: y + 0.9, z, vx: Math.cos(a) * v, vy: 3 + Math.random() * 5, vz: Math.sin(a) * v, t: 0, d: 1.7, g: 10, s: 0.09 + Math.random() * 0.05, c: col || CONF[i % 5], grossit: 0, al: 1, rond: false, tourne: 6 + Math.random() * 10 }); }
       else if (sorte === 'trainee') { part.push({ x: x + (Math.random() - 0.5) * 0.5, y: y + 0.15 + Math.random() * 0.9, z: z + (Math.random() - 0.5) * 0.5, vx: 0, vy: 0.25, vz: 0, t: 0, d: 0.42, g: 0, s: 0.13, c: col || [1, 0.9, 0.45], grossit: -0.7, al: 0.8, rond: true }); }
+      else if (sorte === 'prise') { const v = 1.6 + Math.random() * 1.8; part.push({ x, y, z, vx: Math.cos(a) * v, vy: 0.6 + Math.random() * 2, vz: Math.sin(a) * v, t: 0, d: 0.36, g: 4, s: 0.085, c: col || (i % 3 ? [1, 0.93, 0.55] : [1, 1, 1]), grossit: -0.6, al: 1, rond: true }); }      // attraper : de petites étincelles là où les mains se posent
       else if (sorte === 'goutte') { part.push({ x: x + (Math.random() - 0.5) * 0.95, y, z: z + (Math.random() - 0.5) * 0.8, vx: 0, vy: -3.2, vz: 0, t: 0, d: 0.42, g: 9, s: 0.055, c: col || [0.5, 0.74, 1], grossit: 0, al: 0.95, rond: true, long: 2.8 }); }
       else { const v = 2.5 + Math.random() * 4; part.push({ x, y: y + 0.9, z, vx: Math.cos(a) * v, vy: 2.5 + Math.random() * 4.5, vz: Math.sin(a) * v, t: 0, d: 0.8, g: 11, s: 0.16, c: col || [1, 0.9, 0.35], grossit: 0, al: 1, rond: true }); }
     }
@@ -5225,9 +5226,10 @@ if (typeof module !== 'undefined') module.exports = RENDU;
    antenne ; jamais de prénom au-dessus d'eux.
    PERSOS.dessiner(p, t, distance, dt) : p = { x, y, z, dx, dz, v, vy, sol, mode, tm, td, plat, colle, tenu, turbo, bouclier, ressort,
         frein, elan (mauvaise ou bonne réponse : jusqu'à la question suivante), inv, fete, bonus, c1, c2, tete, dos, robot, tient (bras tendus : il tient quelqu'un ou est prêt à attraper), tire (il tient vraiment quelqu'un),
+        lien (facultatif : l'autre personnage d'une prise, celui que je tiens ou celui qui me tient : ses mains se posent sur lui),
         grimpe (mode 5, facultatif : de 0 à 1 pendant qu'il se hisse) }
    PERSOS.anime(p, dt) : fait avancer la foulée, les inclinaisons, la suspension (une fois par image). Il range dans p ce qu'il
-   lui faut (ph, lis, acc, vir, fx, fz, ecr, eti, tomb, sonne, accr, alea, pz, pd, pt, pc…) : ne pas s'en servir ailleurs.
+   lui faut (ph, lis, acc, vir, fx, fz, ecr, eti, tomb, sonne, accr, alea, pz, pd, pt, pc, wB, wT, wH, wP, sansT, sansH…) : ne pas s'en servir ailleurs.
    Attitudes (p.mode, comme NOYAU.MODE) : 0 debout (repos, course, saut, chute, fête), 1 plongeon, 2 à plat ventre, 3 il se relève,
    4 renversé (sans salto : il bascule du côté p.td), 5 accroché à un rebord puis il se hisse dessus. */
 const PERSOS = (function () {
@@ -5352,10 +5354,14 @@ const PERSOS = (function () {
       fin ? coussin(0.36, 0.03, 0.343, 0.0712, VERRE2, niv === 0 ? 8 : 6, niv === 0 ? 3 : 2, 0.3) : [], niv === 0 ? coussin(0.22, 0.011, 0.413, 0.0712, VERRE2, 6, 2, -0.42) : [], fin ? coussin(0.13, 0.016, 0.332, 0.08, REFLET, 4, 2, 0.52) : []);
     /* les yeux lumineux des robots (deux diodes allongées sur le verre) */
     M.yeux = fin ? joint(coussin(0.17, 0.044, 0.372, 0.079, REFLET, 5, 3, 0.31), coussin(0.17, 0.044, 0.372, 0.079, REFLET, 5, 3, -0.31)) : new Float32Array(0);
-    // bras (de l'épaule, à l'origine, vers le bas) : épaule ronde, manche, revers du poignet, moufle ronde et son pouce
-    M.bras = joint(rev(fin ? [[0, 0.035], [0.062, 0.02], [0.095, -0.03], [0.094, -0.13], [0.082, -0.236]] : [[0, 0.03], [0.09, -0.01], [0.092, -0.12], [0.082, -0.236]], s2, 1, 1, C1),
-      fin ? rev([[0.09, -0.214], [0.106, -0.241], [0.09, -0.268]], s2, 1, 1, BORD) : [],
-      tf(boulette(0.108, 0.12, 0.108, s2, rb, GANT), tr(0, -0.335, 0)), niv === 0 ? tf(boulette(0.046, 0.062, 0.046, 5, 2, GANT), tous(tr(0, -0.315, 0.092), rx(-0.5))) : []);
+    // bras (de l'épaule, à l'origine, vers le bas) : épaule ronde, manche, revers du poignet, moufle ronde et son pouce. La manche et
+    // la moufle (avec le revers du poignet, autour du centre de la moufle) existent aussi à part : un bras qui s'allonge (attraper)
+    // étire la manche, la moufle garde sa taille, au bout (voir bras plus bas)
+    const manche = rev(fin ? [[0, 0.035], [0.062, 0.02], [0.095, -0.03], [0.094, -0.13], [0.082, -0.236]] : [[0, 0.03], [0.09, -0.01], [0.092, -0.12], [0.082, -0.236]], s2, 1, 1, C1);
+    M.manche = joint(manche);
+    M.moufle = joint(fin ? rev([[0.09, 0.121], [0.106, 0.094], [0.09, 0.067]], s2, 1, 1, BORD) : [],
+      boulette(0.108, 0.12, 0.108, s2, rb, GANT), niv === 0 ? tf(boulette(0.046, 0.062, 0.046, 5, 2, GANT), tous(tr(0, 0.02, 0.092), rx(-0.5))) : []);
+    M.bras = joint(manche, tf(M.moufle, tr(0, -0.335, 0)));
     // jambe (de la hanche vers le bas) : revers de la cheville, basket (dessus de la couleur du bonnet, semelle sombre)
     M.jambe = joint(rev([[0.118, 0.02], [0.118, -0.1], [0.104, -0.246]], s2, 1, 1, C1),
       fin ? rev([[0.106, -0.222], [0.119, -0.238], [0.106, -0.256]], s2, 1, 1, BORD) : [],
@@ -5416,10 +5422,27 @@ const PERSOS = (function () {
     p.lis = lisAv + (v - lisAv) * Math.min(1, dt * 10);            // vitesse lissée
     /* il accélère : il se penche en avant un instant ; il freine : il se redresse (acc, en m/s², lissée) */
     if (dt > 0) { const a = Math.max(-40, Math.min(40, (p.lis - lisAv) / dt)); p.acc = (p.acc || 0) + (a - (p.acc || 0)) * Math.min(1, dt * 7); }
-    if (p.fx == null) { p.fx = p.dx; p.fz = p.dz; }
-    else { const k = Math.min(1, dt * 14); p.fx += (p.dx - p.fx) * k; p.fz += (p.dz - p.fz) * k; const l = Math.sqrt(p.fx * p.fx + p.fz * p.fz) || 1; p.fx /= l; p.fz /= l; }
+    /* Attraper (clic gauche) : on passe en douceur (un dixième de seconde) d'une attitude à l'autre : wB bras tendus, prêt à attraper ;
+       wT il tient quelqu'un ; wH il est tenu (wP : il fait face à celui qui le tient, il le repousse ; sinon il veut s'enfuir) */
+    const debout = (p.mode | 0) === 0 && !p.fete && !(p.plat > 0), L = p.lien && p.lien.x === p.lien.x ? p.lien : null, kw = Math.min(1, dt * 13);
+    const tT = debout && p.tient > 0 && p.tire ? 1 : 0, tB = debout && p.tient > 0 && !tT ? 1 : 0, tH = debout && p.tenu > 0 ? 1 : 0;
+    let ox = p.dx, oz = p.dz, tP = 0;
+    if (L) {
+      const hx = L.x - p.x, hz = L.z - p.z, dl = Math.hypot(hx, hz);
+      if (dl > 0.2) {
+        if (tT) { ox = hx / dl; oz = hz / dl; }                    // il tient quelqu'un : il se tourne vers lui
+        else if (tH && (hx * (p.fx == null ? p.dx : p.fx) + hz * (p.fz == null ? p.dz : p.fz)) / dl > 0.35) tP = 1;      // il fait face à celui qui le tient
+      }
+    }
+    p.wB = (p.wB || 0) + (tB - (p.wB || 0)) * kw; p.wT = (p.wT || 0) + (tT - (p.wT || 0)) * kw; p.wH = (p.wH || 0) + (tH - (p.wH || 0)) * kw; p.wP = (p.wP || 0) + (tP - (p.wP || 0)) * Math.min(1, dt * 8);
+    /* le moment de la prise : un petit éclat là où les mains se posent, et celui qui est attrapé sursaute (s'écrase un instant) */
+    if (tT && L && (p.sansT == null || p.sansT > 0.5) && R && R.eclat) { const mx = L.x + (p.x - L.x) * 0.3, mz = L.z + (p.z - L.z) * 0.3; R.eclat('prise', mx, L.y + 1.0, mz, 9); }
+    if (tH && (p.sansH == null || p.sansH > 0.5)) p.ecr = 0.24;
+    p.sansT = tT ? 0 : (p.sansT == null ? 9 : p.sansT + dt); p.sansH = tH ? 0 : (p.sansH == null ? 9 : p.sansH + dt);
+    if (p.fx == null) { p.fx = ox; p.fz = oz; }
+    else { const k = Math.min(1, dt * 14); p.fx += (ox - p.fx) * k; p.fz += (oz - p.fz) * k; const l = Math.sqrt(p.fx * p.fx + p.fz * p.fz) || 1; p.fx /= l; p.fz /= l; }
     /* il tourne : il se penche vers l'intérieur du virage (vir > 0 : il tourne vers sa droite du dessin) */
-    const vir = p.fx * p.dz - p.fz * p.dx; p.vir = (p.vir || 0) + (vir - (p.vir || 0)) * Math.min(1, dt * 9);
+    const vir = tT ? 0 : p.fx * p.dz - p.fz * p.dx; p.vir = (p.vir || 0) + (vir - (p.vir || 0)) * Math.min(1, dt * 9);
     if (p.sol && p.solAv === false && (p.vyAv || 0) < -4) p.ecr = Math.min(0.3, -(p.vyAv || 0) * 0.022);     // vient de toucher le sol
     if (!p.sol && p.solAv === true && (p.vy || 0) > 3) p.eti = 0.14;                                         // vient de sauter : il s'étire
     p.ecr = (p.ecr || 0) * Math.max(0, 1 - dt * 9); p.eti = (p.eti || 0) * Math.max(0, 1 - dt * 7);
@@ -5454,10 +5477,11 @@ const PERSOS = (function () {
      lacet : le buste ; bg, bd : les bras (négatif : vers l'avant et le haut) ; eg, ed : leur écart ; jg, jd : les jambes (négatif :
      vers l'avant) ; lg, ld : leur longueur (1 : tendue) ; ey, exz : étirement ; bob : rebond. */
   const GESTES = [2.4, 2.1, 2.6, 2.2, 2.3, 2.4, 2.8];              // durée, en secondes, de chaque geste du repos
-  const CHP = ['ax', 'az', 'hy', 'cyk', 'penche', 'roulis', 'lacet', 'bob', 'bg', 'bd', 'eg', 'ed', 'jg', 'jd', 'lg', 'ld', 'ey', 'exz', 'og', 'od'];      // og, od : bras écartés vers l'extérieur (lacet de l'épaule), pour les bras tendus devant
+  const CHP = ['ax', 'az', 'hy', 'cyk', 'penche', 'roulis', 'lacet', 'bob', 'bg', 'bd', 'eg', 'ed', 'jg', 'jd', 'lg', 'ld', 'ey', 'exz', 'og', 'od', 'kg', 'kd'];      // og, od : bras écartés vers l'extérieur (lacet de l'épaule), pour les bras tendus devant ; kg, kd : longueur des bras (1 : normale ; plus : ils s'allongent pour attraper)
   const POSE = {};
   const cl = (x, a, b) => x < a ? a : x > b ? b : x, doux = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
-  /* un bras tendu de l'épaule E vers le point H (repère du personnage) : il s'allonge un peu s'il le faut (au plus kmax) ; null si H est hors de portée */
+  /* un bras tendu de l'épaule E vers le point H (repère du personnage) : il s'allonge un peu s'il le faut (au plus kmax) ; null si H est hors de portée.
+     Rend la matrice du bras (sans l'étirer) suivie de sa longueur (13e nombre, pour bras plus bas). */
   function brasVers(E, H, kmax) {
     let dx = H[0] - E[0], dy = H[1] - E[1], dz = H[2] - E[2]; const L = Math.hypot(dx, dy, dz), k = L / 0.335;
     if (L < 1e-4 || k > kmax) return null;
@@ -5466,7 +5490,44 @@ const PERSOS = (function () {
     let l = Math.hypot(zx, zy, zz); if (l < 0.05) { zx = 0; zy = 1; zz = 0; const e = dy; zx -= e * dx; zy -= e * dy; zz -= e * dz; l = Math.hypot(zx, zy, zz) || 1; }
     zx /= l; zy /= l; zz /= l;
     const yx = -dx, yy = -dy, yz = -dz, xx = yy * zz - yz * zy, xy = yz * zx - yx * zz, xz = yx * zy - yy * zx, s = Math.max(0.55, k);
-    return [xx, yx * s, zx, E[0], xy, yy * s, zy, E[1], xz, yz * s, zz, E[2]];
+    return [xx, yx, zx, E[0], xy, yy, zy, E[1], xz, yz, zz, E[2], s];
+  }
+  /* inverse d'une matrice 3 × 4 (passer du monde au repère d'une partie du corps) */
+  function inv(T) {
+    const a = T[0], b = T[1], c = T[2], d = T[4], e = T[5], f = T[6], g = T[8], h = T[9], i = T[10];
+    const A = e * i - f * h, B = f * g - d * i, Cc = d * h - e * g, det = a * A + b * B + c * Cc, q = Math.abs(det) > 1e-12 ? 1 / det : 0;
+    const m = [A * q, (c * h - b * i) * q, (b * f - c * e) * q, 0, B * q, (a * i - c * g) * q, (c * d - a * f) * q, 0, Cc * q, (b * g - a * h) * q, (a * e - b * d) * q, 0];
+    m[3] = -(m[0] * T[3] + m[1] * T[7] + m[2] * T[11]); m[7] = -(m[4] * T[3] + m[5] * T[7] + m[6] * T[11]); m[11] = -(m[8] * T[3] + m[9] * T[7] + m[10] * T[11]);
+    return m;
+  }
+  /* un bras dessiné dans le repère T (l'épaule à l'origine, le bras vers le bas), long de k fois sa longueur : la manche s'étire
+     depuis l'épaule et s'amincit un peu, la moufle (et le revers du poignet) garde sa taille, au bout. k = 1 : le bras d'un seul morceau. */
+  function bras(M, T, k, C, g) {
+    if (k > 0.985 && k < 1.015) { E(M.bras, T, C, g); return; }
+    const ks = Math.max(0.3, (0.335 * k - 0.064) / 0.271), th = cl(1 / Math.sqrt(ks), 0.66, 1.15);
+    E(M.manche, tous(T, tr(0, 0.035, 0), ech(th, ks, th), tr(0, -0.035, 0)), C, g); E(M.moufle, mul(T, tr(0, -0.335 * k, 0)), C, g);
+  }
+  /* Attraper (clic gauche). Les mains de celui qui tient quelqu'un (et de celui qui repousse celui qui le tient) vont se poser sur
+     l'autre : L, l'autre personnage (ses pieds : L.x, L.y, L.z) ; on vise son flanc tourné vers nous, deux points écartés de 2 × lat,
+     à la hauteur haut au-dessus de ses pieds, avant m plus près de nous que son axe. Rend, dans le repère du buste (torse), pour le
+     bras gauche puis le droit : [bg, og, k, bd, od, k] (les angles de la pose, eg = ed = 0). */
+  const VISE = new Array(6);
+  function viser(torse, px, pz, L, avant, haut, lat, t, pousse) {
+    let ux = px - L.x, uz = pz - L.z; const d = Math.hypot(ux, uz);
+    if (d < 0.05) return null;
+    ux /= d; uz /= d;
+    const I = inv(torse), yh = L.y + haut, pts = [];
+    for (let n = 0; n < 2; n++) {
+      const sg = n ? -1 : 1, a = avant + (pousse ? 0.07 * Math.sin(t * 9 + n * 3.1416) : 0);      // il repousse : une main après l'autre
+      const hx = L.x + ux * a - uz * lat * sg, hz = L.z + uz * a + ux * lat * sg;
+      pts.push([I[0] * hx + I[1] * yh + I[2] * hz + I[3], I[4] * hx + I[5] * yh + I[6] * hz + I[7], I[8] * hx + I[9] * yh + I[10] * hz + I[11]]);
+    }
+    if (pts[0][0] < pts[1][0]) pts.reverse();                     // la main gauche du dessin (épaule en x = +0,42) prend le point le plus à sa gauche
+    for (let n = 0; n < 2; n++) {
+      const Q = pts[n], dx = Q[0] - (n ? -0.42 : 0.42), dy = Q[1] - 0.1, dz = Q[2], h = Math.hypot(dx, dz);
+      VISE[n * 3] = Math.atan2(-h, -dy); VISE[n * 3 + 1] = cl(Math.atan2(n ? -dx : dx, dz), -1.1, 1.45); VISE[n * 3 + 2] = cl(Math.hypot(h, dy) / 0.335, 0.6, 3.4);
+    }
+    return VISE;
   }
   let nbS = 0;                                                     // sommets écrits depuis la dernière remise à zéro (mesures : PERSOS.compte)
   const E = (m, T, C, g) => { if (m.length) { nbS += m.length / 7; R.maille(m, T, C, g); } };
@@ -5480,7 +5541,7 @@ const PERSOS = (function () {
     const v = p.lis == null ? (p.v || 0) : p.lis, vr = Math.min(1, v / 5.5), ph = p.ph || 0, s = Math.sin(ph), mode = p.mode | 0;
     const bn = p.fete || p.robot ? 0 : p.bonus | 0;                 // 1 turbo, 2 peaux de banane, 3 roquettes, 4 cogneur
     const P = POSE; for (let i = 0; i < CHP.length; i++) P[CHP[i]] = 0;
-    P.penche = 0.05 + vr * 0.13; P.bg = P.bd = 0.1; P.eg = P.ed = 0.42; P.lg = P.ld = 1; P.ey = 1 - (p.ecr || 0) + (p.eti || 0); P.exz = 1 + (p.ecr || 0) * 0.55 - (p.eti || 0) * 0.4;
+    P.penche = 0.05 + vr * 0.13; P.bg = P.bd = 0.1; P.eg = P.ed = 0.42; P.lg = P.ld = 1; P.kg = P.kd = 1; P.ey = 1 - (p.ecr || 0) + (p.eti || 0); P.exz = 1 + (p.ecr || 0) * 0.55 - (p.eti || 0) * 0.4;
     let cat = 0, vrille = 0, plat = false, mainG = null, mainD = null;
     if (p.plat > 0) { cat = 1; plat = true; P.ey = P.exz = 1; P.bg = P.bd = -0.3; P.eg = P.ed = 1.2; }
     else if (mode === 1) {                                         // plongeon : à l'horizontale, bras tendus devant, jambes qui battent
@@ -5558,11 +5619,45 @@ const PERSOS = (function () {
       }
     }
     if (bn === 4 && mode === 0 && p.plat <= 0) { P.bg = -1.3 + P.bg * 0.35; P.bd = -1.3 + P.bd * 0.35; P.eg = P.ed = 0.22; }      // cogneur : les poings en avant
-    if (p.tient > 0 && mode === 0 && !p.fete) {
-      if (p.tire) { const q = Math.sin(t * 16); P.bg = -1.42 + 0.07 * q; P.bd = -1.42 - 0.07 * q; P.eg = P.ed = 0.16; P.penche = -0.14 + 0.04 * q; P.roulis += 0.03 * q; }      // il tient quelqu'un : les bras tendus devant lui, penché en arrière, il tire
-      else { const q = Math.sin(t * 7), o = 0.08 * Math.sin(t * 11); P.bg = -1.7 + 0.05 * q; P.bd = -1.7 - 0.05 * q; P.eg = P.ed = 0.1; P.og = 0.6 + o; P.od = 0.6 - o; P.penche += 0.07; }      // bras tendus devant lui et écartés (on les voit aussi de dos), les mains qui cherchent : prêt à attraper (clic gauche tenu, sa demande du 18.12.2026)
+    /* Attraper (clic gauche ; refait le 18.12.2026 l'après-midi, sa demande « améliore l'animation des bonhommes qui s'attrapent ») :
+       trois attitudes, dosées par les poids d'anime (wB, wT, wH, wP : on y passe en douceur) ; mel(champ, valeur, poids) */
+    const wB = p.wB || 0, wT = p.wT || 0, wH = p.wH || 0, wP = p.wP || 0, L = p.lien && p.lien.x === p.lien.x ? p.lien : null;
+    const mel = (f, x, w) => { P[f] += (x - P[f]) * w; };
+    if (wB > 0.003) {
+      /* bras tendus, prêt à attraper (clic gauche tenu, sa demande du 18.12.2026 à 8 h 14) : les bras s'ALLONGENT devant lui, un peu
+         écartés (on les voit dépasser de dos), et cherchent : ils s'avancent l'un après l'autre, comme pour saisir quelqu'un */
+      const q = Math.sin(t * 8 + al * 6), r = Math.sin(t * 5.3 + al * 3);
+      mel('bg', -1.62 - 0.12 * q, wB); mel('bd', -1.62 + 0.12 * q, wB); mel('eg', 0.05, wB); mel('ed', 0.05, wB);
+      mel('og', 0.42 + 0.08 * r, wB); mel('od', 0.42 - 0.08 * r, wB); mel('kg', 1.45 + 0.17 * q, wB); mel('kd', 1.45 - 0.17 * q, wB);
+      P.penche += 0.1 * wB; P.lacet += 0.07 * q * wB;
     }
-    if (p.tenu > 0) { vrille += 0.25 * Math.sin(t * 40); if (mode === 0) { P.bg = -1.5 + 0.6 * Math.sin(t * 27); P.bd = -1.5 - 0.6 * Math.sin(t * 27); P.eg = P.ed = 0.9; } }      // retenu : il se débat
+    if (wT > 0.003) {
+      /* il tient quelqu'un : tourné vers lui (anime), penché en arrière, les pieds plantés l'un devant l'autre (de petits pas s'il
+         avance), il tire de toutes ses forces (il tremble) ; ses mains se posent sur les épaules de l'autre (viser, plus bas) */
+      const q = Math.sin(t * 17), mv = cl(v / 2, 0, 1), st = Math.sin(t * 12), tug = Math.pow(Math.max(0, Math.sin(t * 6.5)), 2);      // tug : il tire par à-coups (celui qui est tenu est ramené en arrière au même moment)
+      mel('penche', -0.22 - 0.16 * tug + 0.03 * q, wT); mel('roulis', 0.03 * q, wT); mel('lacet', 0, wT); mel('bob', 0, wT); mel('hy', -0.03, wT);
+      mel('jg', -0.45 * (1 - mv) + (-0.12 - 0.4 * st) * mv, wT); mel('jd', 0.26 * (1 - mv) + (-0.12 + 0.4 * st) * mv, wT); mel('lg', 1, wT); mel('ld', 0.94, wT);
+      if (!L) { mel('bg', -1.45 + 0.07 * q, wT); mel('bd', -1.45 - 0.07 * q, wT); mel('eg', 0.12, wT); mel('ed', 0.12, wT); mel('og', 0.15, wT); mel('od', 0.15, wT); mel('kg', 1.6, wT); mel('kd', 1.6, wT); }      // on ne sait pas qui : les bras tendus devant lui
+    }
+    if (wH > 0.003) {
+      /* il est tenu. Il veut s'enfuir (celui qui le tient est derrière ou à côté) : penché en avant, les jambes qui moulinent sur place,
+         les bras qui battent vers l'avant, il se retourne vers celui qui le tient. Il lui fait face : penché en arrière, les pieds
+         plantés, il le repousse des deux mains (viser, plus bas). */
+      const w1 = wH * (1 - wP), w2 = wH * wP, s2 = Math.sin(t * 19 + al * 4), b2 = Math.sin(t * 14 + al * 2), tug = Math.pow(Math.max(0, Math.sin(t * 6.5)), 2);
+      if (w1 > 0.003) {
+        mel('penche', 0.44 - 0.24 * tug + 0.03 * Math.sin(t * 23), w1); mel('roulis', 0.06 * Math.sin(t * 9.5), w1); mel('bob', Math.abs(Math.cos(t * 19 + al * 4)) * 0.06, w1);
+        mel('jg', -0.95 * s2, w1); mel('jd', 0.95 * s2, w1); mel('lg', 1 - 0.22 * Math.max(0, s2), w1); mel('ld', 1 - 0.22 * Math.max(0, -s2), w1);
+        mel('bg', -2.75 + 0.45 * b2, w1); mel('bd', -2.75 - 0.45 * b2, w1); mel('eg', 0.75, w1); mel('ed', 0.75, w1); mel('og', 0, w1); mel('od', 0, w1); mel('kg', 1.15, w1); mel('kd', 1.15, w1);      // les bras battent en l'air (au secours !) : on les voit par-dessus celui qui le tient
+        let lac = 0.25 * Math.sin(t * 3.1);
+        if (L) { const lx = (L.x - p.x) * -fz + (L.z - p.z) * fx; lac = (lx >= 0 ? 1 : -1) * (0.38 + 0.18 * Math.sin(t * 3.1)); }      // il regarde par-dessus son épaule, vers celui qui le tient
+        mel('lacet', lac, w1);
+      }
+      if (w2 > 0.003) {
+        mel('penche', -0.16 + 0.03 * Math.sin(t * 15), w2); mel('roulis', 0.04 * Math.sin(t * 11), w2); mel('lacet', 0, w2); mel('bob', 0, w2); mel('hy', -0.025, w2);
+        mel('jg', -0.36, w2); mel('jd', 0.3, w2); mel('lg', 1, w2); mel('ld', 0.95, w2);
+        if (!L) { mel('bg', -1.5 + 0.5 * b2, w2); mel('bd', -1.5 - 0.5 * b2, w2); mel('eg', 0.3, w2); mel('ed', 0.3, w2); }
+      }
+    }
     /* d'une attitude à l'autre : on part de la pose dessinée juste avant, pendant 0,13 s */
     if (p.pz && p.pc !== cat && dt > 0) { p.pd = p.pz.slice(); p.pt = 1; }
     p.pc = cat;
@@ -5586,8 +5681,17 @@ const PERSOS = (function () {
       const yo = hautA(0.37), ferme = p.sonne > 0 || mode === 4 ? 0.16 : ((t + al * 5) % 3.3) < 0.11 ? 0.12 : 1;
       E(M.yeux, ferme === 1 ? torse : tous(torse, tr(0, yo, 0), ech(1, ferme, 1), tr(0, -yo, 0)), C, 1); E(M.joint, torse, C, 1);
     }
+    /* attraper : les mains de celui qui tient se posent sur les épaules de l'autre (assez haut pour qu'on les voie par-dessus sa tête
+       depuis la caméra du jeu, derrière lui), celles de celui qui repousse sur le ventre de celui qui le tient ; les bras s'allongent
+       autant qu'il faut (au plus 3,4 fois) */
+    const wV = L && !mainG ? (wT > 0.003 ? wT : wH * wP) : 0;
+    if (wV > 0.003) {
+      const V = wT > 0.003 ? viser(torse, p.x, p.z, L, 0.3, 1.22, 0.3, t, false) : viser(torse, p.x, p.z, L, 0.42, 0.85, 0.2, t, true);      // il le tient par les épaules (on voit ses mains depuis la caméra, derrière lui) ; il repousse au ventre
+      if (V) { mel('bg', V[0], wV); mel('og', V[1], wV); mel('kg', V[2], wV); mel('eg', 0, wV); mel('bd', V[3], wV); mel('od', V[4], wV); mel('kd', V[5], wV); mel('ed', 0, wV); }
+    }
     const BG = mainG ? mul(racine, mainG) : tous(torse, tr(0.42, 0.1, 0), ry(P.og), rz(P.eg), rx(P.bg)), BD = mainD ? mul(racine, mainD) : tous(torse, tr(-0.42, 0.1, 0), ry(-P.od), rz(-P.ed), rx(P.bd));
-    E(M.bras, BG, C, g); E(M.bras, BD, C, g);
+    const kG = mainG ? mainG[12] : P.kg, kD = mainD ? mainD[12] : P.kd;
+    bras(M, BG, kG, C, g); bras(M, BD, kD, C, g);
     const JG = tous(racine, tr(0.17, 0.42 + P.bob * 0.4, 0), rx(P.jg), ech(1, P.lg, 1)), JD = tous(racine, tr(-0.17, 0.42 + P.bob * 0.4, 0), rx(P.jd), ech(1, P.ld, 1));
     E(M.jambe, JG, C, g); E(M.jambe, JD, C, g);
     if (pres) {
@@ -5613,11 +5717,17 @@ const PERSOS = (function () {
       const hx = torse[1] * HY + torse[3], hz = torse[9] * HY + torse[11], ys = Math.max(torse[5] * HY + torse[7] + 0.3, p.y + 0.7), ee = 0.062 * Math.min(1, p.sonne / 0.3);
       for (let i = 0; i < 3; i++) { const a = t * 5.5 + i * 2.094; E(M.grain, [ee * 1.5, 0, 0, hx + Math.cos(a) * 0.4, 0, ee, 0, ys + 0.05 * Math.sin(a * 2), 0, 0, ee * 1.5, hz + Math.sin(a) * 0.4], ETOILES, 0); }
     }
+    /* attraper : un peu de poussière sous les pieds de celui qui mouline pour s'enfuir, et de celui qui tient s'il est traîné */
+    if (dt > 0 && p.sol && dist < 45 && R.eclat) {
+      const w1 = wH * (1 - wP);
+      if (w1 > 0.5 && Math.random() < dt * 7) R.eclat('poussiere', p.x - fx * 0.2 + (Math.random() - 0.5) * 0.35, p.y, p.z - fz * 0.2 + (Math.random() - 0.5) * 0.35, 1, [0.95, 0.93, 0.88]);
+      if (wT > 0.5 && v > 1 && Math.random() < dt * 5) R.eclat('poussiere', p.x + fx * 0.3, p.y, p.z + fz * 0.3, 1, [0.95, 0.93, 0.88]);
+    }
     /* ce qui agit sur le personnage : cela doit se voir de loin */
     const sol = (p.ombre > -1e8 && p.y - p.ombre < 3 ? p.ombre : p.y), actif = !p.fete && mode !== 4;
     if (bn === 4) {                                                // cogneur : deux gros gants de boxe rouges, halo rouge
       const sg = 0.21 + 0.012 * Math.sin(t * 11); C[BLANC] = ROUGE;
-      E(M.bouleB, tous(BG, tr(0, -0.37, 0.02), ech(sg, sg * 1.12, sg)), C, 0.5); E(M.bouleB, tous(BD, tr(0, -0.37, 0.02), ech(sg, sg * 1.12, sg)), C, 0.5);
+      E(M.bouleB, tous(BG, tr(0, -0.335 * kG - 0.035, 0.02), ech(sg, sg * 1.12, sg)), C, 0.5); E(M.bouleB, tous(BD, tr(0, -0.335 * kD - 0.035, 0.02), ech(sg, sg * 1.12, sg)), C, 0.5);
       C[BLANC] = FIXES.blanc;
       if (actif) R.halo(p.x, sol + 0.05, p.z, 1.0 + 0.1 * Math.sin(t * 9), 1, 0.2, 0.2, 0.7);
     } else if (bn === 2) {                                         // peaux de banane : une banane tourne au-dessus de sa tête
@@ -5681,6 +5791,8 @@ const TEXTES = (function () {
     sous_prop: ['Course d’obstacles : proportionnalité'],
     sous_cm: ['Course d’obstacles : calculs et mesures', 'Obstacle race: calculations and measures', 'Carrera de obstáculos: cálculos y medidas', 'Біг із перешкодами: обчислення та вимірювання', 'مسابقهٔ عبور از موانع: محاسبه و اندازه‌گیری'],
     sous_calc: ['Course d’obstacles : calculs', 'Obstacle race: calculations', 'Carrera de obstáculos: cálculos', 'Біг із перешкодами: обчислення', 'مسابقهٔ عبور از موانع: محاسبه'],
+    sous_lit: ['Course d’obstacles : calcul littéral'],
+    sous_puis: ['Course d’obstacles : puissances', 'Obstacle race: powers', 'Carrera de obstáculos: potencias', 'Біг із перешкодами: степені', 'مسابقهٔ عبور از موانع: توان‌ها'],
     prenom: ['Ton prénom', 'Your first name', 'Tu nombre', 'Твоє ім’я', 'اسم تو'],
     classe: ['Ta classe', 'Your class', 'Tu clase', 'Твій клас', 'کلاس تو'],
     err_classe: ['Choisis ta classe.', 'Choose your class.', 'Elige tu clase.', 'Обери свій клас.', 'کلاست را انتخاب کن.'],
@@ -7468,12 +7580,27 @@ const JEU = (function () {
     S.envoyerEv('att', mieux.id, { k: course.k }); c.tient = 2; fil(T('tu_attrapes', mieux.nom)); majEtat(true);
     return true;
   }
-  /* un autre élève qui a les bras tendus (drapeau 16) tient-il quelqu'un ? (moi, ou un élève retenu juste devant lui) : alors on le
-     dessine qui tire, sinon les bras tendus, prêt à attraper */
-  function tireQuelquun(D, id, x, z) {
-    if (course && D === course.distants && course.tenuPar && course.tenuPar.id === id) return true;
-    for (const j of Object.keys(D)) { if (j === id) continue; const o = D[j].e; if (o.tenu > 0) { const dx = o.x - x, dz = o.z - z; if (dx * dx + dz * dz < 4) return true; } }
-    return false;
+  /* Pour le DESSIN d'une prise (persos.js, champ lien : ses mains se posent sur l'autre, celui qui est tenu se retourne vers lui).
+     tenuDe : un autre élève qui a les bras tendus (drapeau 16) tient-il quelqu'un ? moi (il me retient), ou l'élève retenu le plus
+     proche à moins de 2 m : on le dessine alors qui tire (sinon les bras tendus, prêt à attraper). Rend le personnage tenu, ou null.
+     tenuPar : un autre élève retenu (drapeau 4) : par qui ? moi (je le tiens), ou l'élève aux bras tendus le plus proche à moins de
+     2,5 m. Rend le personnage qui tient, ou null. Rien de tout cela n'est envoyé : chaque ordinateur le déduit des positions. */
+  function tenuDe(D, id, x, z) {
+    if (course && D === course.distants && course.moi && course.tenuPar && course.tenuPar.id === id) return moiDessin;
+    let m = null, dm = 4;
+    for (const j of Object.keys(D)) { if (j === id || !D[j].ech.length) continue; const o = D[j].e; if (o.tenu > 0) { const dx = o.x - x, dz = o.z - z, d2 = dx * dx + dz * dz; if (d2 < dm) { dm = d2; m = o; } } }
+    return m;
+  }
+  function tenuPar(D, id, x, z) {
+    if (course && D === course.distants && course.moi && course.prise && course.prise.id === id) return moiDessin;
+    let m = null, dm = 6.25;
+    for (const j of Object.keys(D)) { if (j === id || !D[j].ech.length) continue; const o = D[j].e; if (o.tient > 0) { const dx = o.x - x, dz = o.z - z, d2 = dx * dx + dz * dz; if (d2 < dm) { dm = d2; m = o; } } }
+    return m;
+  }
+  /* mon personnage : celui que je tiens, ou celui qui me tient (son personnage dessiné), pour le dessin */
+  function lienMoi() {
+    const P = course && (course.prise || course.tenuPar); if (!P) return null;
+    const d = course.distants[P.id]; return d && d.ech.length ? d.e : null;
   }
   /* où est un autre élève MAINTENANT : sa dernière position reçue, prolongée de sa vitesse si elle est toute fraîche (il n'envoie
      rien tant qu'il ne bouge pas : une vieille position est donc celle où il s'est arrêté) */
@@ -7557,7 +7684,7 @@ const JEU = (function () {
       e.v = e.v * 0.8 + vit * 0.2; e.vy = dt > 0 ? (y - e.y) / dt : 0; e.x = x; e.y = y; e.z = z;
       let da = b.an - a.an; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; const an = a.an + da * Math.min(f, 1);
       e.dx = Math.sin(an); e.dz = Math.cos(an);
-      const s = f < 0.5 ? a : b; e.mode = s.mode; e.tm = 20; e.sol = !!(s.dr & 1); e.colle = s.dr & 2 ? 30 : 0; e.tenu = s.dr & 4 ? 30 : 0; e.tient = s.dr & 16 ? 30 : 0; e.tire = e.tient && tireQuelquun(D, id, x, z) ? 1 : 0; e.turbo = s.dr & 8 ? 30 : 0; e.bouclier = 0; e.fete = !!(s.dr & 32); e.frein = (s.dr >> 6) & 3; e.bonus = e.fete ? 0 : (s.dr >> 8) & 7; e.elan = e.bonus === 1 && !NOYAU.surObstacle(W, s.prog) ? 1 : 0; e.td = (s.dr >> 11) & 7;
+      const s = f < 0.5 ? a : b; e.mode = s.mode; e.tm = 20; e.sol = !!(s.dr & 1); e.colle = s.dr & 2 ? 30 : 0; e.tenu = s.dr & 4 ? 30 : 0; e.tient = s.dr & 16 ? 30 : 0; const tenu = e.tient ? tenuDe(D, id, x, z) : null; e.tire = tenu ? 1 : 0; e.lien = tenu || (e.tenu ? tenuPar(D, id, x, z) : null); e.turbo = s.dr & 8 ? 30 : 0; e.bouclier = 0; e.fete = !!(s.dr & 32); e.frein = (s.dr >> 6) & 3; e.bonus = e.fete ? 0 : (s.dr >> 8) & 7; e.elan = e.bonus === 1 && !NOYAU.surObstacle(W, s.prog) ? 1 : 0; e.td = (s.dr >> 11) & 7;
       if (e.mode === 5) {                                        // accroché à un rebord : les trois bits du côté de chute disent où il en est de sa montée (0 pendu … 7 debout)
         const ga = a.mode === 5 ? ((a.dr >> 11) & 7) / 7 : 0, gb = b.mode === 5 ? ((b.dr >> 11) & 7) / 7 : a.mode === 5 ? 1 : 0, fm = f < 0 ? 0 : f > 1 ? 1 : f;
         e.grimpe = ga + (gb - ga) * fm; e.td = 0;
@@ -7806,6 +7933,7 @@ const JEU = (function () {
     e.colle = c.colle; e.tenu = c.tenu; e.tient = c.tient > 0 || c.bras > 0 ? 30 : 0; e.tire = c.tient > 0 ? 1 : 0; e.turbo = c.turbo; e.bouclier = c.bouclier; e.inv = c.inv; e.fete = c.fin > 0 && k < c.fin + 240; e.frein = c.frein > 0 ? 2 : 0; e.elan = c.elan > 0 && !NOYAU.surObstacle(W, c.prog) ? 1 : 0; e.bonus = 0;      // il fête son arrivée 4 s, puis il joue ; le turbo ne se voit pas sur un obstacle (il n'y agit pas)
     e.ombre = NOYAU.solSous(W, c.x, c.y, c.z, k); poser(e);
     e.pret = !!course && course.kp < 0 && course.kp > -190 && c.fin < 0;      // « 3, 2, 1 » : en position de départ
+    e.lien = course && c === course.moi && (e.tire || e.tenu > 0) ? lienMoi() : null;      // attraper : celui que je tiens ou qui me tient (dessin)
     PERSOS.anime(e, dt);
   }
   /* La caméra. Demande du 15.12.2026 : « la caméra doit être tournée à la souris plutôt que de se tourner automatiquement ».

@@ -3207,9 +3207,11 @@ const TRONCONS = (function () {
       } });
     T.plat(b, { L: 7, w });
   };
-  /* piliers : des plots ronds de hauteurs différentes, à franchir de saut en saut */
+  /* piliers : des plots ronds de hauteurs différentes, à franchir de saut en saut. Plus grands depuis le 17.12.2026 (sa demande à 8 h 12 :
+     « Les obstacles qui sont des plateformes rondes d'affilée à sauter sont difficiles à passer, augmente la taille de ces plateformes ») :
+     rayon 2,1 m au lieu de 1,55 (même espacement : il reste environ 1 m de vide entre deux plots au lieu de 2,1) */
   T.piliers = function (b, o) {
-    const n = o.n || 6, pal = b.pal, pas = 3.9, R = 1.55;
+    const n = o.n || 6, pal = b.pal, pas = 3.9, R = 2.1;
     b.debut('piliers');
     b.sol(0, 0, 2, 9, 4, {});
     b.guide(0, 0, 0, 3.6, 0); b.cp(0, 0, 1.5, 3);
@@ -3219,7 +3221,7 @@ const TRONCONS = (function () {
     for (let i = 0; i < n; i++) {
       const x = (i % 2 ? 1 : -1) * 1.7, z = 4 + 2.1 + i * pas, y = hs[i % hs.length] * (o.h || 1);
       b.disque(x, y, z, R, { ep: 7, c: i % 2 ? pal.sol2 : pal.sol, seg: 14 });
-      b.guide(x, y, z, 1.0, PAS); yf = y;
+      b.guide(x, y, z, 1.45, PAS); yf = y;
     }
     const z1 = 4 + 2.1 + (n - 1) * pas + 2.4, y1 = o.dy == null ? 0.6 : o.dy;
     b.sol(0, y1, z1 + 2, 9, 4, { ep: 1.2 });
@@ -3407,8 +3409,10 @@ const TRONCONS = (function () {
     b.fin(0, 0, z1 + 4, 0);
   };
   /* bouées : des plots ronds qui s'enfoncent sous le poids. Ne pas traîner dessus. */
+  /* (bouées plus grandes depuis le 17.12.2026, même demande que les piliers : rayon 2,3 m au lieu de 1,75, environ 0,75 m de vide entre
+     deux au lieu de 1,85) */
   T.bouees = function (b, o) {
-    const n = o.n || 5, pal = b.pal, R = 1.75, pas = 4.5, dx = 1.45;
+    const n = o.n || 5, pal = b.pal, R = 2.3, pas = 4.5, dx = 1.45;
     b.debut('bouees');
     b.sol(0, 0, 2, 9, 4, {});
     b.guide(0, 0, 0, 3.6, 0); b.cp(0, 0, 1.5, 3);
@@ -3418,7 +3422,7 @@ const TRONCONS = (function () {
       const s = b.mobile({ cyl: [x, -0.45, z, R, 0.9], axe: 'y' }, { t: 'poids', d: [0, -1.25, 0], kw: 2.3, ks: 1.5, kd: 4.2, smax: 1.7 }, { c: i % 2 ? pal.danger : pal.aide, c2: pal.clair, seg: 20 });
       s.vis.haut = i % 2 ? pal.danger : pal.aide;
       b.poteau(x, -7, z, 0.3, 5.2, { decor: true });
-      b.guide(x, 0, z, 1.1, PAS, s);
+      b.guide(x, 0, z, 1.5, PAS, s);
     }
     const z1 = 4 + 0.4 + R + (n - 1) * pas + R + 0.5;
     b.sol(0, 0, z1 + 2, 9, 4, { ep: 1.2 });
@@ -3426,8 +3430,13 @@ const TRONCONS = (function () {
     b.fin(0, 0, z1 + 4, 0);
   };
   /* rebonds : on traverse le vide de trampoline en trampoline */
+  /* (trampolines plus grands depuis le 18.12.2026, sa réponse à 5 h 09 : « oui pour les trampolines plateformes à la suite c'était trop
+     difficile » : rayon 2,6 m au lieu de 2, et 5,4 m entre deux au lieu de 6. Plus rapprochés, pas seulement plus grands : on rebondit
+     là où l'on touche le trampoline, donc un trampoline plus grand fait partir plus tôt et retomber plus court ; avec 6 m, en montant
+     (dy = 1), on retombait au bord du suivant. Un élève qui vise mal passe plus souvent : 16 fois sur 34 au lieu de 9, essai du
+     18.12.2026) */
   T.rebonds = function (b, o) {
-    const n = o.n || 4, pal = b.pal, R = 2.0, pas = 6.0, dy = o.dy == null ? 0.5 : o.dy;
+    const n = o.n || 4, pal = b.pal, R = 2.6, pas = 5.4, dy = o.dy == null ? 0.5 : o.dy;
     b.debut('rebonds');
     b.sol(0, 0, 2.5, 9, 5, {});
     b.guide(0, 0, 0, 3.6, 0); b.cp(0, 0, 1.5, 3);
@@ -3440,7 +3449,7 @@ const TRONCONS = (function () {
       b.disque(x, y, z, R, { sf: 4, bump: 11.6, special: 'trampoline', c: pal.aide, ep: 0.5 });
       b.disque(x, y - 0.5, z, R + 0.28, { ep: 0.6, c: pal.danger, decor: true, seg: 20, motif: false });
       b.poteau(x, y - 7.5, z, 0.4, 6.5, { decor: true });
-      b.guide(x, y + 0.1, z, 1.4, PAS);
+      b.guide(x, y + 0.1, z, 1.9, PAS);
     }
     const z1 = 5 + 1.3 + R + (n - 1) * pas + R + 2.4, y1 = y + 1.2;
     b.sol(0, y1, z1 + 3, 10, 6, { ep: 1.2 });
@@ -6596,6 +6605,9 @@ const JEU = (function () {
      mais les deux joueurs sont alors ralentis) ») : tant que le bouton reste enfoncé, je retiens l'élève attrapé, au plus PRISE.max ticks.
      Voir « Attraper » dans PAGAILLE.md. */
   const PRISE = { portee: 1.9, max: 240, laisse: 1.3, loin: 6, verif: 75, repit: 180, cd: 90, age: 120 };
+  /* sensibilité de la souris (radians par pixel) : 20 % de moins depuis le 17.12.2026 (sa demande à 8 h 12 : « réduis la sensibilité
+     de la souris de 20% » ; avant 0,0027 et 0,0022) */
+  const SOURIS_X = 0.0027 * 0.8, SOURIS_Y = 0.0022 * 0.8;
   const RATTRAPAGE = 0.05;                                       // le dernier élève court 5 % plus vite que le premier
   const temps = k => { const s = Math.max(0, k) / 60, m = Math.floor(s / 60), r = s - m * 60; return m + ':' + String(Math.floor(r)).padStart(2, '0') + ',' + Math.floor((r % 1) * 10); };
   const chrono = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -6626,8 +6638,13 @@ const JEU = (function () {
   /* ---------------------------------------------------------------- profil, identifiant */
   function memo(lieu, cle, val) { try { if (val === undefined) return lieu.getItem(cle); lieu.setItem(cle, val); } catch (e) { return null; } }
   function nouvelId() { let s = ''; const a = 'abcdefghijkmnpqrstuvwxyz23456789'; for (let i = 0; i < 8; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+  /* Le prénom et l'apparence ne restent que dans l'onglet (sessionStorage : gardés si on recharge la page pendant le cours, oubliés
+     quand on ferme le navigateur). Sa demande du 18.12.2026 : « je vais essayer pagaille avec une autre classe sur les mêmes ordis,
+     vérifie que quand on ouvre ça ne garde pas le progrès de ce qui était fait l'autre jour » : avant, le prénom de l'élève d'avant
+     restait écrit (localStorage) ; on efface cette ancienne mémoire. */
   function lireProfil() {
-    let o = null; try { o = JSON.parse(memo(localStorage, 'pagaille.profil') || 'null'); } catch (e) { o = null; }
+    try { localStorage.removeItem('pagaille.profil'); } catch (e) { /* */ }
+    let o = null; try { o = JSON.parse(memo(sessionStorage, 'pagaille.profil') || 'null'); } catch (e) { o = null; }
     const h = n => Math.floor(Math.random() * n), ent = (v, n, d) => Number.isInteger(v) && v >= 0 && v < n ? v : d;
     o = o || {};
     return { p: propre(o.p || ''), costume: ent(o.costume, 12, h(10)), casque: ent(o.casque, 12, h(10)), tete: ent(o.tete, 6, 0), dos: ent(o.dos, 6, 0) };
@@ -6690,7 +6707,7 @@ const JEU = (function () {
     salle.sur('arr', si(a => { if (course) for (const id of Object.keys(a)) { const d = course.distants[id]; if (d && a[id] && a[id].k != null) d.fin = a[id].k; } }));
     salle.sur('refus', si(() => { if (PROF && !demo) { JEU.surRefus && JEU.surRefus('regles'); } else passerHorsLigne(T('pas_ouvert')); }));
     salle.sur('exclu', si(() => { quitterCourse(); if (lobby) lobby.moi = null; montrer('accueil'); $('acc-erreur').textContent = T('exclu'); }));
-    salle.sur('renomme', si(p => { profil.p = propre(p) || profil.p; memo(localStorage, 'pagaille.profil', JSON.stringify(profil)); }));
+    salle.sur('renomme', si(p => { profil.p = propre(p) || profil.p; memo(sessionStorage, 'pagaille.profil', JSON.stringify(profil)); }));
   }
 
   /* ---------------------------------------------------------------- monde, pancartes */
@@ -6845,7 +6862,7 @@ const JEU = (function () {
     const p = propre($('prenom').value);
     if (p.length < 2) { $('acc-erreur').textContent = T('err_prenom'); $('prenom').focus(); return; }
     $('acc-erreur').textContent = '';
-    profil.p = p; memo(localStorage, 'pagaille.profil', JSON.stringify(profil));
+    profil.p = p; memo(sessionStorage, 'pagaille.profil', JSON.stringify(profil));
     const deja = S.present;
     if (deja) S.apparence({ p, c: apparence(profil) }); else S.entrer({ p, c: apparence(profil) });
     montrer(deja && retour === 'resultats' && !course && $('res').children.length ? 'resultats' : 'salon'); retour = 'salon'; $('vue').focus();
@@ -7036,7 +7053,7 @@ const JEU = (function () {
     majSalon();
     if (e.ph === 'course' && e.part) {
       const neuve = !course || course.m !== e.m || course.t0 !== e.t0;
-      if (neuve && e.part[monId] != null && S.pret) { if (phase === 'accueil') memo(localStorage, 'pagaille.profil', JSON.stringify(profil)); commencerCourse(e, false); }
+      if (neuve && e.part[monId] != null && S.pret) { if (phase === 'accueil') memo(sessionStorage, 'pagaille.profil', JSON.stringify(profil)); commencerCourse(e, false); }
       /* une manche part sans moi : je la regarde depuis la salle d'attente. Pas si je suis prêt (j'attends la suite dans la zone de départ),
          ni si je joue dans une zone, ni si je lis encore mon classement et mes réponses (je reste où je suis). */
       else if (neuve && !(S.pret && !PROF && !demo) && (phase === 'salon' || (PROF && !demo && JEU.regarde))) commencerCourse(e, true);
@@ -7750,7 +7767,7 @@ const JEU = (function () {
     const libre = jeTiens();
     if (libre) {
       const c = course ? course.moi : lobby.moi;
-      cam.yaw += sensDroite * souris.dx * 0.0027; cam.pitch += souris.dy * 0.0022; souris.dx = 0; souris.dy = 0;
+      cam.yaw += sensDroite * souris.dx * SOURIS_X; cam.pitch += souris.dy * SOURIS_Y; souris.dx = 0; souris.dy = 0;
       if (cam.pitch < -0.24) cam.pitch = -0.24; if (cam.pitch > 0.95) cam.pitch = 0.95;
       if (cam.yaw > Math.PI) cam.yaw -= 2 * Math.PI; if (cam.yaw < -Math.PI) cam.yaw += 2 * Math.PI;
       cam.dx = Math.sin(cam.yaw); cam.dz = Math.cos(cam.yaw);

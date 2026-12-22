@@ -50,8 +50,8 @@ h1{font-size:1.45rem;margin:0}header p{margin:0;color:#5b6675}
 .ligne label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer;color:#4b5665;align-self:stretch}.ligne.oui label{color:#1d2a3a}
 input[type=checkbox]{width:16px;height:16px;margin:0;flex:none;accent-color:var(--c,#1e5fa8);cursor:pointer}
 label sup{font-size:.68em;line-height:0;vertical-align:.55em}label em{font-family:"Times New Roman","Liberation Serif",serif;font-size:1.08em}
-.etoiles{display:flex;gap:3px;flex:none}
-.etoiles button{padding:0;width:34px;height:22px;font-size:.8rem;font-weight:bold;border:1.5px solid #cdd3da;border-radius:6px;color:#77818d;background:#fff;line-height:1}
+.etoiles{--l:34px;display:grid;grid-template-columns:repeat(4,var(--l));gap:3px;flex:none}      
+.etoiles button{padding:0;width:var(--l);height:22px;font-size:.8rem;font-weight:bold;border:1.5px solid #cdd3da;border-radius:6px;color:#77818d;background:#fff;line-height:1}
 .etoiles button:hover{border-color:#d99a00}
 .etoiles button[aria-pressed=true]{background:#ffd257;border-color:#d99a00;color:#3d2c00}
 .ligne:not(.oui) .etoiles{opacity:.45}.ligne:hover .etoiles{opacity:1}
@@ -98,7 +98,7 @@ dialog>footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;padd
   html,body{height:auto}body{display:block;padding-bottom:128px}#cote{border:0;overflow:visible}#jeux{grid-template-columns:1fr 1fr}#pages{overflow:visible;padding:10px 10px 16px}
   header{flex-direction:column;gap:2px;padding:10px 14px}dialog>header,.bloc header{flex-direction:row}
   #pied{position:fixed;left:0;right:0;bottom:0;flex-wrap:wrap;padding:8px 10px;gap:7px;z-index:2}#resume{flex-basis:100%;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pied button{padding:.5em .6em;font-size:.86rem;flex:1}#b-parts .mini{display:none}
-  .ligne{min-height:36px}.etoiles button{height:28px;width:33px}
+  .ligne{min-height:36px}.etoiles{--l:33px}.etoiles button{height:28px}
   dialog>footer{gap:7px;padding:9px 12px}dialog>footer button{font-size:.88rem}
   .part{flex-wrap:wrap;gap:6px}.part .nom,.part.theme .nom{flex:1 1 70%}.jauge{flex-basis:40%}.lien div{flex-wrap:wrap}.lien input{flex-basis:100%}
 }
@@ -879,7 +879,7 @@ const JEUX = [{"id": "pagaille", "nom": "Pagaille", "dossier": "pagaille/", "phr
   const CADENAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="11" width="15" height="10" rx="2" fill="currentColor"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
  
   function nomDans(e, s) {
-    if (!/[ᵐⁿ]/.test(s)) return FRACTIONS.dans(e, s);
+    if (!/[ᵐⁿ]/.test(s)) return FRACTIONS.dans(e, s.replace(/\([^)]*\)/g, m => m.replace(/ /g, NB)));
     const bas = { 'ᵐ': 'm', 'ⁿ': 'n', '⁺': '+', '⁻': '−' }; e.textContent = '';
     for (const m of s.split(/([ᵐⁿ⁺⁻]+(?: ∙ ⁿ)?)/)) {
       if (/^[ᵐⁿ⁺⁻]/.test(m)) { const p = el('sup'); for (const c of m) p.append(/[ᵐⁿ]/.test(c) ? el('em', '', bas[c]) : bas[c] || c); e.append(p); }
@@ -924,7 +924,7 @@ const JEUX = [{"id": "pagaille", "nom": "Pagaille", "dossier": "pagaille/", "phr
   }
   function boutonsEtoiles(d, l, actif, clic) {
     d.textContent = '';
-    for (const e of l) { const b = el('button', '', e + '★'); b.type = 'button'; b.dataset.e = e; b.title = e + (e > 1 ? ' étoiles' : ' étoile'); b.setAttribute('aria-label', b.title); b.onclick = () => clic(e); d.append(b); }
+    for (const e of l) { const b = el('button', '', e + '★'); b.type = 'button'; b.dataset.e = e; b.style.gridColumn = e; b.title = e + (e > 1 ? ' étoiles' : ' étoile'); b.setAttribute('aria-label', b.title); b.onclick = () => clic(e); d.append(b); }
     actif(d);
   }
   const bascule = (l, e) => { const n = l.includes(e) ? l.filter(k => k !== e) : l.concat(e).sort(); return n.length ? n : l; };

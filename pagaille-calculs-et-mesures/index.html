@@ -6726,6 +6726,9 @@ const PANNEAUX = (function () {
   }
 
 
+ 
+  function petitCote(P) { let m = 1e9; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; m = Math.min(m, Math.hypot(b[0] - a[0], b[1] - a[1])); }); return m; }
+  const fine = fig => fig.droits && petitCote(fig.pts) <= 0.4 * (Math.max(...fig.pts.map(p => p[0])) - Math.min(...fig.pts.map(p => p[0])));
   function figure(ctx, x, y, w, h, fig) {
     const P = fig.pts, n = P.length, autres = fig.formes || [], traits = fig.traits || [];
     const marge = fig.grille ? (fig.grille === true ? 1 : fig.grille) : 0;
@@ -6733,10 +6736,16 @@ const PANNEAUX = (function () {
     const voit = p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; };
     P.forEach(voit); autres.forEach(f => f.pts.forEach(voit)); traits.forEach(t => { voit(t.a); voit(t.b); });
     if (marge) { x0 = Math.floor(x0) - marge; y0 = Math.floor(y0) - marge; x1 = Math.ceil(x1) + marge; y1 = Math.ceil(y1) + (fig.marge_haut || marge); }
-    const px = Math.max(11, Math.round(Math.min(w * 0.105, h * 0.165) * (fig.taille || 1))), Ws = x1 - x0, Hs = y1 - y0;
+    const Ws = x1 - x0, Hs = y1 - y0, pxT = f => Math.max(11, Math.round(Math.min(w * 0.105, h * 0.165) * (fig.taille || 1) * f));
+    let px = pxT(1);
     let aire = 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; aire += a[0] * b[1] - b[0] * a[1]; }
     const sens = aire > 0 ? 1 : -1;
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; police(ctx, px); ctx.textBaseline = 'middle';
+ 
+    const angleHaut = k => {
+      const H = fig.haut, a = Q0(H.p, k), b = Q0(H.q, k), c = H.coin || H.cote || 1, d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, dx = (a[0] - b[0]) / d, dy = (a[1] - b[1]) / d, t = Math.min(px * 0.45, d * 0.24);
+      return [[b[0] + dx * t, b[1] + dy * t], [b[0] + dx * t - dy * t * c, b[1] + dy * t + dx * t * c], [b[0] - dy * t * c, b[1] + dx * t * c]];
+    };
  
     const Q0 = (p, k) => [(p[0] - x0) * k, (y1 - p[1]) * k];
     function mesures(k) {
@@ -6746,25 +6755,29 @@ const PANNEAUX = (function () {
         const a = Q0(P[i], k), b = Q0(P[(i + 1) % n], k), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
         const nx = -dy / d * sens, ny = dx / d * sens;
         const f = fig.cotes_f && fig.cotes_f[i] != null ? fig.cotes_f[i] : 0.5, o = fig.codes && fig.codes[i] ? 0.25 : 0;
-        l.push({ t, x: a[0] + dx * f + nx * px * (0.5 + o), y: a[1] + dy * f + ny * px * (0.82 + o), al: Math.abs(nx) < 0.35 ? 'center' : nx > 0 ? 'left' : 'right', coul: ENCRE, nx, ny, tx: dx / d, ty: dy / d, lg: d });
+        const pente = Math.abs(nx) < 0.35 ? Math.abs(nx / (ny || 1)) * ctx.measureText(t).width * 0.35 * Math.sign(ny) : 0;
+        l.push({ t, x: a[0] + dx * f + nx * px * (0.5 + o), y: a[1] + dy * f + ny * px * (0.82 + o) + pente, al: Math.abs(nx) < 0.35 ? 'center' : nx > 0 ? 'left' : 'right', coul: ENCRE, nx, ny, tx: dx / d, ty: dy / d, lg: d });
       }
-      if (fig.haut && fig.haut.t) { const H = fig.haut, a = Q0(H.p, k), b = Q0(H.q, k), c = H.cote || 1, d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, f = H.f == null ? 0.5 : H.f; l.push({ t: H.t, x: b[0] + (a[0] - b[0]) * f + c * px * 0.4, y: b[1] + (a[1] - b[1]) * f, al: c > 0 ? 'left' : 'right', coul: '#b01520', nx: -(b[1] - a[1]) / d * c, ny: (b[0] - a[0]) / d * c, tx: (a[0] - b[0]) / d, ty: (a[1] - b[1]) / d, lg: d }); }
+      if (fig.haut && fig.haut.t) {
+        const H = fig.haut, a = Q0(H.p, k), b = Q0(H.q, k), c = H.cote || 1, d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, f = H.f == null ? 0.5 : H.f;
+        l.push({ t: H.t, x: b[0] + (a[0] - b[0]) * f + c * px * 0.4, y: b[1] + (a[1] - b[1]) * f, al: c > 0 ? 'left' : 'right', coul: '#b01520', nx: -(b[1] - a[1]) / d * c, ny: (b[0] - a[0]) / d * c, tx: (a[0] - b[0]) / d, ty: (a[1] - b[1]) / d, lg: d, haut: true });
+      }
       for (const T of traits) {
         if (!T.t) continue;
         const a = Q0(T.a, k), b = Q0(T.b, k), f = T.f == null ? 0.5 : T.f, c = T.cote || 1, dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
         const nx = -dy / d * c, ny = dx / d * c, mx = a[0] + dx * f, my = a[1] + dy * f;
         l.push({ t: T.t, x: mx + nx * px * 0.45, y: my + ny * px * 0.72, al: Math.abs(nx) < 0.35 ? 'center' : nx > 0 ? 'left' : 'right', coul: T.coul || ENCRE, nx, ny, tx: dx / d, ty: dy / d, lg: d });
       }
-      const bornes = e => { const lw = ctx.measureText(e.t).width; e.g = e.al === 'center' ? e.x - lw / 2 : e.al === 'right' ? e.x - lw : e.x; e.d = e.g + lw; };
+      const bornes = e => { const lw = ctx.measureText(e.t).width * (e.s || 1); e.g = e.al === 'center' ? e.x - lw / 2 : e.al === 'right' ? e.x - lw : e.x; e.d = e.g + lw; };
       l.forEach(bornes);
 
 
       const touche = (e, f) => e.g < f.d + px * 0.15 && f.g < e.d + px * 0.15 && Math.abs(e.y - f.y) < px * 1.05;
       const segs = [], bord = pts => pts.forEach((p, i) => segs.push([Q0(p, k), Q0(pts[(i + 1) % pts.length], k)]));
       bord(P); autres.forEach(f => bord(f.pts)); traits.forEach(T => segs.push([Q0(T.a, k), Q0(T.b, k)]));
-      if (fig.haut) segs.push([Q0(fig.haut.p, k), Q0(fig.haut.q, k)]);
+      if (fig.haut) { const A = angleHaut(k); segs.push([Q0(fig.haut.p, k), Q0(fig.haut.q, k)], [A[0], A[1]], [A[1], A[2]]); }
       const coupe = (e, s) => {
-        const gx = e.g + 1, dx2 = e.d - 1, hy = e.y - px * 0.42, by = e.y + px * 0.42, [a, b] = s, vx = b[0] - a[0], vy = b[1] - a[1];
+        const gx = e.g + 1, dx2 = e.d - 1, hy = e.y - px * 0.42 * (e.s || 1), by = e.y + px * 0.42 * (e.s || 1), [a, b] = s, vx = b[0] - a[0], vy = b[1] - a[1];
         let t0 = 0, t1 = 1;
         for (const [p, q] of [[-vx, a[0] - gx], [vx, dx2 - a[0]], [-vy, a[1] - hy], [vy, by - a[1]]]) {
           if (Math.abs(p) < 1e-9) { if (q < 0) return false; continue; }
@@ -6776,8 +6789,18 @@ const PANNEAUX = (function () {
       const essais = [];
       for (const dn of [0, 0.3, 0.6, 0.9]) for (const st of [0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4]) essais.push([st, dn]);
       essais.sort((p, q) => Math.abs(p[0]) + p[1] * 0.4 - Math.abs(q[0]) - q[1] * 0.4);
+
+
+      const placeHaut = e => {
+        const H = fig.haut, a = Q0(H.p, k), b = Q0(H.q, k), c = H.cote || 1, O = { x: e.x, y: e.y, al: e.al, nx: e.nx, ny: e.ny };
+        for (const t of [1, 0.85, 0.72, 0.64]) for (const cc of H.coin ? [c] : [c, -c]) for (const f of [0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.21]) {
+          e.s = t; e.x = b[0] + (a[0] - b[0]) * f + cc * px * 0.4; e.y = b[1] + (a[1] - b[1]) * f; e.al = cc > 0 ? 'left' : 'right'; bornes(e);
+          if (libre(e, l.indexOf(e))) { e.nx *= cc * c; e.ny *= cc * c; return true; }
+        }
+        Object.assign(e, O); e.s = 1; bornes(e); return false;
+      };
       for (let j = 0; j < l.length; j++) {
-        const e = l[j]; if (libre(e, j)) continue;
+        const e = l[j]; if (libre(e, j) || (e.haut && placeHaut(e))) continue;
         const x = e.x, y = e.y; let ok = false;
         for (const [st, dn] of essais) {
           e.x = x + (e.tx || 0) * st * (e.lg || 0) + (e.nx || 0) * px * dn; e.y = y + (e.ty || 0) * st * (e.lg || 0) + (e.ny || 0) * px * dn; bornes(e);
@@ -6787,10 +6810,15 @@ const PANNEAUX = (function () {
       }
       return l;
     }
-    const mc = fig.codes ? px * 0.35 : 0;
-    const boite = k => { let g = -mc, d = Ws * k + mc, hh = -mc, b = Hs * k + mc; for (const e of mesures(k)) { if (e.g < g) g = e.g; if (e.d > d) d = e.d; if (e.y - px * 0.62 < hh) hh = e.y - px * 0.62; if (e.y + px * 0.62 > b) b = e.y + px * 0.62; } return [g, d, hh, b]; };
-    let k = Math.min(w / Ws, h / Hs);
-    for (let i = 0; i < 4; i++) { const B = boite(k); k = Math.max(4, Math.min((w - 6 - (B[1] - B[0] - Ws * k)) / Ws, (h - 6 - (B[3] - B[2] - Hs * k)) / Hs)); }
+    const boite = k => { const mc = fig.codes ? px * 0.35 : 0; let g = -mc, d = Ws * k + mc, hh = -mc, b = Hs * k + mc; for (const e of mesures(k)) { if (e.g < g) g = e.g; if (e.d > d) d = e.d; if (e.y - px * 0.62 < hh) hh = e.y - px * 0.62; if (e.y + px * 0.62 > b) b = e.y + px * 0.62; } return [g, d, hh, b]; };
+    let k; const cale = () => {
+      k = Math.min(w / Ws, h / Hs);
+      for (let i = 0; i < 4; i++) { const B = boite(k); k = Math.max(4, Math.min((w - 6 - (B[1] - B[0] - Ws * k)) / Ws, (h - 6 - (B[3] - B[2] - Hs * k)) / Hs)); }
+    };
+    cale();
+ 
+    const petit = petitCote(P);
+    if (fig.droits) for (const f of [0.88, 0.78, 0.7]) { if (petit * k >= 2.6 * px || fig.taille) break; px = pxT(f); police(ctx, px); cale(); }
     const B = boite(k), ox = x + (w - (B[1] - B[0])) / 2 - B[0], oy = y + (h - (B[3] - B[2])) / 2 - B[2];
     const Q = p => { const q = Q0(p, k); return [ox + q[0], oy + q[1]]; }, e = Math.max(2, px * 0.15);
     const chemin = pts => { ctx.beginPath(); pts.forEach((p, i) => { const q = Q(p); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); };
@@ -6811,11 +6839,14 @@ const PANNEAUX = (function () {
       if (T.tir) ctx.setLineDash([px * 0.36, px * 0.3]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.strokeStyle = ENCRE;
+
+
+    const td = Math.min(px * 0.5, petit * k * 0.24) / k;
     if (fig.droits) for (let i = 0; i < n; i++) {
       const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], ux = a[0] - b[0], uy = a[1] - b[1], vx = c[0] - b[0], vy = c[1] - b[1], lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
       if (Math.abs(ux * vx + uy * vy) > 1e-6 * lu * lv || (ux * vy - uy * vx) * sens > 0) continue;
-      const t = px * 0.5 / k, q0 = Q([b[0] + ux / lu * t, b[1] + uy / lu * t]), q1 = Q([b[0] + ux / lu * t + vx / lv * t, b[1] + uy / lu * t + vy / lv * t]), q2 = Q([b[0] + vx / lv * t, b[1] + vy / lv * t]);
-      ctx.lineWidth = e * 0.6; ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.stroke();
+      const t = td, q0 = Q([b[0] + ux / lu * t, b[1] + uy / lu * t]), q1 = Q([b[0] + ux / lu * t + vx / lv * t, b[1] + uy / lu * t + vy / lv * t]), q2 = Q([b[0] + vx / lv * t, b[1] + vy / lv * t]);
+      ctx.lineWidth = Math.min(e * 0.6, Math.max(1, td * k * 0.2)); ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.stroke();
     }
     if (fig.codes) for (let i = 0; i < n; i++) {
       const m = fig.codes[i]; if (!m) continue;
@@ -6825,11 +6856,11 @@ const PANNEAUX = (function () {
       ctx.stroke();
     }
     if (fig.haut) {
-      const H = fig.haut, a = Q(H.p), b = Q(H.q), c = H.coin || H.cote || 1, d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, dx = (a[0] - b[0]) / d, dy = (a[1] - b[1]) / d, t = px * 0.45;
+      const a = Q(fig.haut.p), b = Q(fig.haut.q);
       ctx.strokeStyle = '#d1242f'; ctx.lineWidth = e * 0.85; ctx.setLineDash([px * 0.4, px * 0.34]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
-      ctx.lineWidth = e * 0.6; ctx.beginPath(); ctx.moveTo(b[0] + dx * t, b[1] + dy * t); ctx.lineTo(b[0] + dx * t - dy * t * c, b[1] + dy * t + dx * t * c); ctx.lineTo(b[0] - dy * t * c, b[1] + dx * t * c); ctx.stroke();
+      ctx.lineWidth = e * 0.6; ctx.beginPath(); angleHaut(k).forEach((p, i) => (i ? ctx.lineTo(ox + p[0], oy + p[1]) : ctx.moveTo(ox + p[0], oy + p[1]))); ctx.stroke();
     }
-    for (const m of mesures(k)) { ctx.fillStyle = m.coul; ctx.textAlign = m.al; ctx.fillText(m.t, ox + m.x, oy + m.y); }
+    for (const m of mesures(k)) { police(ctx, px * (m.s || 1)); ctx.fillStyle = m.coul; ctx.textAlign = m.al; ctx.fillText(m.t, ox + m.x, oy + m.y); }
     const nomme = (pts, t) => {
       if (!t) return; let sx = 0, sy = 0; pts.forEach(p => { sx += p[0]; sy += p[1]; }); const c = Q([sx / pts.length, sy / pts.length]);
       police(ctx, Math.round(px * 0.95)); const lw = ctx.measureText(t).width;
@@ -6848,7 +6879,7 @@ const PANNEAUX = (function () {
     ctx.fillText(n ? 'QUESTION ' + n + (total ? ' SUR ' + total : '') : 'QUESTION', W / 2, 45 * u);
     const hx = 46 * u, haut = 92 * u, bas = H - 30 * u;
     let larg = W - 2 * hx, cx = W / 2;
-    if (q.fig) { const wf = larg * (q.fig.part || 0.47); figure(ctx, hx + larg - wf + 8 * u, haut - 6 * u, wf, bas - haut + 12 * u, q.fig); larg -= wf + 10 * u; cx = hx + larg / 2; }
+    if (q.fig) { const wf = larg * (q.fig.part || (fine(q.fig) && !q.tt ? 0.56 : 0.47)); figure(ctx, hx + larg - wf + 8 * u, haut - 6 * u, wf, bas - haut + 12 * u, q.fig); larg -= wf + 10 * u; cx = hx + larg / 2; }
     let ht = 0;
     if (q.tab) { ht = Math.min(190 * u, (bas - haut) * 0.5); tableau(ctx, q.tab, hx, bas - ht, larg, ht, 3 * u); ht += 20 * u; }
     const hz = bas - haut - ht;

@@ -1450,7 +1450,7 @@ const NOYAU = (function () {
   const ELAN = 1.4;
 
 
-  const FAUX_S = 12;
+  const FAUX_S = 12, FAUX_DUREE = 0.8;
 
 
   const TENU = 0.6, TIENT = 0.35, LAS = 0.5, BRAS = 0.8, LAISSE_V = 4.2;
@@ -1739,6 +1739,7 @@ const NOYAU = (function () {
     for (const p of W.portes) if (p.s > c.prog + 1) { if (p.s < c.fz) c.fz = p.s; break; }
     const L = c.fz - c.fa > 3 ? c.fz - c.fa : 3;
     c.frein = L / (L + FAUX_S * VIT); c.elan = 0;
+    c.fz = c.fa + (c.fz - c.fa) * FAUX_DUREE;
  
     const rx = c.vx - c.pvx, rz = c.vz - c.pvz, vh = Math.sqrt(rx * rx + rz * rz), vm = c.frein * VIT * c.kv;
     if (vh > vm) { c.vx = c.pvx + rx * vm / vh; c.vz = c.pvz + rz * vm / vh; }
@@ -1942,7 +1943,7 @@ const NOYAU = (function () {
   }
 
   return { PI, TAU, DT, dsin, dcos, frac, hasard, alea, forme, boiteEnglobante, poser, monde, ajouterGuide, finir, touche, perso, copier, pas, suivre, pointGuide, placer, depart,
-    solSous, hauteurForme, proches, neutre, peser, reposer, renverser, cote, placeLibre, grimpe, saisir, dessusFixe, ACC, MODE, EV, RAYON, HAUT, VIT, G, SAUT, CHAMPS, ELAN, FAUX_S, TENU, BRAS, TIENT, LAS, LAISSE_V, surObstacle, prochainObstacle, freinFaux,
+    solSous, hauteurForme, proches, neutre, peser, reposer, renverser, cote, placeLibre, grimpe, saisir, dessusFixe, ACC, MODE, EV, RAYON, HAUT, VIT, G, SAUT, CHAMPS, ELAN, FAUX_S, FAUX_DUREE, TENU, BRAS, TIENT, LAS, LAISSE_V, surObstacle, prochainObstacle, freinFaux,
     get PGX() { return PGX; }, get PGY() { return PGY; }, get PGZ() { return PGZ; }, get PGI() { return PGI; },
     get NC() { return NC; }, get DFS() { return DFS; }, CAND };
 })();
@@ -6131,12 +6132,9 @@ const TEXTES = (function () {
     juste: ['Juste ! Bonus : {0}', 'Correct! Bonus: {0}', '¡Correcto! Bonus: {0}', 'Правильно! Бонус: {0}', 'درست! جایزه: {0}'],
     jq_question: ['jusqu’à la prochaine question', 'until the next question', 'hasta la siguiente pregunta', 'до наступного запитання', 'تا سؤال بعدی'],
     jq_arrivee: ['jusqu’à l’arrivée', 'until the finish', 'hasta la meta', 'до фінішу', 'تا خط پایان'],
-    jq_obstacle: ['jusqu’au prochain obstacle', 'until the next obstacle', 'hasta el próximo obstáculo', 'до наступної перешкоди', 'تا مانع بعدی'],
     sauf_obs: ['pas sur les obstacles', 'not on obstacles', 'no en los obstáculos', 'не на перешкодах', 'نه روی موانع'],
     faux: ['Faux : la bonne réponse était {0}.', 'Wrong: the correct answer was {0}.', 'Incorrecto: la respuesta correcta era {0}.', 'Неправильно: правильна відповідь — {0}.', 'غلط: جواب درست {0} بود.'],
-    ralenti_obstacle: ['Tu es très ralenti jusqu’au prochain obstacle.', 'You are slowed down a lot until the next obstacle.', 'Vas muy lento hasta el próximo obstáculo.', 'Ти рухаєшся дуже повільно до наступної перешкоди.', 'تا مانع بعدی خیلی کُند می‌شوی.'],
-    ralenti_question: ['Tu es très ralenti jusqu’à la prochaine question.', 'You are slowed down a lot until the next question.', 'Vas muy lento hasta la siguiente pregunta.', 'Ти рухаєшся дуже повільно до наступного запитання.', 'تا سؤال بعدی خیلی کُند می‌شوی.'],
-    ralenti_arrivee: ['Tu es très ralenti jusqu’à l’arrivée.', 'You are slowed down a lot until the finish.', 'Vas muy lento hasta la meta.', 'Ти рухаєшся дуже повільно до фінішу.', 'تا خط پایان خیلی کُند می‌شوی.'],
+    ralenti: ['Tu es très ralenti.', 'You are slowed down a lot.', 'Vas muy lento.', 'Ти рухаєшся дуже повільно.', 'خیلی کُند می‌شوی.'],
     tres_ralenti: ['Très ralenti', 'Very slow', 'Muy lento', 'Дуже повільно', 'خیلی کُند'],
     b_turbo: ['Turbo', 'Turbo', 'Turbo', 'Турбо', 'توربو'],
     b_banane: ['Peaux de banane', 'Banana peels', 'Cáscaras de plátano', 'Бананові шкірки', 'پوست موز'],
@@ -7696,11 +7694,10 @@ const JEU = (function () {
 
 
       course.bonus = null; NOYAU.freinFaux(W, c); c.turbo = 0; c.colle = Math.max(c.colle, 60); c.ev |= EV.FAUX;
-      course.freinJq = c.fz >= W.total - 1 ? 'arrivee' : W.portes.some(p => Math.abs(p.s - c.fz) < 0.01) ? 'question' : 'obstacle';
       r.className = 'faux'; b.textContent = T('faux', 'ABCD'[q.b]);
       const fr = document.createElement('div'); fr.className = 'fr'; fr.textContent = q.e; r.appendChild(fr);
       if (q.et) { const tr = document.createElement('div'); tr.className = 'tr'; tr.dir = sens(); tr.textContent = q.et; r.appendChild(tr); }
-      const m = document.createElement('i'); m.textContent = T('ralenti_' + course.freinJq); r.appendChild(m);
+      const m = document.createElement('i'); m.textContent = T('ralenti'); r.appendChild(m);
       course.retourFin = performance.now() + (q.et ? 10500 : 8000);
       RENDU.eclat('poussiere', c.x, c.y + 0.4, c.z, 10); RENDU.onde(c.x, c.y, c.z, 1.8, [0.62, 0.45, 1], 0.5); PERSOS.humeur(moiDessin, -1);
     }
@@ -7712,13 +7709,13 @@ const JEU = (function () {
     const c = course && course.moi, hud = $('hud'), bo = $('h-etat'); if (!c) return;
     const fini = c.fin >= 0, der = course.porte >= W.portes.length;
     if (fini && course.bonus) { course.bonus = null; c.elan = 0; }
-    const cle = (fini ? 'f' : c.frein > 0 ? 'R' + course.freinJq : '') + (der ? 'd' : '') + '|' + (course.bonus || '');
+    const cle = (fini ? 'f' : c.frein > 0 ? 'R' : '') + (der ? 'd' : '') + '|' + (course.bonus || '');
     if (!force && cle === course.etatVu) return;
     course.etatVu = cle; bo.textContent = ''; course.barreFrein = null;
     const jusque = der ? T('jq_arrivee') : T('jq_question');
     if (!fini && c.frein > 0) {
-      const d = document.createElement('div'); d.className = 'frein'; const b = document.createElement('b'); b.textContent = T('tres_ralenti'); const s = document.createElement('span'); s.textContent = T('jq_' + course.freinJq);
-      const i = document.createElement('i'); d.appendChild(b); d.appendChild(s); d.appendChild(i); bo.appendChild(d); course.barreFrein = i;
+      const d = document.createElement('div'); d.className = 'frein'; const b = document.createElement('b'); b.textContent = T('tres_ralenti');
+      const i = document.createElement('i'); d.appendChild(b); d.appendChild(i); bo.appendChild(d); course.barreFrein = i;
     }
     const n = fini ? null : course.bonus; $('h-bonus').hidden = !n;
     if (n) { $('h-bonus-nom').textContent = T('b_' + n); $('h-bonus-fin').textContent = jusque + (n === 'turbo' ? ' (' + T('sauf_obs') + ')' : ''); dessinBonus($('h-bonus-img'), n); }

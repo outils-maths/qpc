@@ -15,7 +15,7 @@
 @font-face{font-family:"ZDot";font-style:normal;font-weight:100 900;unicode-range:U+2219;src:url(data:font/woff;base64,d09GRgABAAAAAAJ4AAoAAAAAArwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABZAAAAC8AAABgZzhlCWNtYXAAAAGcAAAAKgAAADQADCJsZ2x5ZgAAAdAAAABFAAAAarGfwD9oZWFkAAAA9AAAADYAAAA2LtixRGhoZWEAAAEsAAAAHwAAACQEdgDeaG10eAAAAZQAAAAGAAAABgGkAABsb2NhAAAByAAAAAYAAAAGADUAAG1heHAAAAFMAAAAFgAAACAABAAibmFtZQAAAhgAAABMAAAAVzxMgUlwb3N0AAACZAAAABQAAAAqcHoDZAABAAAAAQAAr+uerF8PPPUAAwPoAAAAAOc3NtkAAAAA5zc22QBQAP8BBAGzAAAAAwACAAAAAAAAeJxjYGRgYFb4b8HAwBjCEMAQwMjCABRBAYwAP0ECWAB4nGNgZGBgYGJQYADRIBYaAAADzgAnAAB4nGNgZgxhnMDAysDCQBxwgDHsgYCBQUlSSZJZ4b8FAwOzAsMJNLUKDAwAyfYFCgABVAAAAFAAAHicY2BgYGJgYGAGYhEgyQimWRgUgDQLEAL5SpL//0PIuy/A8gwAUjsGlwAAAAAAAAA1AAB4nGNgZAhg+M/IwriZQZ6BgVGEnQ0ElZXU1UDQ1MTcDASNjcTFQJCRhZ2dh1dQQEhIQJCXh50dlccYiVUYwmMAAF8fCUoAAAB4nC3IMQrAIBBE0b8qJCFgk7vkBJ7A0s5CbARB9P7ZgFO9+YDjRfgnarYNhz6LuEvLyb1t8Dwp9BlLXS0PEoHOJFKoLBqZ8QHMZglOeJxjYGLAD4DyjEzMKfklAAMoAVI=) format("woff");}
 
 :root{ --bleu:#1f5fa8; --orange:#c25b00; --vert:#2e7d32; --rose:#d81b60; --rouge:#c0392b; --ink:#1b1f27; --soft:#5a6272; --paper:#fbfaf6; --line:#d6d1c4; --barh:3rem;
-  --p1:#1f5fa8; --p2:#c25b00; --p3:#2e7d32; }
+  }
 *{ box-sizing:border-box; }
 html{ font-size:clamp(13px, calc(min(1.6vh, 1.1vw) + 4px), 34px); }
 html,body{ margin:0; height:100%; overflow:hidden; background:#02040a; color:var(--ink);
@@ -61,10 +61,6 @@ body:not(.st-title) #title{ display:none; }
   background:var(--paper); border-radius:1rem; box-shadow:0 .5rem 2rem rgba(0,0,0,.5); display:flex; flex-direction:column; overflow:hidden; }
 body.portrait #panel{ left:.5rem; right:.5rem; top:auto; bottom:.5rem; width:auto; height:50%; }
 #pin{ flex:1; overflow-y:auto; overflow-x:hidden; padding:.9rem 1rem 1rem; display:flex; flex-direction:column; gap:.65rem; }
-.turn{ display:flex; align-items:center; gap:.5rem; align-self:flex-start; padding:.25rem .7rem .25rem .3rem; border-radius:2rem; color:#fff; font-weight:700; font-size:.95rem; background:var(--p1); }
-.turn .dot{ width:1.5rem; height:1.5rem; border-radius:50%; background:rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; }
-.turn small{ font-weight:500; opacity:.9; }
-.turn.p2{ background:var(--p2); } .turn.p3{ background:var(--p3); }
 .oname{ line-height:1.15; }
 .oname b{ font-size:1.3rem; }
 .oname .dim{ color:var(--soft); font-weight:500; font-size:.95rem; }
@@ -76,7 +72,6 @@ body.portrait #panel{ left:.5rem; right:.5rem; top:auto; bottom:.5rem; width:aut
 #pin.answered .prompt .trs, #pin.answered .oname .trs{ display:none; }
 #pin.answered .stem{ font-size:1.25rem; padding:.25rem .3rem; } #pin.answered .stem.long{ font-size:1.1rem; } #pin.answered .stem.xlong{ font-size:1rem; }
 #pin.answered{ gap:.5rem; }
-body.low #pin.answered .turn, body.portrait #pin.answered .turn, body.short #pin.answered .turn{ display:none; }
 #pin{ scroll-padding-bottom:5.5rem; }
 .card .rapl{ color:var(--orange); font-weight:700; font-size:1.05rem; margin-top:-.35rem; }
 .prompt b{ font-size:1.12rem; }
@@ -248,13 +243,11 @@ body:not(.st-load) #load{ display:none; }
 .vlist{ display:grid; grid-template-columns:1fr 1fr; gap:.45rem; }
 .vlist .btn{ justify-content:space-between; font-size:.98rem; min-height:2.5rem; text-align:left; }
 .vlist .btn:disabled{ opacity:.5; cursor:default; }
-.seg3{ display:flex; gap:.4rem; }
-.seg3 button{ flex:1; min-height:2.8rem; border-radius:.7rem; border:2px solid var(--line); background:#fff; font-weight:700; font-size:1.2rem; display:flex; align-items:center; justify-content:center; gap:.4rem; }
-.seg3 button.on{ border-color:var(--bleu); background:#e6eef8; color:var(--bleu); }
-.prow{ display:grid; grid-template-columns:auto 1fr 1fr; gap:.5rem; align-items:center; }
-.prow .dot{ width:1.9rem; height:1.9rem; border-radius:50%; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; background:var(--p1); }
-.prow.p2 .dot{ background:var(--p2); } .prow.p3 .dot{ background:var(--p3); }
-.prow input, .prow select, .inp{ font:inherit; min-height:2.5rem; border:2px solid var(--line); border-radius:.6rem; padding:0 .6rem; background:#fff; min-width:0; width:100%; }
+.lgbox{ display:flex; flex-direction:column; gap:.7rem; }
+.lggrid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(8.6rem, 1fr)); gap:.45rem; }
+.lggrid button{ min-height:2.7rem; padding:.3rem .5rem; border-radius:.7rem; border:2px solid var(--line); background:#fff; font:inherit; font-weight:650; font-size:1.05rem; cursor:pointer; }
+.lggrid button:hover{ border-color:var(--bleu); } .lggrid button.on{ border-color:var(--bleu); background:#e6eef8; color:var(--bleu); }
+.inp{ font:inherit; min-height:2.5rem; border:2px solid var(--line); border-radius:.6rem; padding:0 .6rem; background:#fff; min-width:0; width:100%; }
 .hint{ font-size:.88rem; color:var(--soft); }
 .profbox{ border:2px dashed var(--rose); border-radius:.8rem; padding:.6rem .7rem; display:flex; flex-direction:column; gap:.5rem; }
 .profbox h3{ margin:0; color:var(--rose) !important; }
@@ -1646,7 +1639,6 @@ W('w.ex', 'Exemple', 'Example', 'Ejemplo', 'Exemplo', 'Esempio', 'Shembull', 'Ö
 W('w.got', 'J’ai compris', 'Got it', 'Entendido', 'Percebi', 'Ho capito', 'E kuptova', 'Anladım', 'Зрозуміло', 'Понятно', 'فهمت', 'فهمیدم');
 W('w.replay', 'Revoir le zoom', 'Watch the zoom again', 'Ver el zoom otra vez', 'Ver o zoom outra vez', 'Rivedi lo zoom', 'Shiko përsëri zmadhimin', 'Zoomu tekrar izle', 'Переглянути зум ще раз', 'Посмотреть зум ещё раз', 'شاهد التكبير مرة أخرى', 'زوم را دوباره ببین');
 W('w.look', 'Regarde le voyage.', 'Watch the journey.', 'Mira el viaje.', 'Olha a viagem.', 'Guarda il viaggio.', 'Shiko udhëtimin.', 'Yolculuğu izle.', 'Дивись на подорож.', 'Смотри на путешествие.', 'شاهد الرحلة.', 'سفر را تماشا کن.');
-W('w.turn', 'À toi', 'Your turn', 'Te toca', 'É a tua vez', 'Tocca a te', 'Radha jote', 'Sıra sende', 'Твоя черга', 'Твоя очередь', 'دورك', 'نوبت توست');
 W('w.bigger', 'fois plus grand', 'times bigger', 'veces más grande', 'vezes maior', 'volte più grande', 'herë më i madh', 'kat daha büyük', 'разів більше', 'раз больше', 'مرّة أكبر', 'برابر بزرگ‌تر');
 W('w.smaller', 'fois plus petit', 'times smaller', 'veces más pequeño', 'vezes menor', 'volte più piccolo', 'herë më i vogël', 'kat daha küçük', 'разів менше', 'раз меньше', 'مرّة أصغر', 'برابر کوچک‌تر');
 W('w.right', 'la virgule va à droite', 'the decimal point moves right', 'la coma va a la derecha', 'a vírgula vai para a direita', 'la virgola va a destra', 'presja shkon djathtas', 'virgül sağa gider', 'кома йде праворуч', 'запятая идёт вправо', 'الفاصلة تتحرّك إلى اليمين', 'ممیز به راست می‌رود');
@@ -2323,25 +2315,25 @@ function toast(html, ms){ const t = $('toast'); t.innerHTML = html; t.classList.
 
 const PROF = false;
 const SAVE_KEY = 'zoom-puissances-10-b' + (PROF ? '-prof' : '');
-const G = {ver: 1, team: [{name: '', lang: ''}], done: {}, found: {}, cp: null,
-  mode: 'load', v: 0, S: [], i: 0, ins: 0, pts: 0, max: 0, qn: 0, turn: 0, tok: 0, cur: null, wait: null, rr: null, demoI: 0, demoT: null, card: null, freeSel: null,
+const G = {ver: 1, lang: '', askLang: false, done: {}, found: {}, cp: null,
+  mode: 'load', v: 0, S: [], i: 0, ins: 0, pts: 0, max: 0, qn: 0, tok: 0, cur: null, wait: null, rr: null, demoI: 0, demoT: null, card: null, freeSel: null,
   lastGo: null, demo: null, demoRun: false, rep: null, rtok: 0};
 const AUTO = {on: false, speed: 'lent', n: 0, timer: null};
 const VOYS = Array.from({length: NVOY}, (_, i) => i + 1);
 const FLY = {speed: 0.4, min: 3, before: 1700, after: 1400, extra: 2};
 
-function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify({ver: G.ver, team: G.team, done: G.done, found: G.found, cp: G.cp})); } catch (e){} }
+function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify({ver: G.ver, team: [{lang: G.lang}], done: G.done, found: G.found, cp: G.cp})); } catch (e){} }
 function load(){
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (d && d.ver >= 1 && d.ver <= NVERS && Array.isArray(d.team) && d.team.length){
-      G.ver = d.ver; G.team = d.team.slice(0, 3).map(t => ({name: String(t.name || '').slice(0, 14), lang: LCOL[t.lang] ? t.lang : ''}));
+      const langs = d.team.map(t => t && LCOL[t.lang] ? t.lang : ''); G.ver = d.ver; G.lang = langs[0]; G.askLang = langs.some(l => l !== langs[0]);
       G.done = d.done || {}; G.found = d.found || {}; G.cp = d.cp || null; return true;
     }
   } catch (e){}
   return false;
 }
-const syncLangs = () => { TR.langs = G.team.map(t => t.lang).filter((l, i, a) => l && a.indexOf(l) === i); };
+const syncLangs = () => { TR.langs = G.lang ? [G.lang] : []; };
 const totalStars = () => VOYS.reduce((s, v) => s + (G.done[v] ? G.done[v].stars : 0), 0);
 const unlocked = v => PROF || v === 1 || !!G.done[v - 1] || !!G.done[v];
 const starsHtml = (n, cls) => '<span class="stars ' + (cls || '') + '">' + [1, 2, 3].map(i => '<span class="' + (i <= n ? 'on' : '') + '">' + icon('star') + '</span>').join('') + '</span>';
@@ -2383,14 +2375,14 @@ function showTitle(){
   const started = !!G.cp || Object.keys(G.done).length > 0;
   if (started){
     const v = G.cp ? G.cp.v : VOYS.find(x => !G.done[x]);
-    if (v) tb.appendChild(btn(icon('play') + '<span>Continuer <small>· voyage ' + v + '</small></span>', () => startVoyage(v, G.cp && G.cp.v === v ? G.cp : null), 'or'));
+    if (v) tb.appendChild(btn(icon('play') + '<span>Continuer <small>· voyage ' + v + '</small></span>', () => withLang(() => startVoyage(v, G.cp && G.cp.v === v ? G.cp : null)), 'or'));
     if (PROF || totalStars() > 0) tb.appendChild(btn(icon('zoom') + '<span>Voyage libre</span>', startFree, 'sec'));
-    tb.appendChild(btn('<span>Nouvelle partie</span>', () => teamDialog(true), 'sec'));
-  } else tb.appendChild(btn(icon('play') + '<span>Jouer</span>', () => teamDialog(true), 'or'));
+    tb.appendChild(btn('<span>Nouvelle partie</span>', () => langDialog(true), 'sec'));
+  } else tb.appendChild(btn(icon('play') + '<span>Jouer</span>', () => langDialog(true), 'or'));
   const tv = $('tvoy'); tv.innerHTML = '';
   if (started || PROF) for (let v = 1; v <= NVOY; v++){
     const c = el('button', 'vchip', '<b>' + v + '</b><span>' + esc(TR.t('v.' + v)) + '</span>' + starsHtml(G.done[v] ? G.done[v].stars : 0, 'sm'));
-    c.disabled = !unlocked(v); c.onclick = () => startVoyage(v, null); tv.appendChild(c);
+    c.disabled = !unlocked(v); c.onclick = () => withLang(() => startVoyage(v, null)); tv.appendChild(c);
   }
   titleFull();
   $('tver').textContent = (started ? 'version ' + G.ver : '') + (PROF ? (started ? ' · ' : '') + 'fichier du prof' : '');
@@ -2407,38 +2399,28 @@ function demoStep(){
   E.flyTo(viewOf(c), {speed: 0.85, done: () => { E.unit = null; G.demoT = setTimeout(demoStep, 2400); }});
 }
 
-function teamDialog(isNew){
-  let team = G.team.map(t => ({name: t.name, lang: t.lang}));
-  const erase = isNew && (!!G.cp || Object.keys(G.done).length > 0);
-  const body = el('div'); body.style.display = 'flex'; body.style.flexDirection = 'column'; body.style.gap = '.7rem';
-  const draw = () => {
-    body.innerHTML = '';
-    body.appendChild(el('div', '', '<b>Combien d’élèves sur cet ordinateur ?</b>'));
-    const seg = el('div', 'seg3');
-    [1, 2, 3].forEach(n => { const b = el('button', team.length === n ? 'on' : '', Array(n).fill(icon('user')).join('')); b.setAttribute('aria-label', n + ' élève' + (n > 1 ? 's' : '')); b.id = 'tn' + n;
-      b.onclick = () => { while (team.length < n) team.push({name: '', lang: ''}); team.length = n; draw(); }; seg.appendChild(b); });
-    body.appendChild(seg);
-    team.forEach((t, i) => {
-      const r = el('div', 'prow p' + (i + 1)); r.appendChild(el('span', 'dot', String(i + 1)));
-      const inp = el('input'); inp.type = 'text'; inp.maxLength = 14; inp.placeholder = 'Prénom'; inp.value = t.name; inp.setAttribute('aria-label', 'Prénom de l’élève ' + (i + 1)); inp.oninput = () => { t.name = inp.value; };
-      const sel = el('select'); sel.setAttribute('aria-label', 'Langue de l’élève ' + (i + 1)); sel.id = 'tl' + (i + 1);
-      sel.appendChild(new Option('français seulement', ''));
-      LANGS.forEach(l => sel.appendChild(new Option('français + ' + l[1], l[0])));
-      sel.value = t.lang; sel.onchange = () => { t.lang = sel.value; };
-      r.appendChild(inp); r.appendChild(sel); body.appendChild(r);
-    });
-    body.appendChild(el('div', 'hint', 'Les mots sont en français, avec la traduction dans la langue de chaque élève. À plusieurs, vous répondez chacun à votre tour.'));
-    if (erase) body.appendChild(el('div', 'warn', 'Nouvelle partie : la partie en cours et ses étoiles seront effacées.'));
-  };
-  draw();
-  const ok = btn(icon('play') + '<span>' + (isNew ? 'Jouer' : 'OK') + '</span>', () => {
-    G.team = team.map(t => ({name: t.name.trim(), lang: t.lang})); syncLangs();
+function langDialog(isNew, then){
+  let lang = G.lang;
+  const body = el('div', 'lgbox'), erase = isNew && (!!G.cp || Object.keys(G.done).length > 0);
+  body.appendChild(el('div', '', '<b>Ta langue</b>'));
+  const grid = el('div', 'lggrid'); body.appendChild(grid);
+  [['', 'français seulement']].concat(LANGS).forEach(l => {
+    const b = el('button', '', '<bdi>' + esc(l[1]) + '</bdi>'); b.id = 'lg_' + (l[0] || 'fr'); b.dataset.lang = l[0];
+    b.onclick = () => { lang = l[0]; sync(); }; grid.appendChild(b);
+  });
+  const sync = () => grid.querySelectorAll('button').forEach(b => { const on = b.dataset.lang === lang; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  sync();
+  body.appendChild(el('div', 'hint', 'Les mots sont en français, avec la traduction dans ta langue.'));
+  if (erase) body.appendChild(el('div', 'warn', 'Nouvelle partie : la partie en cours et ses étoiles seront effacées.'));
+  const ok = btn(icon('play') + '<span>' + (isNew || then ? 'Jouer' : 'OK') + '</span>', () => {
+    G.lang = lang; G.askLang = false; syncLangs();
     if (isNew){ G.ver = (G.forceVer || 1 + Math.floor(Math.random() * NVERS)); G.done = {}; G.found = {}; G.cp = null; save(); closeDialog(); startVoyage(1, null); }
-    else { save(); closeDialog(); if (G.mode === 'game') rerender(); else if (G.mode === 'title') showTitle(); else if (G.mode === 'free') freePanel(); }
+    else { save(); closeDialog(); if (then) then(); else if (G.mode === 'game') rerender(); else if (G.mode === 'title') showTitle(); else if (G.mode === 'free') freePanel(); }
   }, 'or');
-  ok.id = 'teamOk';
-  dialog(isNew ? 'Nouvelle partie' : 'Élèves et langues', [body], {footer: [ok]});
+  ok.id = 'langOk';
+  dialog(isNew ? 'Nouvelle partie' : 'Langue', [body], {footer: [ok]});
 }
+const withLang = go => G.askLang ? langDialog(false, go) : go();
 
 function startVoyage(v, cp){
   clearTimeout(G.demoT); closeDialog(); syncLangs(); G.tok++; dropReplay(); G.lastGo = null;
@@ -2469,12 +2451,6 @@ function runStep(){
 function next(){ G.i++; runStep(); }
 function rerender(){ const st = G.S[G.i]; if (!st) return; $('voyT').textContent = 'Voyage ' + G.v + ' · ' + TR.t('v.' + G.v); score(); if (st.t === 'q' && G.cur && G.cur.done) return next(); runStep(); }
 
-function turnChip(){
-  if (G.team.length < 2) return null;
-  const i = G.turn % G.team.length, t = G.team[i], d = el('div', 'turn p' + (i + 1));
-  d.innerHTML = '<span class="dot">' + icon('user') + '</span><span>' + esc(t.name || 'Élève ' + (i + 1)) + '</span><small>' + esc(TR.t('w.turn')) + (t.lang ? ' · <bdi>' + esc(TR.t('w.turn', t.lang)) + '</bdi>' : '') + '</small>';
-  return d;
-}
 function showIntro(v){
   const d = el('div', 'vintro'), r = RANGE[v];
   d.innerHTML = '<div class="num">' + esc(TR.t('w.voy')) + ' ' + v + ' / ' + NVOY + '</div><h2>' + esc(TR.t('v.' + v)) + '</h2>' + trKey('v.' + v) + '<div class="range m">' + pw(r[0]) + ' m &nbsp;→&nbsp; ' + pw(r[1]) + ' m</div>';
@@ -2537,13 +2513,13 @@ function doGrand(){
 }
 
 function showQ(q){
-  G.cur = {q, done: false}; G.turn = G.qn;
+  G.cur = {q, done: false};
   const onObj = q.obj && (q.k === 'mes' || q.k === 'est' || q.k === 'dec' || q.k === 'sci');
   if (q.k === 'mes'){ rulerShow(q.obj, true, q.alt); HUD.hot(true); HUD.tag(q.obj, !!q.alt); }
   else if (q.k === 'est'){ E.ruler = null; HUD.hot(true); HUD.tag(q.obj); }
   else if (E.ruler && E.ruler.alt){ E.ruler.alt = 0; E.dirty = true; }
   if (q.k === 'prop' && q.ex.n0 !== undefined) HUD.from(null);
-  pset([q.retry ? againChip() : null, turnChip(), onObj && !q.alt ? objHead(q.obj, q.k === 'mes' || q.k === 'est') : null, promptEl(q), stemEl(q), choicesEl(q, answer),
+  pset([q.retry ? againChip() : null, onObj && !q.alt ? objHead(q.obj, q.k === 'mes' || q.k === 'est') : null, promptEl(q), stemEl(q), choicesEl(q, answer),
     el('div', 'kbd', '<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>')]);
   setWait('answer');
 }
@@ -2732,7 +2708,7 @@ function showMenu(){
   for (let v = 1; v <= NVOY; v++){ const b = btn('<span>' + v + ' · ' + esc(TR.t('v.' + v)) + '</span>' + (unlocked(v) ? starsHtml(G.done[v] ? G.done[v].stars : 0, 'sm') : icon('lock')), () => startVoyage(v, null), 'sec'); b.disabled = !unlocked(v); vl.appendChild(b); }
   L.appendChild(vl);
   if (PROF || totalStars() > 0) L.appendChild(btn(icon('zoom') + '<span>Voyage libre</span>', startFree, 'sec'));
-  L.appendChild(btn(icon('user') + '<span>Élèves et langues</span>', () => teamDialog(false), 'sec'));
+  L.appendChild(btn(icon('user') + '<span>Langue</span>', () => langDialog(false), 'sec'));
   L.appendChild(btn(icon(isFull() ? 'unfull' : 'full') + '<span>Plein écran</span>', () => { toggleFull(); closeDialog(); }, 'sec'));
   L.appendChild(btn(icon('book') + '<span>Guide</span>', showGuide, 'sec'));
   if (G.mode !== 'title') L.appendChild(btn(icon('home') + '<span>Accueil</span>', showTitle, 'sec'));
@@ -2764,10 +2740,10 @@ function showGuide(){
   const K = (k, t) => '<li><kbd>' + k + '</kbd> ' + t + '</li>';
   const b = el('div'); b.innerHTML =
     '<h3>Le jeu</h3><p>On voyage du proton à l’Univers. Chaque fois que l’image devient 10 fois plus grande, la puissance de 10 augmente de 1 ; 10 fois plus petite, elle diminue de 1. La barre en bas à gauche montre la longueur ' + M(pw(3) + ' m') + ', ' + M(pw(-2) + ' m') + '… du moment.</p>' +
-    '<h3>Comment jouer</h3><ul><li>On arrive devant un objet : la règle est graduée en ' + M('10<sup>' + vi('n') + '</sup> m') + '. On lit la taille et on choisit parmi 4 réponses.</li><li>Ensuite, souvent une deuxième question : écrire un nombre, ou calculer avec des puissances. Avant chaque nouveau genre de question, un exemple.</li><li>Après une erreur, une explication s’affiche et on reste sur le même objet : une autre question du même genre est posée (5 points au lieu de 10).</li><li>« Revoir le zoom » (bouton en haut, ou touche <kbd>R</kbd>) rejoue le dernier zoom, puis l’image revient à la question.</li><li>D’un objet au suivant, on zoome dans un seul sens. L’objet suivant est déjà dans l’image : il est entouré ; s’il est plus grand que l’image, une flèche au bord montre sa direction.</li><li>3 voyages : de l’enfant à l’Univers (au plus 500 fois plus grand à chaque étape) ; de l’enfant à l’atome (au plus 500 fois plus petit) ; puis d’autres objets, de l’Univers au proton, avec des sauts jusqu’à 10 000 fois, et pour finir tout le chemin du proton à l’Univers sans s’arrêter.</li><li>À plusieurs sur un ordinateur : chacun répond à son tour ; les mots s’affichent en français et dans la langue de chaque élève.</li></ul>' +
+    '<h3>Comment jouer</h3><ul><li>On arrive devant un objet : la règle est graduée en ' + M('10<sup>' + vi('n') + '</sup> m') + '. On lit la taille et on choisit parmi 4 réponses.</li><li>Ensuite, souvent une deuxième question : écrire un nombre, ou calculer avec des puissances. Avant chaque nouveau genre de question, un exemple.</li><li>Après une erreur, une explication s’affiche et on reste sur le même objet : une autre question du même genre est posée (5 points au lieu de 10).</li><li>« Revoir le zoom » (bouton en haut, ou touche <kbd>R</kbd>) rejoue le dernier zoom, puis l’image revient à la question.</li><li>D’un objet au suivant, on zoome dans un seul sens. L’objet suivant est déjà dans l’image : il est entouré ; s’il est plus grand que l’image, une flèche au bord montre sa direction.</li><li>3 voyages : de l’enfant à l’Univers (au plus 500 fois plus grand à chaque étape) ; de l’enfant à l’atome (au plus 500 fois plus petit) ; puis d’autres objets, de l’Univers au proton, avec des sauts jusqu’à 10 000 fois, et pour finir tout le chemin du proton à l’Univers sans s’arrêter.</li><li>Les mots s’affichent en français et dans ta langue. Pour en changer : menu, « Langue ».</li></ul>' +
     '<h3>Clavier</h3><ul class="keys">' + K('1', '<kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> choisir une réponse') + K('Entrée', 'ou <kbd>Espace</kbd> continuer' + (PROF ? ' (pendant un zoom : aller plus vite, fichier du prof seulement)' : '')) + K('R', 'revoir le dernier zoom') + K('F', 'plein écran') + K('G', 'ce guide') + K('M', 'menu') + K('Échap', 'fermer une fenêtre') + '</ul>' +
-    '<h3>Sauvegarde</h3><p>La partie est gardée sur cet ordinateur, dans ce navigateur : « Continuer » reprend au dernier objet. « Nouvelle partie » efface tout et tire une autre version (il y en a ' + NVERS + ').</p>' +
-    (PROF ? '<h3>Fichier du prof</h3><ul><li>« Jouer tout seul » (barre du haut) joue la partie entière, avec une erreur de temps en temps ; Lent ou Rapide ; « Arrêter » ou <kbd>Échap</kbd> rend la main.</li><li>Menu : choisir la version, passer d’un objet à l’autre, afficher le corrigé. La bonne réponse porte un petit point rose.</li><li>Ce fichier ne se donne pas aux élèves.</li></ul>' : '') +
+    '<h3>Sauvegarde</h3><p>La partie est gardée sur cet ordinateur, dans ce navigateur : « Continuer » reprend au dernier objet. « Nouvelle partie » efface tout et tire une autre version (il y en a ' + NVERS + ').</p>' +
+    (PROF ? '<h3>Fichier du prof</h3><ul><li>« Jouer tout seul » (barre du haut) joue la partie entière, avec une erreur de temps en temps ; Lent ou Rapide ; « Arrêter » ou <kbd>Échap</kbd> rend la main.</li><li>Menu : choisir la version, passer d’un objet à l’autre, afficher le corrigé. La bonne réponse porte un petit point rose.</li><li>Ce fichier ne se donne pas aux élèves.</li></ul>' : '') +
     '<h3>Images</h3><p class="hint">Terre, Lune et planètes : NASA. Soleil : NOAA (satellite GOES-16). Genève, le Léman et la Suisse vus du ciel : contient des données Copernicus Sentinel modifiées (2024 – 2026). Rues, immeubles et rives : © contributeurs OpenStreetMap, Overture Maps (ODbL). Frontières : Natural Earth. Galaxies : Pan-STARRS1 (STScI).</p>' +
     '<p class="hint">Personne n’a pu photographier la Voie lactée de l’extérieur : c’est ici la photo d’une galaxie qui lui ressemble (NGC 1232) ; pour Andromède aussi (M109). La toile des galaxies est une simulation. Les autres images sont dessinées par le calcul ; les tailles sont arrondies à 1 ou 2 chiffres.</p>';
   dialog('Guide', [b]);
@@ -2799,7 +2775,7 @@ function startAuto(speed){
   if (!PROF) return;
   if (G.rep) endReplay();
   AUTO.on = true; AUTO.n = 0; if (speed) AUTO.speed = speed; E.fmul = AUTO.speed === 'test' ? 400 : AUTO.speed === 'rapide' ? 3 : 1; autoBar();
-  if (G.mode === 'title' || G.mode === 'free'){ if (!G.team.length) G.team = [{name: '', lang: ''}]; startVoyage(G.cp ? G.cp.v : 1, G.cp); }
+  if (G.mode === 'title' || G.mode === 'free'){ startVoyage(G.cp ? G.cp.v : 1, G.cp); }
   else setWait(G.wait);
 }
 function stopAuto(quiet){ if (!AUTO.on && quiet) return; AUTO.on = false; clearTimeout(AUTO.timer); E.fmul = 1; autoBar(); }

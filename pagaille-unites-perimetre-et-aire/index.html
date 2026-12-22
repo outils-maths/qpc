@@ -1451,7 +1451,7 @@ const NOYAU = (function () {
   const ELAN = 1.4;
 
 
-  const FAUX_S = 12, FAUX_DUREE = 0.8;
+  const FAUX_T = 11, FAUX_V = 0.115;
 
 
   const TENU = 0.6, TIENT = 0.35, LAS = 0.5, BRAS = 0.8, LAISSE_V = 4.2;
@@ -1459,7 +1459,7 @@ const NOYAU = (function () {
   const MODE = { NORMAL: 0, PLONGE: 1, GLISSE: 2, RELEVE: 3, CULBUTE: 4, ACCROCHE: 5 };
   const EV = { SAUT: 1, ATTERRI: 2, CHOC: 4, PLONGE: 8, REAPPARU: 16, REBOND: 32, FINI: 64, PARECHOC: 128, TURBO: 256, APLATI: 512, FAUX: 1024, PRISE: 2048 };
   const CHAMPS = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'dx', 'dz', 'sol', 'nx', 'ny', 'nz', 'gs', 'sf', 'coy', 'jb', 'mode', 'tm', 'saut', 'pj', 'pd', 'tenu', 'colle', 'turbo',
-    'bouclier', 'ressort', 'elan', 'frein', 'inv', 'dcd', 'kcd', 'cp', 'gi', 'prog', 'lat', 'gyy', 'chutes', 'sous', 'fin', 'slot', 'kv', 'ev', 'rs', 'pvx', 'pvy', 'pvz', 'air', 'plat', 'av', 'pl', 'gv0', 'gv1', 'gt', 'gk', 'td', 'ak', 'ag', 'ah', 'as', 'aox', 'aoz', 'asx', 'asz', 'acd', 'tient', 'll', 'lx', 'lz', 'fa', 'fz', 'bras', 'las'];
+    'bouclier', 'ressort', 'elan', 'frein', 'inv', 'dcd', 'kcd', 'cp', 'gi', 'prog', 'lat', 'gyy', 'chutes', 'sous', 'fin', 'slot', 'kv', 'ev', 'rs', 'pvx', 'pvy', 'pvz', 'air', 'plat', 'av', 'pl', 'gv0', 'gv1', 'gt', 'gk', 'td', 'ak', 'ag', 'ah', 'as', 'aox', 'aoz', 'asx', 'asz', 'acd', 'tient', 'll', 'lx', 'lz', 'ft', 'bras', 'las'];
 
 
   function cote(c, vx, vz) { const f = vx * c.dx + vz * c.dz, s = vz * c.dx - vx * c.dz; return (f < 0 ? -f : f) >= (s < 0 ? -s : s) ? (f >= 0 ? 2 : 1) : (s >= 0 ? 4 : 3); }
@@ -1469,7 +1469,7 @@ const NOYAU = (function () {
   function perso(slot) {
     return { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, dx: 0, dz: 1, sol: false, nx: 0, ny: 1, nz: 0, gs: null, sf: 0, coy: 99, jb: 0, mode: 0, tm: 0, saut: false, pj: false, pd: false,
       tenu: 0, colle: 0, turbo: 0, bouclier: 0, ressort: 0, elan: 0, frein: 0, inv: 0, dcd: 0, kcd: 0, cp: 0, gi: 0, prog: 0, lat: 0, gyy: 0, chutes: 0, sous: 0, fin: -1, slot: slot | 0, kv: 1, ev: 0, rs: 1,
-      pvx: 0, pvy: 0, pvz: 0, air: 0, plat: 0, av: 0, pl: 0, gv0: 0, gv1: 0, gt: 1, gk: 0, td: 0, ak: 0, ag: 0, ah: 0, as: 0, aox: 0, aoz: 0, asx: 0, asz: 0, acd: 0, tient: 0, ll: 0, lx: 0, lz: 0, fa: 0, fz: 0, bras: 0, las: 0 };
+      pvx: 0, pvy: 0, pvz: 0, air: 0, plat: 0, av: 0, pl: 0, gv0: 0, gv1: 0, gt: 1, gk: 0, td: 0, ak: 0, ag: 0, ah: 0, as: 0, aox: 0, aoz: 0, asx: 0, asz: 0, acd: 0, tient: 0, ll: 0, lx: 0, lz: 0, ft: 0, bras: 0, las: 0 };
   }
   function copier(a, b) { for (let i = 0; i < CHAMPS.length; i++) { const k = CHAMPS[i]; b[k] = a[k]; } return b; }
 
@@ -1563,7 +1563,7 @@ const NOYAU = (function () {
   function depart(W, c) {
     const d = W.dep[c.slot % W.dep.length], p = W.cps[0];
     c.cp = 0; c.x = d.x; c.y = d.y + 0.05; c.z = d.z; c.vx = c.vy = c.vz = 0; c.dx = p.fx; c.dz = p.fz; c.gi = 0; c.fin = -1; c.mode = 0; c.sol = false; c.gs = null;
-    c.chutes = 0; c.sous = 0; c.prog = 0; c.inv = 0; c.turbo = 0; c.colle = 0; c.tenu = 0; c.tient = 0; c.bras = 0; c.las = 0; c.ll = 0; c.bouclier = 0; c.ressort = 0; c.elan = 0; c.frein = 0; c.fa = 0; c.fz = 0; c.av = 0; c.pl = 0; c.td = 0; c.tm = 0; c.ak = 0; c.ag = 0; c.acd = 0;
+    c.chutes = 0; c.sous = 0; c.prog = 0; c.inv = 0; c.turbo = 0; c.colle = 0; c.tenu = 0; c.tient = 0; c.bras = 0; c.las = 0; c.ll = 0; c.bouclier = 0; c.ressort = 0; c.elan = 0; c.frein = 0; c.ft = 0; c.av = 0; c.pl = 0; c.td = 0; c.tm = 0; c.ak = 0; c.ag = 0; c.acd = 0;
     suivre(W, c, true);
   }
 
@@ -1729,18 +1729,9 @@ const NOYAU = (function () {
     while (a <= b) { const m = (a + b) >> 1; if (s < o[m][0]) b = m - 1; else if (s >= o[m][1]) a = m + 1; else return true; }
     return false;
   }
-  function prochainObstacle(W, s) {
-    const o = W.obs || [];
-    for (let i = 0; i < o.length; i++) if (o[i][1] > s) return o[i][0] > s ? o[i][0] : s;
-    return W.total;
-  }
  
-  function freinFaux(W, c) {
-    c.fa = c.prog; c.fz = prochainObstacle(W, c.prog);
-    for (const p of W.portes) if (p.s > c.prog + 1) { if (p.s < c.fz) c.fz = p.s; break; }
-    const L = c.fz - c.fa > 3 ? c.fz - c.fa : 3;
-    c.frein = L / (L + FAUX_S * VIT); c.elan = 0;
-    c.fz = c.fa + (c.fz - c.fa) * FAUX_DUREE;
+  function freinFaux(c) {
+    c.frein = FAUX_V; c.ft = FAUX_T * 60; c.elan = 0;
  
     const rx = c.vx - c.pvx, rz = c.vz - c.pvz, vh = Math.sqrt(rx * rx + rz * rz), vm = c.frein * VIT * c.kv;
     if (vh > vm) { c.vx = c.pvx + rx * vm / vh; c.vz = c.pvz + rz * vm / vh; }
@@ -1752,6 +1743,7 @@ const NOYAU = (function () {
     if (c.tenu > 0) c.tenu -= n; if (c.tient > 0) c.tient -= n; if (c.bras > 0) c.bras -= n; if (c.las > 0) c.las -= n; if (c.colle > 0) c.colle -= n; if (c.turbo > 0) c.turbo -= n; if (c.bouclier > 0) c.bouclier -= n; if (c.ressort > 0) c.ressort -= n;
     if (c.inv > 0) c.inv -= n; if (c.dcd > 0) c.dcd -= n; if (c.kcd > 0) { c.kcd -= n; if (c.kcd < 0) c.kcd = 0; }
     if (c.inv < 0) c.inv = 0; if (c.dcd < 0) c.dcd = 0; if (c.plat > 0) c.plat -= n;
+    if (c.frein > 0) { c.ft -= n; if (c.ft <= 0) c.frein = c.ft = 0; }
     if (c.acd > 0) { c.acd -= n; if (c.acd < 0) c.acd = 0; }
     if (c.mode === MODE.ACCROCHE) { suspendu(W, c, !!attrape, k, n); suivre(W, c, false); return; }
     if (js) c.jb = 9; else if (c.jb > 0) c.jb -= n;
@@ -1786,8 +1778,7 @@ const NOYAU = (function () {
     c.pvx = pvx; c.pvy = pvy; c.pvz = pvz;
     let vmax = VIT * c.kv;
     if (c.turbo > 0) vmax *= 1.45; else if (c.elan > 0 && !surObstacle(W, c.prog)) vmax *= ELAN;
-    let fr = 1;
-    if (c.frein > 0) { if (c.prog >= c.fz) c.frein = 0; else if (c.prog > c.fa - 2) { fr = c.frein; vmax *= fr; } }
+    const fr = c.frein > 0 ? c.frein : 1; vmax *= fr;
     if (c.colle > 0) vmax *= 0.42;
     if (c.tenu > 0) vmax *= TENU;
     if (c.tient > 0) vmax *= TIENT;
@@ -1944,7 +1935,7 @@ const NOYAU = (function () {
   }
 
   return { PI, TAU, DT, dsin, dcos, frac, hasard, alea, forme, boiteEnglobante, poser, monde, ajouterGuide, finir, touche, perso, copier, pas, suivre, pointGuide, placer, depart,
-    solSous, hauteurForme, proches, neutre, peser, reposer, renverser, cote, placeLibre, grimpe, saisir, dessusFixe, ACC, MODE, EV, RAYON, HAUT, VIT, G, SAUT, CHAMPS, ELAN, FAUX_S, FAUX_DUREE, TENU, BRAS, TIENT, LAS, LAISSE_V, surObstacle, prochainObstacle, freinFaux,
+    solSous, hauteurForme, proches, neutre, peser, reposer, renverser, cote, placeLibre, grimpe, saisir, dessusFixe, ACC, MODE, EV, RAYON, HAUT, VIT, G, SAUT, CHAMPS, ELAN, FAUX_T, FAUX_V, TENU, BRAS, TIENT, LAS, LAISSE_V, surObstacle, freinFaux,
     get PGX() { return PGX; }, get PGY() { return PGY; }, get PGZ() { return PGZ; }, get PGI() { return PGI; },
     get NC() { return NC; }, get DFS() { return DFS; }, CAND };
 })();
@@ -3890,7 +3881,7 @@ const ROBOTS = (function () {
       ia.passe++;
       if (ia.pilote) continue;
       const faux = N.alea(c) < ia.pFaux;
-      if (ia.humain) { if (faux) N.freinFaux(W, c); else c.frein = 0; c.elan = !faux && N.alea(c) < 0.27 ? 1 : 0; if (faux) { c.colle = 60; c.ev |= N.EV.FAUX; } }
+      if (ia.humain) { if (faux) N.freinFaux(c); else c.frein = 0; c.elan = !faux && N.alea(c) < 0.27 ? 1 : 0; if (faux) { c.colle = 60; c.ev |= N.EV.FAUX; } }
       else if (faux) { c.colle = ia.colle; c.ev |= N.EV.FAUX; }
     }
     if (c.prog > ia.cpVu + 2) { ia.cpVu = c.prog; ia.cpTick = k; }
@@ -7320,15 +7311,8 @@ const MAINS = (function () {
   const LANGUES = ['fr', 'en', 'es', 'uk', 'fa'];
   const TX = {
     titre: ['Place tes mains', 'Place your hands', 'Coloca tus manos', 'Постав руки правильно', 'دست‌هایت را درست بگذار'],
-    sous: ['Pose tes doigts comme sur l’image et garde-les là pendant tout le jeu.', 'Put your fingers as in the picture and keep them there during the whole game.', 'Pon los dedos como en la imagen y déjalos ahí durante todo el juego.', 'Постав пальці, як на малюнку, і тримай їх так усю гру.', 'انگشت‌هایت را مثل تصویر بگذار و در تمام بازی همان‌جا نگه دار.'],
     gauche: ['Main gauche : clavier', 'Left hand: keyboard', 'Mano izquierda: teclado', 'Ліва рука: клавіатура', 'دست چپ: صفحه‌کلید'],
     droite: ['Main droite : souris', 'Right hand: mouse', 'Mano derecha: mouse', 'Права рука: миша', 'دست راست: ماوس'],
-    auriculaire: ['Auriculaire', 'Little finger', 'Meñique', 'Мізинець', 'انگشت کوچک'],
-    annulaire: ['Annulaire', 'Ring finger', 'Anular', 'Безіменний', 'انگشت حلقه'],
-    majeur: ['Majeur', 'Middle finger', 'Medio', 'Середній', 'انگشت وسط'],
-    index: ['Index', 'Index finger', 'Índice', 'Вказівний', 'انگشت اشاره'],
-    pouce: ['Pouce', 'Thumb', 'Pulgar', 'Великий', 'شست'],
-    main: ['Toute la main', 'Whole hand', 'Toda la mano', 'Уся рука', 'تمام دست'],
     p_KeyW: ['Appuie sur {0} avec ton majeur.', 'Press {0} with your middle finger.', 'Presiona {0} con el dedo medio.', 'Натисни {0} середнім пальцем.', 'با انگشت وسط {0} را فشار بده.'],
     p_KeyA: ['Appuie sur {0} avec ton annulaire.', 'Press {0} with your ring finger.', 'Presiona {0} con el dedo anular.', 'Натисни {0} безіменним пальцем.', 'با انگشت حلقه {0} را فشار بده.'],
     p_KeyS: ['Appuie sur {0} : ton majeur descend.', 'Press {0}: your middle finger moves down.', 'Presiona {0}: el dedo medio baja.', 'Натисни {0}: середній палець опускається.', '{0} را فشار بده: انگشت وسط پایین می‌آید.'],
@@ -7341,6 +7325,7 @@ const MAINS = (function () {
     bravo: ['Bravo ! Garde tes mains comme ça.', 'Well done! Keep your hands like this.', '¡Muy bien! Deja las manos así.', 'Чудово! Тримай руки саме так.', 'آفرین! دست‌هایت را همین‌طور نگه دار.'],
     passer: ['Passer', 'Skip', 'Saltar esto', 'Пропустити', 'رد کردن'],
     revoir: ['Où mettre mes mains ?', 'Where do my hands go?', '¿Dónde pongo las manos?', 'Куди поставити руки?', 'دست‌هایم را کجا بگذارم؟'],
+    entree: ['↵ Entrée', '↵ Enter', '↵ Intro', '↵ Enter', '↵ Enter'],
     Space: ['Espace', 'Space', 'Espacio', 'Пробіл', 'Space'],
     Shift: ['⇧ Maj', '⇧ Shift', '⇧ Mayús', '⇧ Shift', '⇧ Shift']
   };
@@ -7413,7 +7398,7 @@ const MAINS = (function () {
 
  
   const TOUCHES = [['KeyW', 2.5, 0, 1, 'majeur'], ['KeyA', 1.75, 1, 1, 'annulaire'], ['KeyS', 2.75, 1, 1, 'majeur'], ['KeyD', 3.75, 1, 1, 'index'], ['Shift', 0, 2, 1.25, 'auriculaire'], ['Space', 3.75, 3, 6.25, 'pouce']];
-  const LARG = 8.35, HAUT = 7.2;
+  const LARG = 7.3, HAUT = 6.6;
   function clavier() {
     const R = 0.045, autres = [[0, 0, 1.5], [1.5, 0, 1], [0, 1, 1.75], [0, 3, 1.25], [1.25, 3, 1.25], [2.5, 3, 1.25]];
     for (let x = 3.5; x < 9; x++) autres.push([x, 0, 1]);
@@ -7442,7 +7427,7 @@ const MAINS = (function () {
     poignet: [2.24, 6.0, 7, 0.8]
   };
  
-  const LARG2 = 5.3, SX = 2.55, S0 = 1.15, SL = 5.2, SW = 1.5;
+  const SX = 2.55, S0 = 1.15, SL = 5.2, SW = 1.5;
   function sourisDessin() {
     const x = SX, y = S0, w = SW, corps = lisse([[x, y], [x + w * 0.62, y + 0.14], [x + w * 0.95, y + 0.8], [x + w, y + 2.4], [x + w * 0.93, y + 4.1], [x + w * 0.55, y + SL - 0.15], [x, y + SL], [x - w * 0.55, y + SL - 0.15], [x - w * 0.93, y + 4.1], [x - w, y + 2.4], [x - w * 0.95, y + 0.8], [x - w * 0.62, y + 0.14]]);
     const coupe = y + 2.35;
@@ -7464,43 +7449,34 @@ const MAINS = (function () {
   };
   const fleche = (x, y, a) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${a})"><path class="mn-fl" d="M-14 -15L6 0L-14 15" fill="none" stroke="#ffd84a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 
+ 
   const CSS = `
-#mains{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(8,11,18,.8);color:#f4f6f8;-webkit-user-select:none;user-select:none;--mn-pull:#ffc21f;outline:none}
-#mains.voiture{--mn-pull:#8a6bff}
-#mains[hidden]{display:none!important}
-#mains .mn-boite{position:relative;width:min(1180px,96vw,calc((100vh - 13.5rem) * 1.84));min-width:min(560px,96vw);max-height:98vh;background:#141c28;border:2px solid #35445a;border-radius:20px;padding:1rem 1.4rem 1.1rem;box-shadow:0 14px 50px rgba(0,0,0,.55);animation:mn-entre .35s cubic-bezier(.2,1.1,.4,1)}
-#mains.voiture .mn-boite{background:#18132e;border-color:#3b3766}
-@keyframes mn-entre{from{opacity:0;transform:translateY(24px)}}
-#mains h2{margin:0;font-size:1.9rem;line-height:1.15;color:#ffd84a;text-align:center;font-weight:bold}
-#mains .mn-sous{margin:.15rem 0 .55rem;text-align:center;font-size:1rem;color:#c2ccd7}
-#mains .mn-consigne{display:flex;align-items:center;justify-content:center;min-height:2.9rem;margin:0 auto .7rem;padding:.3rem 1rem;width:fit-content;max-width:100%;border-radius:12px;background:#f8f7ef;color:#17202b;font-size:1.4rem;font-weight:bold;line-height:1.3;text-align:center}
+#mains{--mn-l:clamp(232px,min(22.5vw,48vh),390px);--mn-pull:#ffc21f;position:fixed;left:14px;bottom:14px;z-index:5;width:var(--mn-l);font-size:max(12.5px,calc(var(--mn-l) / 22));color:#f4f6f8;background:rgba(20,28,40,.84);border:2px solid #4a5d78;border-radius:1em;padding:.55em .65em .6em;box-shadow:0 8px 26px rgba(0,0,0,.45);pointer-events:none;-webkit-user-select:none;user-select:none;animation:mn-entre .35s cubic-bezier(.2,1.1,.4,1)}
+#mains.voiture{--mn-pull:#8a6bff;top:12px;bottom:auto;background:rgba(24,19,46,.84);border-color:#5a5490}
+#mains.droite{left:auto;right:14px;top:auto;bottom:64px}
+@keyframes mn-entre{from{opacity:0;transform:translateX(-24px)}}
+#mains h3{margin:0 0 .35em;text-align:center;font-size:1.06em;line-height:1.2;color:#ffd84a;font-weight:bold;text-transform:none;letter-spacing:0}
+#mains .mn-consigne{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:5.3em;margin:0 0 .5em;padding:.3em .5em .4em;border-radius:.6em;background:#f8f7ef;color:#17202b;line-height:1.35;text-align:center}
+#mains .mn-consigne b{font-size:1.22em;line-height:1.25}
 #mains .mn-consigne.fini{background:#2e9e44;color:#fff}
-#mains .mn-consigne kbd{margin:0 .3em;font-size:1em;background:var(--d,#fff);color:#10161f;border:2px solid #17202b;box-shadow:0 2px 0 #17202b}
-#mains .mn-scene{display:grid;grid-template-columns:${LARG * U + 24}fr ${LARG2 * U + 24}fr;gap:0 1.2rem;direction:ltr}
-#mains .mn-cote{display:flex;flex-direction:column;min-width:0;transition:opacity .3s}
-#mains .mn-cote.attend{opacity:.45}
-#mains h3{margin:0 0 .3rem;text-align:center;font-size:1.08rem;color:#dfe6ee;font-weight:bold;text-transform:none;letter-spacing:0}
-#mains svg{display:block;width:100%;height:auto;border-radius:14px;background:#0e141d}
-#mains.voiture svg{background:#0f0b20}
-#mains .mn-liste{display:flex;gap:.45rem;margin-top:.55rem}
-#mains .mn-puce{position:relative;flex:1 1 0;min-width:0;border:2px solid var(--d);border-radius:12px;padding:.35rem .3rem .4rem;text-align:center;line-height:1.25;font-size:.9rem;background:rgba(255,255,255,.04);transition:background-color .2s}
-#mains .mn-puce b{display:block;color:var(--d);font-size:.92rem;letter-spacing:-.01em}
-#mains .mn-puce::after{content:'✓';position:absolute;right:-.55rem;top:-.8rem;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--d);color:#10161f;font-weight:bold;line-height:1.35rem;scale:0;transition:scale .25s cubic-bezier(.2,1.6,.4,1)}
-#mains .mn-puce.fait::after{scale:1}
-#mains .mn-puce.fait{background:var(--f)}
-#mains .mn-puce span{display:block;color:#dfe6ee;overflow-wrap:anywhere}
-#mains .mn-puce kbd{min-width:1.5em;transition:background-color .15s}
-#mains .mn-puce kbd.ok{background:var(--d);color:#10161f}
-#mains .mn-passer{position:absolute;top:1rem;inset-inline-end:1.2rem;background:transparent;border:2px solid #56667a;color:#dfe6ee;font-size:.95rem;padding:.35em .9em;border-radius:10px;font-weight:bold;cursor:pointer}
-#mains .mn-passer:hover{background:#2c3a4b}
+#mains .mn-consigne kbd{margin:0 .2em;font-size:1em;background:var(--d,#fff);color:#10161f;border:2px solid #17202b;box-shadow:0 2px 0 #17202b}
+#mains .mn-cote[hidden]{display:none}
+#mains svg{display:block;width:100%;height:auto;border-radius:.6em;background:rgba(10,15,23,.6);direction:ltr}
+#mains.voiture svg{background:rgba(15,11,32,.6)}
+#mains .mn-bas{display:flex;align-items:center;gap:.7em;margin-top:.5em}
+#mains .mn-fil{flex:1;height:.5em;border-radius:.25em;background:rgba(255,255,255,.2);overflow:hidden}
+#mains .mn-fil i{display:block;height:100%;width:0;border-radius:.25em;background:#3fe07f;transition:width .3s}
+#mains .mn-passer{pointer-events:auto;flex:none;background:rgba(44,58,75,.9);border:2px solid #6b7d94;color:#f4f6f8;font-size:.86em;line-height:1.3;padding:.25em .6em;border-radius:.6em;font-weight:bold;cursor:pointer;box-shadow:none}
+#mains .mn-passer:hover{background:#3d5068}
+#mains .mn-passer kbd{margin-inline-start:.35em;font-size:.92em}
 #mains .mn-touche{fill:#dfe5ee;stroke:var(--d);stroke-width:5;transition:transform .08s,fill .15s}
 #mains rect.mn-touche{fill:#5b6a80;stroke:none}
 #mains .mn-touche.ok{fill:var(--e)}
 #mains .mn-touche.attendue{animation:mn-bat .9s ease-in-out infinite}
 #mains .mn-touche.enfonce{transform:translateY(4px);fill:var(--d);animation:none}
 @keyframes mn-bat{50%{fill:var(--d)}}
-#mains .mn-lettre{font:bold 25px "DejaVu Sans",Arial,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#10161f;stroke:#fff;stroke-width:5px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
-#mains .mn-lettre.petit{font-size:15px}#mains .mn-lettre.moyen{font-size:22px}
+#mains .mn-lettre{font:bold 27px "DejaVu Sans",Arial,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#10161f;stroke:#fff;stroke-width:5px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
+#mains .mn-lettre.petit{font-size:16px}#mains .mn-lettre.moyen{font-size:24px}
 #mains [data-doigt]{transition:transform .16s ease-out}
 #mains [data-doigt].montre{animation:mn-appui .9s ease-in-out infinite}
 @keyframes mn-appui{0%,35%,100%{transform:translate(var(--x,0px),var(--y,0px))}60%,75%{transform:translate(calc(var(--x,0px) + 1px),calc(var(--y,0px) + 7px))}}
@@ -7510,59 +7486,49 @@ const MAINS = (function () {
 @keyframes mn-fl{0%,100%{opacity:.25;transform:translateX(-5px)}50%{opacity:1;transform:translateX(6px)}}
 #mains .mn-souris.attendue .mn-glisse{animation:mn-glisse 1.8s ease-in-out infinite}
 @keyframes mn-glisse{0%,100%{transform:translate(0,0)}25%{transform:translate(-12px,3px)}75%{transform:translate(12px,-3px)}}
-@media (max-width:900px),(max-height:700px){#mains .mn-boite{padding:.6rem .9rem .7rem;width:min(1180px,96vw,calc((100vh - 11.6rem) * 1.84))}#mains h2{font-size:1.45rem}#mains .mn-sous{font-size:.88rem;margin-bottom:.35rem}#mains .mn-consigne{font-size:1.12rem;min-height:2.3rem;margin-bottom:.4rem}#mains h3{font-size:.95rem}#mains .mn-puce{font-size:.76rem;padding:.2rem .15rem .25rem}#mains .mn-puce b{font-size:.8rem}#mains .mn-passer{top:.6rem}}
-@media (prefers-reduced-motion:reduce){#mains *,#mains .mn-boite{animation:none!important}#mains .mn-touche.attendue{fill:var(--d)}}`;
+@media (prefers-reduced-motion:reduce){#mains,#mains *{animation:none!important}#mains .mn-touche.attendue{fill:var(--d)}}`;
 
  
-  let racine = null, opts = null, ouvert = false, faits = {}, tenues = {}, etape = '', chemin = 0, dernier = null, minuterie = 0, main2 = null;
+  let racine = null, opts = null, ouvert = false, faits = {}, tenues = {}, etape = '', chemin = 0, dernier = null, minuterie = 0, main2 = null, place = [0, 0], joue = 0, tJoue = 0;
   const PAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Shift', 'deux', 'bouge', 'clic'];
   const DOIGT = { KeyW: 'majeur', KeyA: 'annulaire', KeyS: 'majeur', KeyD: 'index', Space: 'pouce', Shift: 'auriculaire', clic: 'index' };
   const el = (nom, classe, texte) => { const e = document.createElement(nom); if (classe) e.className = classe; if (texte) e.textContent = texte; return e; };
   const tous = (s, f) => Array.prototype.forEach.call(racine.querySelectorAll(s), f);
   const nomTouche = c => c === 'Space' || c === 'Shift' ? T(c) : ((opts.lettres && opts.lettres()) || {})[c] || c.slice(3);
   function touche(c) { const k = el('kbd', '', nomTouche(c)); k.dataset.nom = c; k.dir = 'ltr'; if (c.slice(0, 3) === 'Key') k.setAttribute('data-code', c); return k; }
-  function puce(coul, nom, gestes) {
-    const p = el('div', 'mn-puce'); p.style.cssText = teintes(coul); p.dataset.gestes = gestes.join(' ');
-    const b = el('b', '', nom); b.dir = 'auto'; p.appendChild(b);
-    for (const g of gestes) { const s = el('span'); s.dir = lang === 4 ? 'rtl' : 'ltr'; if (TX[g] || g.slice(0, 3) === 'Key') { s.appendChild(touche(g)); s.appendChild(document.createTextNode(' ')); } s.appendChild(document.createTextNode(action(g))); p.appendChild(s); }
-    return p;
-  }
+  const majuscule = t => t.charAt(0).toUpperCase() + t.slice(1);
   function construire() {
     if (!document.getElementById('mn-css')) { const s = el('style'); s.id = 'mn-css'; s.textContent = CSS; document.head.appendChild(s); }
-    if (racine) racine.remove();
-    racine = el('div', jeu); racine.id = 'mains'; racine.tabIndex = -1; racine.setAttribute('role', 'dialog'); racine.setAttribute('aria-label', T('titre'));
-    const b = el('div', 'mn-boite'), sens = lang === 4 ? 'rtl' : 'ltr'; b.dir = sens;
-    const passer = el('button', 'mn-passer', T('passer')); passer.type = 'button'; passer.onclick = () => fermer(false);
+    const vieux = document.getElementById('mains'); if (vieux) vieux.remove();
+    racine = el('div', jeu); racine.id = 'mains'; racine.dir = lang === 4 ? 'rtl' : 'ltr'; racine.setAttribute('role', 'region'); racine.setAttribute('aria-label', T('titre'));
     const consigne = el('div', 'mn-consigne'); consigne.setAttribute('aria-live', 'polite');
-    const scene = el('div', 'mn-scene'), g = el('div', 'mn-cote mn-gauche'), d = el('div', 'mn-cote mn-souris');
-    const tg = el('h3', '', T('gauche')), td = el('h3', '', T('droite')); tg.dir = td.dir = sens;
-    const svg = (l, c, x) => `<svg viewBox="${-24} ${-24} ${n1(l) + 24} ${n1(HAUT)}" aria-hidden="true">${x}</svg>`;
-    g.appendChild(tg); g.insertAdjacentHTML('beforeend', svg(LARG, '', clavier() + main(MAIN_G) + lettres()));
-    d.appendChild(td); d.insertAdjacentHTML('beforeend', svg(LARG2, '', `<g class="mn-suit"><g class="mn-glisse">${sourisDessin()}${main(MAIN_D)}</g></g>` + fleche(0.3, 2.3, 180) + fleche(4.72, 2.0, 0)));
-    const lg = el('div', 'mn-liste'), ld = el('div', 'mn-liste');
-    for (const [nom, ge] of [['auriculaire', ['Shift']], ['annulaire', ['KeyA']], ['majeur', ['KeyW', 'KeyS']], ['index', ['KeyD']], ['pouce', ['Space']]]) lg.appendChild(puce(COUL[nom], T(nom), ge));
-    ld.appendChild(puce('#ffd84a', T('main'), ['bouge'])); ld.appendChild(puce(COUL.index, T('index'), ['clic']));
-    g.appendChild(lg); d.appendChild(ld); scene.appendChild(g); scene.appendChild(d);
-    b.appendChild(el('h2', '', T('titre'))); b.appendChild(el('p', 'mn-sous', T('sous'))); b.appendChild(consigne); b.appendChild(scene); b.appendChild(passer);
-    racine.appendChild(b); document.body.appendChild(racine);
+    const g = el('div', 'mn-cote mn-gauche'), d = el('div', 'mn-cote mn-souris'), M = 14, l = n1(LARG) + 2 * M, h = n1(HAUT) + M;
+    const svg = (x0, x) => `<svg viewBox="${x0} ${-M - 4} ${l} ${h}" aria-hidden="true">${x}</svg>`;
+    g.innerHTML = svg(-M - 4, clavier() + main(MAIN_G) + lettres());
+    d.innerHTML = svg(Math.round(n1(SX) - l / 2), `<g class="mn-suit"><g class="mn-glisse">${sourisDessin()}${main(MAIN_D)}</g></g>` + fleche(0.1, 2.3, 180) + fleche(5.0, 2.0, 0));
+    const bas = el('div', 'mn-bas'), fil = el('div', 'mn-fil'), passer = el('button', 'mn-passer', T('passer')); passer.type = 'button'; passer.tabIndex = -1;
+    passer.appendChild(el('kbd', '', T('entree'))); passer.onclick = () => fermer(false); fil.appendChild(el('i')); bas.appendChild(fil); bas.appendChild(passer);
+    for (const x of [el('h3'), consigne, g, d, bas]) racine.appendChild(x);
+    document.body.appendChild(racine);
     main2 = racine.querySelector('.mn-suit');
     tous('.mn-gauche [data-doigt="majeur"]', e => { e._S = [n1(0.2), n1(1)]; });
   }
+  function cote(c) { if (racine) racine.classList.toggle('droite', c === 'droite'); }
   function ecrireLettres() { tous('[data-lettre]', t => { t.textContent = nomTouche(t.dataset.lettre); }); tous('kbd[data-nom]', k => { k.textContent = nomTouche(k.dataset.nom); }); }
  
   function maj() {
     etape = PAS.find(p => !faits[p]) || '';
     const c = racine.querySelector('.mn-consigne'), souris = etape === 'bouge' || etape === 'clic';
-    c.textContent = ''; c.classList.toggle('fini', !etape); c.style.removeProperty('--d');
+    c.textContent = ''; c.classList.toggle('fini', !etape);
+    racine.querySelector('h3').textContent = T(souris || !etape ? 'droite' : 'gauche');
+    racine.querySelector('.mn-fil i').style.width = Math.round(100 * PAS.filter(p => faits[p]).length / PAS.length) + '%';
     if (etape) {
       const codes = etape === 'deux' ? ['KeyW', 'Space'] : [etape], sp = el('span'); sp.dir = lang === 4 ? 'rtl' : 'ltr';
       T('p_' + etape).split(/(\{\d\})/).forEach(m => { const x = /^\{(\d)\}$/.exec(m); if (x) { const k = touche(codes[+x[1]]); k.style.setProperty('--d', COUL[DOIGT[codes[+x[1]]]]); sp.appendChild(k); } else if (m) sp.appendChild(document.createTextNode(m)); });
-      c.appendChild(sp);
-    } else c.textContent = T('bravo');
+      c.appendChild(el('b', '', etape === 'deux' ? majuscule(action('KeyW')) + ' + ' + action('Space') : majuscule(action(etape)))); c.appendChild(sp);
+    } else c.appendChild(el('b', '', T('bravo')));
     const attendues = etape === 'deux' ? ['KeyW', 'Space'] : [etape];
     tous('[data-touche]', t => { const n = t.dataset.touche; t.classList.toggle('ok', !!faits[n]); t.classList.toggle('attendue', attendues.indexOf(n) >= 0); t.classList.toggle('enfonce', !!tenues[n]); });
-    tous('.mn-puce', p => { const g = p.dataset.gestes.split(' '); p.classList.toggle('fait', g.every(x => faits[x])); });
-    tous('.mn-puce kbd', k => k.classList.toggle('ok', !!faits[k.dataset.nom]));
  
     const enS = tenues.KeyS || (etape === 'KeyS' && !tenues.KeyW);
     tous('.mn-gauche [data-doigt]', e => {
@@ -7571,23 +7537,20 @@ const MAINS = (function () {
       e.classList.toggle('pose', tenu); e.classList.toggle('montre', m && !tenu);
     });
     tous('.mn-souris [data-doigt="index"]', e => { e.classList.toggle('pose', !!tenues.clic); e.classList.toggle('montre', etape === 'clic' && !tenues.clic); });
-    racine.querySelector('.mn-gauche').classList.toggle('attend', souris);
-    racine.querySelector('.mn-souris').classList.toggle('attend', !!etape && !souris);
+    racine.querySelector('.mn-gauche').hidden = souris || !etape; racine.querySelector('.mn-souris').hidden = !souris && !!etape;
     racine.querySelector('.mn-souris').classList.toggle('attendue', etape === 'bouge');
-    if (!etape && !minuterie) { tous('.mn-passer', b => { b.hidden = true; }); minuterie = setTimeout(() => fermer(true), 1700); }
+    if (!etape && !minuterie) { tous('.mn-passer', b => { b.style.visibility = 'hidden'; }); minuterie = setTimeout(() => fermer(true), 1700); }
   }
-  function faire(p) { if (!faits[p]) { faits[p] = true; if (p === 'deux') { chemin = 0; dernier = null; } } maj(); }
+  function faire(p) { if (!faits[p]) { faits[p] = true; joue = 0; if (p === 'deux') { chemin = 0; dernier = null; } } maj(); }
+
+
+  function activite() { const t = performance.now(); joue += Math.min(700, t - tJoue); tJoue = t; if (joue > 30000 && etape) fermer(false); }
   const nomCode = c => c === 'ShiftLeft' || c === 'ShiftRight' ? 'Shift' : c;
   function surTouche(e) {
-    if (!ouvert) return;
-    e.stopImmediatePropagation();
-    if (e.code === 'F11' || e.code === 'F12') return;
-    const passer = document.activeElement && document.activeElement.className === 'mn-passer';
-    if (e.code === 'Tab' || (passer && (e.code === 'Enter' || e.code === 'NumpadEnter'))) return;
-    e.preventDefault();
+    if (!ouvert || (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) return;
+    if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'keydown' && !e.repeat) fermer(false); return; }
     const c = nomCode(e.code), bas = e.type === 'keydown';
-    if (bas && e.repeat) return;
-    if (bas && c === 'Escape') { fermer(false); return; }
+    if (bas) { activite(); if (e.repeat || !ouvert) return; }
     if (bas && opts.touche) { opts.touche(e); ecrireLettres(); }
     if (PAS.indexOf(c) < 0) return;
     if (bas) tenues[c] = true; else delete tenues[c];
@@ -7597,26 +7560,29 @@ const MAINS = (function () {
   function surSouris(e) {
     if (!ouvert) return;
     if (e.type === 'mousemove') {
-      if (dernier) {
-        const dx = e.clientX - dernier[0], dy = e.clientY - dernier[1];
-        if (etape === 'bouge') { chemin += Math.hypot(dx, dy); if (chemin > 420) faire('bouge'); }
-      }
+ 
+      const prise = !!document.pointerLockElement, dx = prise ? e.movementX || 0 : dernier ? e.clientX - dernier[0] : 0, dy = prise ? e.movementY || 0 : dernier ? e.clientY - dernier[1] : 0;
       dernier = [e.clientX, e.clientY];
-      if ((faits.deux || etape === 'bouge') && main2) main2.setAttribute('transform', `translate(${Math.round((e.clientX / innerWidth - 0.5) * 34)} ${Math.round((e.clientY / innerHeight - 0.5) * 22)})`);
+      if (Math.abs(dx) > 400 || Math.abs(dy) > 400) return;
+      activite(); if (!ouvert) return;
+      if (etape === 'bouge') { chemin += Math.hypot(dx, dy); if (chemin > 420) faire('bouge'); }
+      if (faits.deux && main2) { place = [Math.max(-22, Math.min(22, place[0] * 0.98 + dx * 0.08)), Math.max(-14, Math.min(14, place[1] * 0.98 + dy * 0.08))]; main2.setAttribute('transform', `translate(${place[0].toFixed(1)} ${place[1].toFixed(1)})`); }
       return;
     }
-    if (e.button !== 0 || (e.target && e.target.className === 'mn-passer')) return;
-    if (e.type === 'mousedown') { e.preventDefault(); if (etape === 'clic') { tenues.clic = true; faire('clic'); } }
+    if (e.button !== 0 || (e.target && e.target.closest && e.target.closest('.mn-passer'))) return;
+    if (e.type === 'mousedown') { if (etape === 'clic') { tenues.clic = true; faire('clic'); } }
     else if (tenues.clic) { delete tenues.clic; maj(); }
   }
   function ouvrir(o) {
     opts = o || {}; jeu = ACTIONS[opts.jeu] ? opts.jeu : 'course'; lang = Math.max(0, LANGUES.indexOf(opts.langue || 'fr'));
-    clearTimeout(minuterie); minuterie = 0; faits = {}; tenues = {}; chemin = 0; dernier = null;
-    construire(); ouvert = true; ecrireLettres(); maj(); racine.focus({ preventScroll: true });
+    clearTimeout(minuterie); minuterie = 0; faits = {}; tenues = {}; chemin = 0; dernier = null; place = [0, 0]; joue = 0; tJoue = performance.now();
+    construire(); cote(opts.cote); ouvert = true; ecrireLettres(); maj();
   }
   function fermer(tout) {
     if (!ouvert) return;
-    ouvert = false; clearTimeout(minuterie); minuterie = 0; racine.remove(); racine = null;
+    const r = racine; ouvert = false; clearTimeout(minuterie); minuterie = 0; racine = null;
+    const calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calme || !r.animate) r.remove(); else { r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }); setTimeout(() => r.remove(), 230); }
     if (opts.fini) opts.fini(!!tout);
   }
  
@@ -7628,7 +7594,7 @@ const MAINS = (function () {
   window.addEventListener('keydown', surTouche, true); window.addEventListener('keyup', surTouche, true);
   window.addEventListener('mousemove', surSouris); window.addEventListener('mousedown', surSouris); window.addEventListener('mouseup', surSouris);
   window.addEventListener('blur', () => { if (ouvert) { tenues = {}; maj(); } });
-  return { ouvrir, fermer, dejaVu, texte: (cle, langue) => TX[cle][Math.max(0, LANGUES.indexOf(langue || 'fr'))], get ouvert() { return ouvert; }, get etape() { return ouvert ? etape : ''; } };
+  return { ouvrir, fermer, cote, dejaVu, texte: (cle, langue) => TX[cle][Math.max(0, LANGUES.indexOf(langue || 'fr'))], get ouvert() { return ouvert; }, get etape() { return ouvert ? etape : ''; } };
 })();
 
 </script>
@@ -7760,7 +7726,7 @@ const JEU = (function () {
     }
   }
   function passerHorsLigne(texte) {
-    if (horsLigne) return;
+    if (horsLigne || eteint) return;
     horsLigne = true;
     const etait = S && S.present;
     try { S.fermer(); } catch (e) {  }
@@ -7877,6 +7843,7 @@ const JEU = (function () {
     if ((p === 'salon' || p === 'resultats') && lobby) lobby.moi = null;
     if (p === 'salon') majSalon();
     if (p !== 'balade' && p !== 'course') libererSouris();
+    if (p === 'salon') MAINS.cote('droite'); else if (p !== 'balade') MAINS.fermer();
     if (change && (p === 'accueil' || p === 'salon' || p === 'resultats')) bouge($(p), 'ouvre');
     majAides(); cam.neuf = true;
   }
@@ -7895,7 +7862,7 @@ const JEU = (function () {
     $('entrer').onclick = entrer;
     $('prenom').addEventListener('keydown', e => { if (e.key === 'Enter') entrer(); e.stopPropagation(); });
     $('prenom').addEventListener('keyup', e => e.stopPropagation());
-    $('mains-revoir').onclick = tutoMains;
+    $('mains-revoir').onclick = () => { tutoMains(); $('vue').focus(); };
     $('changer').onclick = $('changer2').onclick = $('changer3').onclick = () => { retour = phase === 'resultats' ? 'resultats' : 'salon'; montrer('accueil'); };
     $('jouer-zone').onclick = () => { if (!course && W && W.za) { entrerBalade('a'); verrouiller(); $('vue').focus(); } };
     $('bal-res').onclick = () => { if (lobby) lobby.moi = null; montrer('resultats'); majGeneral(); majSalon(); };
@@ -7973,13 +7940,17 @@ const JEU = (function () {
     montrer(deja && retour === 'resultats' && !course && $('res').children.length ? 'resultats' : 'salon'); retour = 'salon'; $('vue').focus();
     if (phase === 'resultats') { majGeneral(); majSalon(); }
     surEtat(S.etat);
-    if (AVEC_MAINS && phase === 'salon' && !S.pret && !MAINS.dejaVu(p, 'course')) tutoMains();
   }
 
 
   const AVEC_MAINS = params.get('mains') ? params.get('mains') !== 'non' : params.get('fond') !== 'memoire';
   function tutoMains() {
-    MAINS.ouvrir({ jeu: 'course', langue: TEXTES.langue, lettres: () => LETTRES, touche: e => { if (!e.ctrlKey && !e.metaKey && !e.altKey && apprendreTouche(e.code, e.key)) majTouches(); }, fini: () => $('vue').focus() });
+    MAINS.ouvrir({ jeu: 'course', langue: TEXTES.langue, cote: jeTiens() ? 'gauche' : 'droite', lettres: () => LETTRES, touche: e => { if (!e.ctrlKey && !e.metaKey && !e.altKey && apprendreTouche(e.code, e.key)) majTouches(); }, fini: () => { if (phase !== 'accueil') $('vue').focus(); majAides(); } });
+    majAides();
+  }
+  function tutoAuDepart() {
+    if (!AVEC_MAINS || demo || PROF) return;
+    if (MAINS.ouvert) MAINS.cote('gauche'); else if (!MAINS.dejaVu(profil.p, 'course')) tutoMains();
   }
   function pleinEcran() { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); }
 
@@ -8047,6 +8018,7 @@ const JEU = (function () {
     lobby.zone = zone === 'a' ? 'a' : 'd'; lobby.moi = c; lobby.k = Math.floor(tickLobbyPrecis()); lobby.envoi = 0; lobby.dernierPos = '';
     versDessinDe(moiDessin, c); camLibre(c.dx, c.dz);
     montrer('balade'); majSalon();
+    if (zone !== 'a') tutoAuDepart();
   }
   const carteSuivante = () => { const e = S.etat; return S.cfg.carte >= 0 ? S.cfg.carte : ((e.carte == null ? -1 : e.carte) + 1); };
  
@@ -8221,6 +8193,7 @@ const JEU = (function () {
     if (!spectateur) phase = 'course'; else if (!PROF) phase = 'salon';
     cam.neuf = true;
     majSalon(); majAides();
+    if (!spectateur && !course.pilote) tutoAuDepart();
   }
   function quitterCourse(garde) {
     if (!course) return;
@@ -8308,9 +8281,8 @@ const JEU = (function () {
       course.retourFin = performance.now() + 3600;
       RENDU.eclat('confetti', c.x, c.y + 1, c.z, 34); RENDU.onde(c.x, c.y, c.z, 2.6, [0.45, 1, 0.55], 0.55); PERSOS.humeur(moiDessin, 1);
     } else {
-
-
-      course.bonus = null; NOYAU.freinFaux(W, c); c.turbo = 0; c.colle = Math.max(c.colle, 60); c.ev |= EV.FAUX;
+ 
+      course.bonus = null; NOYAU.freinFaux(c); c.turbo = 0; c.colle = Math.max(c.colle, 60); c.ev |= EV.FAUX;
       r.className = 'faux'; b.textContent = T('faux', 'ABCD'[q.b]);
       const fr = document.createElement('div'); fr.className = 'fr'; ecrisQ(fr, q.e); r.appendChild(fr);
       if (q.et) { const tr = document.createElement('div'); tr.className = 'tr'; tr.dir = sens(); tr.textContent = q.et; r.appendChild(tr); }
@@ -8340,7 +8312,7 @@ const JEU = (function () {
   }
   function majBarrePrise() {
     const c = course.moi, f = course.barreFrein;
-    if (f && c && c.frein > 0) f.style.width = Math.max(0, Math.min(100, 100 * (c.fz - c.prog) / Math.max(1, c.fz - c.fa))).toFixed(1) + '%';
+    if (f && c && c.frein > 0) f.style.width = Math.max(0, Math.min(100, 100 * c.ft / (NOYAU.FAUX_T * 60))).toFixed(1) + '%';
   }
  
   function donnerBonus(k) {
@@ -8686,7 +8658,7 @@ const JEU = (function () {
       const t = $('hq-tab'); t.textContent = ''; if (q.tab) t.appendChild(tableDom(q.tab));
       Array.prototype.forEach.call($('hq-choix').children, (d, v) => { const sp = d.lastElementChild; sp.textContent = ''; choixDom(sp, q, v, 168, 124); });
     }
-    if (hq.hidden) { hq.hidden = false; bouge(hq, 'descend'); }
+    if (hq.hidden) { hq.hidden = false; bouge(hq, 'descend'); MAINS.fermer(); }
   }
  
   function tableDom(tab) {
@@ -8932,7 +8904,7 @@ const JEU = (function () {
 
 
   function camLibre(dx, dz) { cam.yaw = Math.atan2(dx, dz); cam.pitch = 0; cam.dx = dx; cam.dz = dz; cam.neuf = true; souris.dx = 0; souris.dy = 0; }
-  const jeTiens = () => !!(course ? course.moi && !course.pilote && !course.spectateur && !course.podium : lobby && lobby.moi && phase === 'balade');
+  const jeTiens = () => !eteint && !!(course ? course.moi && !course.pilote && !course.spectateur && !course.podium : lobby && lobby.moi && phase === 'balade');
   function camera(dt) {
     const a = 1 - Math.exp(-dt * 4.5);
     if (!isFinite(cam.x + cam.y + cam.z + cam.py + cam.dx + cam.dz + cam.leve + cam.yaw + cam.pitch)) { cam.neuf = true; cam.leve = 0; cam.dx = 0; cam.dz = 1; cam.x = cam.y = cam.z = cam.py = 0; cam.yaw = 0; cam.pitch = 0; }
@@ -9021,6 +8993,7 @@ const JEU = (function () {
   }
   const hautNom = e => e.nuage > 0 ? 2.62 : e.bonus === 2 || e.bonus === 3 ? 2.4 : 1.9;
   function boucle(t) {
+    if (eteint) return;
     requestAnimationFrame(boucle);
     let dt = (t - dernierT) / 1000; dernierT = t; if (!(dt > 0)) dt = 0.016; if (dt > 0.1) dt = 0.1;
     if (demo) demo.tv += dt * 1000 * demo.vitesse;
@@ -9089,7 +9062,7 @@ const JEU = (function () {
   }
   function dessinExtra() { dessinObjets(); dessinBallons(); }
   function battement() {
-    if (!S) return;
+    if (!S || eteint) return;
     S.battre();
     if (phase === 'salon' || phase === 'resultats' || phase === 'accueil' || phase === 'balade') majSalon();
     if (demo && !course && demo.suite && demo.tv > demo.suite && !S.pret) { demo.suite = 0; S.direPret(); }
@@ -9108,13 +9081,13 @@ const JEU = (function () {
  
   function majAides() {
     const tiens = jeTiens();
-    $('h-touches').hidden = !tiens;
+    $('h-touches').hidden = !tiens || MAINS.ouvert;
     const s = $('souris'), pris = document.pointerLockElement === $('vue');
     s.hidden = !tiens || souris.sans || PROF || pris; s.textContent = T('souris_clic');
   }
 
 
-  const enJeu = () => !PROF && phase !== 'langues' && phase !== 'accueil';
+  const enJeu = () => !PROF && !eteint && phase !== 'langues' && phase !== 'accueil';
   const touchesNavigateur = e => e.ctrlKey || e.metaKey || e.altKey || e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'BrowserBack' || /^F([1-9]|10)$/.test(e.code);
   function garderClavier() { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['KeyW', 'KeyQ', 'KeyT', 'KeyN', 'KeyR', 'F4', 'F5', 'Escape']).catch(() => {}); }
   function clavier() {
@@ -9185,6 +9158,19 @@ const JEU = (function () {
     if (S) surEtat(S.etat);
   }
 
+
+
+  let eteint = false;
+  function eteindre() {
+    if (eteint) return; eteint = true;
+    if (typeof MAINS !== 'undefined') { MAINS.fermer(false); }
+    if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+    if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
+    if (document.fullscreenElement) { const r = document.exitFullscreen(); if (r && r.catch) r.catch(() => {}); }
+    const d = db; try { S.sortir(); S.fermer(); } catch (e) {  }
+    setTimeout(() => { try { d.fermer(); } catch (e) {  } }, 1500);
+  }
+
  
   function demarrer() {
     const cv = $('vue');
@@ -9208,7 +9194,7 @@ const JEU = (function () {
     requestAnimationFrame(boucle);
     return true;
   }
-  return { demarrer, lancerDemo, arreterDemo, PROF, CFG,
+  return { demarrer, eteindre, lancerDemo, arreterDemo, PROF, CFG,
     get salle() { return demo ? demo.Sprof : S; }, get horsLigne() { return horsLigne; }, get code() { return salleCode; }, get course() { return course; }, get demo() { return demo; }, get phase() { return phase; },
     regarde: false, surRefus: null, surFin: null, surDemo: null, chargerCarte, pleinEcran,
     regarder(oui) { JEU.regarde = !!oui; if (oui && S && S.etat.ph === 'course' && !course) commencerCourse(S.etat, true); if (!oui && course && course.spectateur) quitterCourse(); },

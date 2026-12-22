@@ -171,6 +171,7 @@ input[type=text]{font-size:1.1rem;padding:.35em .6em}button.gros{font-size:1.15r
     <li><span class="tl"><b class="tk"><kbd data-code="KeyW">W</kbd> <kbd data-code="KeyA">A</kbd> <kbd data-code="KeyS">S</kbd> <kbd data-code="KeyD">D</kbd></b> <span data-t="t_courir">ou flèches : courir</span></span> <span class="tl"><b class="tk"><kbd data-t="t_espace">Espace</kbd></b> <span data-t="t_sauter">sauter</span></span> <span class="tl"><b class="tk"><kbd data-t="t_maj">Maj</kbd></b> <span data-t="t_plonger">plonger</span></span></li>
     <li><span class="tl"><b class="tk"><kbd data-t="t_clic">Clic gauche</kbd></b> <span data-t="t_attraper">attraper, s’accrocher</span></span> <span class="tl" data-t="t_souris">Souris : tourner la caméra</span></li>
   </ul>
+  <p style="margin:9px 0 2px"><button class="calme" id="mains-revoir"></button></p>
   </div>
 </div>
 
@@ -6469,13 +6470,18 @@ const PANNEAUX = (function () {
     ctx.lineTo(x + r, y + h); ctx.arc(x + r, y + h - r, r, Math.PI / 2, Math.PI); ctx.lineTo(x, y + r); ctx.arc(x + r, y + r, r, Math.PI, Math.PI * 1.5); ctx.closePath();
   }
  
+
+
+  const FRAC = typeof FRACTIONS !== 'undefined' ? FRACTIONS : null, frac = s => !!FRAC && FRAC.a(s);
+  const large = (ctx, s) => frac(s) ? FRAC.large(ctx, s, +/(\d+(?:\.\d+)?)px/.exec(ctx.font)[1], police) : ctx.measureText(s).width;
+  const hautes = (l, px, inter) => l.map(x => px * (frac(x) ? FRAC.HAUT : inter));
   function lignes(ctx, texte, larg) {
     const mots = texte.split(' '), l = []; let cur = '';
     for (const m of mots) {
 
 
-      const bouts = ctx.measureText(m).width > larg && m.indexOf('-') > 0 ? m.split(/(?<=-)/) : [m];
-      bouts.forEach((b, i) => { const sep = cur && i === 0 ? ' ' : ''; const essai = cur + sep + b; if (cur && ctx.measureText(essai).width > larg) { l.push(cur); cur = b; } else cur = essai; });
+      const bouts = large(ctx, m) > larg && m.indexOf('-') > 0 ? m.split(/(?<=-)/) : [m];
+      bouts.forEach((b, i) => { const sep = cur && i === 0 ? ' ' : ''; const essai = cur + sep + b; if (cur && large(ctx, essai) > larg) { l.push(cur); cur = b; } else cur = essai; });
     }
     if (cur) l.push(cur);
     return l;
@@ -6486,13 +6492,14 @@ const PANNEAUX = (function () {
     for (let px = max; px >= min; px -= 2) {
       police(ctx, px);
       const l = lignes(ctx, texte, larg);
-      let trop = false; for (const x of l) if (ctx.measureText(x).width > larg) trop = true;
-      if (!trop && l.length * px * inter <= haut) return { px, l, inter };
+      let trop = false; for (const x of l) if (large(ctx, x) > larg) trop = true;
+      if (!trop && (l.some(frac) ? hautes(l, px, inter).reduce((a, b) => a + b, 0) : l.length * px * inter) <= haut) return { px, l, inter };
     }
     police(ctx, min); return { px: min, l: lignes(ctx, texte, larg), inter };
   }
   function ecrit(ctx, a, cx, cy, coul) {
     police(ctx, a.px); ctx.fillStyle = coul; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (a.l.some(frac)) { const H = hautes(a.l, a.px, a.inter); let y = cy - H.reduce((p, q) => p + q, 0) / 2; a.l.forEach((x, i) => { FRAC.ecrit(ctx, x, cx, y + H[i] / 2, a.px, police); y += H[i]; }); return; }
     const h = a.px * a.inter, y0 = cy - (a.l.length - 1) * h / 2;
     a.l.forEach((x, i) => ctx.fillText(x, cx, y0 + i * h));
   }
@@ -6550,6 +6557,9 @@ const PANNEAUX = (function () {
   }
 
 
+ 
+  function petitCote(P) { let m = 1e9; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; m = Math.min(m, Math.hypot(b[0] - a[0], b[1] - a[1])); }); return m; }
+  const fine = fig => fig.droits && petitCote(fig.pts) <= 0.4 * (Math.max(...fig.pts.map(p => p[0])) - Math.min(...fig.pts.map(p => p[0])));
   function figure(ctx, x, y, w, h, fig) {
     const P = fig.pts, n = P.length, autres = fig.formes || [], traits = fig.traits || [];
     const marge = fig.grille ? (fig.grille === true ? 1 : fig.grille) : 0;
@@ -6557,10 +6567,16 @@ const PANNEAUX = (function () {
     const voit = p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; };
     P.forEach(voit); autres.forEach(f => f.pts.forEach(voit)); traits.forEach(t => { voit(t.a); voit(t.b); });
     if (marge) { x0 = Math.floor(x0) - marge; y0 = Math.floor(y0) - marge; x1 = Math.ceil(x1) + marge; y1 = Math.ceil(y1) + (fig.marge_haut || marge); }
-    const px = Math.max(11, Math.round(Math.min(w * 0.105, h * 0.165) * (fig.taille || 1))), Ws = x1 - x0, Hs = y1 - y0;
+    const Ws = x1 - x0, Hs = y1 - y0, pxT = f => Math.max(11, Math.round(Math.min(w * 0.105, h * 0.165) * (fig.taille || 1) * f));
+    let px = pxT(1);
     let aire = 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; aire += a[0] * b[1] - b[0] * a[1]; }
     const sens = aire > 0 ? 1 : -1;
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; police(ctx, px); ctx.textBaseline = 'middle';
+ 
+    const angleHaut = k => {
+      const H = fig.haut, a = Q0(H.p, k), b = Q0(H.q, k), c = H.coin || H.cote || 1, d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, dx = (a[0] - b[0]) / d, dy = (a[1] - b[1]) / d, t = Math.min(px * 0.45, d * 0.24);
+      return [[b[0] + dx * t, b[1] + dy * t], [b[0] + dx * t - dy * t * c, b[1] + dy * t + dx * t * c], [b[0] - dy * t * c, b[1] + dx * t * c]];
+    };
  
     const Q0 = (p, k) => [(p[0] - x0) * k, (y1 - p[1]) * k];
     function mesures(k) {
@@ -6570,25 +6586,29 @@ const PANNEAUX = (function () {
         const a = Q0(P[i], k), b = Q0(P[(i + 1) % n], k), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
         const nx = -dy / d * sens, ny = dx / d * sens;
         const f = fig.cotes_f && fig.cotes_f[i] != null ? fig.cotes_f[i] : 0.5, o = fig.codes && fig.codes[i] ? 0.25 : 0;
-        l.push({ t, x: a[0] + dx * f + nx * px * (0.5 + o), y: a[1] + dy * f + ny * px * (0.82 + o), al: Math.abs(nx) < 0.35 ? 'center' : nx > 0 ? 'left' : 'right', coul: ENCRE, nx, ny, tx: dx / d, ty: dy / d, lg: d });
+        const pente = Math.abs(nx) < 0.35 ? Math.abs(nx / (ny || 1)) * ctx.measureText(t).width * 0.35 * Math.sign(ny) : 0;
+        l.push({ t, x: a[0] + dx * f + nx * px * (0.5 + o), y: a[1] + dy * f + ny * px * (0.82 + o) + pente, al: Math.abs(nx) < 0.35 ? 'center' : nx > 0 ? 'left' : 'right', coul: ENCRE, nx, ny, tx: dx / d, ty: dy / d, lg: d });
       }
-      if (fig.haut && fig.haut.t) { const H = fig.haut, a = Q0(H.p, k), b = Q0(H.q, k), c = H.cote || 1, d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, f = H.f == null ? 0.5 : H.f; l.push({ t: H.t, x: b[0] + (a[0] - b[0]) * f + c * px * 0.4, y: b[1] + (a[1] - b[1]) * f, al: c > 0 ? 'left' : 'right', coul: '#b01520', nx: -(b[1] - a[1]) / d * c, ny: (b[0] - a[0]) / d * c, tx: (a[0] - b[0]) / d, ty: (a[1] - b[1]) / d, lg: d }); }
+      if (fig.haut && fig.haut.t) {
+        const H = fig.haut, a = Q0(H.p, k), b = Q0(H.q, k), c = H.cote || 1, d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, f = H.f == null ? 0.5 : H.f;
+        l.push({ t: H.t, x: b[0] + (a[0] - b[0]) * f + c * px * 0.4, y: b[1] + (a[1] - b[1]) * f, al: c > 0 ? 'left' : 'right', coul: '#b01520', nx: -(b[1] - a[1]) / d * c, ny: (b[0] - a[0]) / d * c, tx: (a[0] - b[0]) / d, ty: (a[1] - b[1]) / d, lg: d, haut: true });
+      }
       for (const T of traits) {
         if (!T.t) continue;
         const a = Q0(T.a, k), b = Q0(T.b, k), f = T.f == null ? 0.5 : T.f, c = T.cote || 1, dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
         const nx = -dy / d * c, ny = dx / d * c, mx = a[0] + dx * f, my = a[1] + dy * f;
         l.push({ t: T.t, x: mx + nx * px * 0.45, y: my + ny * px * 0.72, al: Math.abs(nx) < 0.35 ? 'center' : nx > 0 ? 'left' : 'right', coul: T.coul || ENCRE, nx, ny, tx: dx / d, ty: dy / d, lg: d });
       }
-      const bornes = e => { const lw = ctx.measureText(e.t).width; e.g = e.al === 'center' ? e.x - lw / 2 : e.al === 'right' ? e.x - lw : e.x; e.d = e.g + lw; };
+      const bornes = e => { const lw = ctx.measureText(e.t).width * (e.s || 1); e.g = e.al === 'center' ? e.x - lw / 2 : e.al === 'right' ? e.x - lw : e.x; e.d = e.g + lw; };
       l.forEach(bornes);
 
 
       const touche = (e, f) => e.g < f.d + px * 0.15 && f.g < e.d + px * 0.15 && Math.abs(e.y - f.y) < px * 1.05;
       const segs = [], bord = pts => pts.forEach((p, i) => segs.push([Q0(p, k), Q0(pts[(i + 1) % pts.length], k)]));
       bord(P); autres.forEach(f => bord(f.pts)); traits.forEach(T => segs.push([Q0(T.a, k), Q0(T.b, k)]));
-      if (fig.haut) segs.push([Q0(fig.haut.p, k), Q0(fig.haut.q, k)]);
+      if (fig.haut) { const A = angleHaut(k); segs.push([Q0(fig.haut.p, k), Q0(fig.haut.q, k)], [A[0], A[1]], [A[1], A[2]]); }
       const coupe = (e, s) => {
-        const gx = e.g + 1, dx2 = e.d - 1, hy = e.y - px * 0.42, by = e.y + px * 0.42, [a, b] = s, vx = b[0] - a[0], vy = b[1] - a[1];
+        const gx = e.g + 1, dx2 = e.d - 1, hy = e.y - px * 0.42 * (e.s || 1), by = e.y + px * 0.42 * (e.s || 1), [a, b] = s, vx = b[0] - a[0], vy = b[1] - a[1];
         let t0 = 0, t1 = 1;
         for (const [p, q] of [[-vx, a[0] - gx], [vx, dx2 - a[0]], [-vy, a[1] - hy], [vy, by - a[1]]]) {
           if (Math.abs(p) < 1e-9) { if (q < 0) return false; continue; }
@@ -6600,8 +6620,18 @@ const PANNEAUX = (function () {
       const essais = [];
       for (const dn of [0, 0.3, 0.6, 0.9]) for (const st of [0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4]) essais.push([st, dn]);
       essais.sort((p, q) => Math.abs(p[0]) + p[1] * 0.4 - Math.abs(q[0]) - q[1] * 0.4);
+
+
+      const placeHaut = e => {
+        const H = fig.haut, a = Q0(H.p, k), b = Q0(H.q, k), c = H.cote || 1, O = { x: e.x, y: e.y, al: e.al, nx: e.nx, ny: e.ny };
+        for (const t of [1, 0.85, 0.72, 0.64]) for (const cc of H.coin ? [c] : [c, -c]) for (const f of [0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.21]) {
+          e.s = t; e.x = b[0] + (a[0] - b[0]) * f + cc * px * 0.4; e.y = b[1] + (a[1] - b[1]) * f; e.al = cc > 0 ? 'left' : 'right'; bornes(e);
+          if (libre(e, l.indexOf(e))) { e.nx *= cc * c; e.ny *= cc * c; return true; }
+        }
+        Object.assign(e, O); e.s = 1; bornes(e); return false;
+      };
       for (let j = 0; j < l.length; j++) {
-        const e = l[j]; if (libre(e, j)) continue;
+        const e = l[j]; if (libre(e, j) || (e.haut && placeHaut(e))) continue;
         const x = e.x, y = e.y; let ok = false;
         for (const [st, dn] of essais) {
           e.x = x + (e.tx || 0) * st * (e.lg || 0) + (e.nx || 0) * px * dn; e.y = y + (e.ty || 0) * st * (e.lg || 0) + (e.ny || 0) * px * dn; bornes(e);
@@ -6611,10 +6641,15 @@ const PANNEAUX = (function () {
       }
       return l;
     }
-    const mc = fig.codes ? px * 0.35 : 0;
-    const boite = k => { let g = -mc, d = Ws * k + mc, hh = -mc, b = Hs * k + mc; for (const e of mesures(k)) { if (e.g < g) g = e.g; if (e.d > d) d = e.d; if (e.y - px * 0.62 < hh) hh = e.y - px * 0.62; if (e.y + px * 0.62 > b) b = e.y + px * 0.62; } return [g, d, hh, b]; };
-    let k = Math.min(w / Ws, h / Hs);
-    for (let i = 0; i < 4; i++) { const B = boite(k); k = Math.max(4, Math.min((w - 6 - (B[1] - B[0] - Ws * k)) / Ws, (h - 6 - (B[3] - B[2] - Hs * k)) / Hs)); }
+    const boite = k => { const mc = fig.codes ? px * 0.35 : 0; let g = -mc, d = Ws * k + mc, hh = -mc, b = Hs * k + mc; for (const e of mesures(k)) { if (e.g < g) g = e.g; if (e.d > d) d = e.d; if (e.y - px * 0.62 < hh) hh = e.y - px * 0.62; if (e.y + px * 0.62 > b) b = e.y + px * 0.62; } return [g, d, hh, b]; };
+    let k; const cale = () => {
+      k = Math.min(w / Ws, h / Hs);
+      for (let i = 0; i < 4; i++) { const B = boite(k); k = Math.max(4, Math.min((w - 6 - (B[1] - B[0] - Ws * k)) / Ws, (h - 6 - (B[3] - B[2] - Hs * k)) / Hs)); }
+    };
+    cale();
+ 
+    const petit = petitCote(P);
+    if (fig.droits) for (const f of [0.88, 0.78, 0.7]) { if (petit * k >= 2.6 * px || fig.taille) break; px = pxT(f); police(ctx, px); cale(); }
     const B = boite(k), ox = x + (w - (B[1] - B[0])) / 2 - B[0], oy = y + (h - (B[3] - B[2])) / 2 - B[2];
     const Q = p => { const q = Q0(p, k); return [ox + q[0], oy + q[1]]; }, e = Math.max(2, px * 0.15);
     const chemin = pts => { ctx.beginPath(); pts.forEach((p, i) => { const q = Q(p); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); };
@@ -6635,11 +6670,14 @@ const PANNEAUX = (function () {
       if (T.tir) ctx.setLineDash([px * 0.36, px * 0.3]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.strokeStyle = ENCRE;
+
+
+    const td = Math.min(px * 0.5, petit * k * 0.24) / k;
     if (fig.droits) for (let i = 0; i < n; i++) {
       const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], ux = a[0] - b[0], uy = a[1] - b[1], vx = c[0] - b[0], vy = c[1] - b[1], lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
       if (Math.abs(ux * vx + uy * vy) > 1e-6 * lu * lv || (ux * vy - uy * vx) * sens > 0) continue;
-      const t = px * 0.5 / k, q0 = Q([b[0] + ux / lu * t, b[1] + uy / lu * t]), q1 = Q([b[0] + ux / lu * t + vx / lv * t, b[1] + uy / lu * t + vy / lv * t]), q2 = Q([b[0] + vx / lv * t, b[1] + vy / lv * t]);
-      ctx.lineWidth = e * 0.6; ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.stroke();
+      const t = td, q0 = Q([b[0] + ux / lu * t, b[1] + uy / lu * t]), q1 = Q([b[0] + ux / lu * t + vx / lv * t, b[1] + uy / lu * t + vy / lv * t]), q2 = Q([b[0] + vx / lv * t, b[1] + vy / lv * t]);
+      ctx.lineWidth = Math.min(e * 0.6, Math.max(1, td * k * 0.2)); ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.stroke();
     }
     if (fig.codes) for (let i = 0; i < n; i++) {
       const m = fig.codes[i]; if (!m) continue;
@@ -6649,11 +6687,11 @@ const PANNEAUX = (function () {
       ctx.stroke();
     }
     if (fig.haut) {
-      const H = fig.haut, a = Q(H.p), b = Q(H.q), c = H.coin || H.cote || 1, d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, dx = (a[0] - b[0]) / d, dy = (a[1] - b[1]) / d, t = px * 0.45;
+      const a = Q(fig.haut.p), b = Q(fig.haut.q);
       ctx.strokeStyle = '#d1242f'; ctx.lineWidth = e * 0.85; ctx.setLineDash([px * 0.4, px * 0.34]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
-      ctx.lineWidth = e * 0.6; ctx.beginPath(); ctx.moveTo(b[0] + dx * t, b[1] + dy * t); ctx.lineTo(b[0] + dx * t - dy * t * c, b[1] + dy * t + dx * t * c); ctx.lineTo(b[0] - dy * t * c, b[1] + dx * t * c); ctx.stroke();
+      ctx.lineWidth = e * 0.6; ctx.beginPath(); angleHaut(k).forEach((p, i) => (i ? ctx.lineTo(ox + p[0], oy + p[1]) : ctx.moveTo(ox + p[0], oy + p[1]))); ctx.stroke();
     }
-    for (const m of mesures(k)) { ctx.fillStyle = m.coul; ctx.textAlign = m.al; ctx.fillText(m.t, ox + m.x, oy + m.y); }
+    for (const m of mesures(k)) { police(ctx, px * (m.s || 1)); ctx.fillStyle = m.coul; ctx.textAlign = m.al; ctx.fillText(m.t, ox + m.x, oy + m.y); }
     const nomme = (pts, t) => {
       if (!t) return; let sx = 0, sy = 0; pts.forEach(p => { sx += p[0]; sy += p[1]; }); const c = Q([sx / pts.length, sy / pts.length]);
       police(ctx, Math.round(px * 0.95)); const lw = ctx.measureText(t).width;
@@ -6672,7 +6710,7 @@ const PANNEAUX = (function () {
     ctx.fillText(n ? 'QUESTION ' + n + (total ? ' SUR ' + total : '') : 'QUESTION', W / 2, 45 * u);
     const hx = 46 * u, haut = 92 * u, bas = H - 30 * u;
     let larg = W - 2 * hx, cx = W / 2;
-    if (q.fig) { const wf = larg * (q.fig.part || 0.47); figure(ctx, hx + larg - wf + 8 * u, haut - 6 * u, wf, bas - haut + 12 * u, q.fig); larg -= wf + 10 * u; cx = hx + larg / 2; }
+    if (q.fig) { const wf = larg * (q.fig.part || (fine(q.fig) && !q.tt ? 0.56 : 0.47)); figure(ctx, hx + larg - wf + 8 * u, haut - 6 * u, wf, bas - haut + 12 * u, q.fig); larg -= wf + 10 * u; cx = hx + larg / 2; }
     let ht = 0;
     if (q.tab) { ht = Math.min(190 * u, (bas - haut) * 0.5); tableau(ctx, q.tab, hx, bas - ht, larg, ht, 3 * u); ht += 20 * u; }
     const hz = bas - haut - ht;
@@ -7001,6 +7039,327 @@ if (typeof module !== 'undefined') module.exports = SALLE;
 
 </script>
 <script>
+
+
+const MAINS = (function () {
+  'use strict';
+ 
+  const LANGUES = ['fr', 'en', 'es', 'uk', 'fa'];
+  const TX = {
+    titre: ['Place tes mains', 'Place your hands', 'Coloca tus manos', 'Постав руки правильно', 'دست‌هایت را درست بگذار'],
+    sous: ['Pose tes doigts comme sur l’image et garde-les là pendant tout le jeu.', 'Put your fingers as in the picture and keep them there during the whole game.', 'Pon los dedos como en la imagen y déjalos ahí durante todo el juego.', 'Постав пальці, як на малюнку, і тримай їх так усю гру.', 'انگشت‌هایت را مثل تصویر بگذار و در تمام بازی همان‌جا نگه دار.'],
+    gauche: ['Main gauche : clavier', 'Left hand: keyboard', 'Mano izquierda: teclado', 'Ліва рука: клавіатура', 'دست چپ: صفحه‌کلید'],
+    droite: ['Main droite : souris', 'Right hand: mouse', 'Mano derecha: mouse', 'Права рука: миша', 'دست راست: ماوس'],
+    auriculaire: ['Auriculaire', 'Little finger', 'Meñique', 'Мізинець', 'انگشت کوچک'],
+    annulaire: ['Annulaire', 'Ring finger', 'Anular', 'Безіменний', 'انگشت حلقه'],
+    majeur: ['Majeur', 'Middle finger', 'Medio', 'Середній', 'انگشت وسط'],
+    index: ['Index', 'Index finger', 'Índice', 'Вказівний', 'انگشت اشاره'],
+    pouce: ['Pouce', 'Thumb', 'Pulgar', 'Великий', 'شست'],
+    main: ['Toute la main', 'Whole hand', 'Toda la mano', 'Уся рука', 'تمام دست'],
+    p_KeyW: ['Appuie sur {0} avec ton majeur.', 'Press {0} with your middle finger.', 'Presiona {0} con el dedo medio.', 'Натисни {0} середнім пальцем.', 'با انگشت وسط {0} را فشار بده.'],
+    p_KeyA: ['Appuie sur {0} avec ton annulaire.', 'Press {0} with your ring finger.', 'Presiona {0} con el dedo anular.', 'Натисни {0} безіменним пальцем.', 'با انگشت حلقه {0} را فشار بده.'],
+    p_KeyS: ['Appuie sur {0} : ton majeur descend.', 'Press {0}: your middle finger moves down.', 'Presiona {0}: el dedo medio baja.', 'Натисни {0}: середній палець опускається.', '{0} را فشار بده: انگشت وسط پایین می‌آید.'],
+    p_KeyD: ['Appuie sur {0} avec ton index.', 'Press {0} with your index finger.', 'Presiona {0} con el dedo índice.', 'Натисни {0} вказівним пальцем.', 'با انگشت اشاره {0} را فشار بده.'],
+    p_Space: ['Appuie sur {0} avec ton pouce.', 'Press {0} with your thumb.', 'Presiona {0} con el pulgar.', 'Натисни {0} великим пальцем.', 'با شست {0} را فشار بده.'],
+    p_Shift: ['Appuie sur {0} avec ton auriculaire.', 'Press {0} with your little finger.', 'Presiona {0} con el meñique.', 'Натисни {0} мізинцем.', 'با انگشت کوچک {0} را فشار بده.'],
+    p_deux: ['En même temps : tiens {0} et appuie sur {1}.', 'At the same time: hold {0} and press {1}.', 'Al mismo tiempo: mantén {0} y presiona {1}.', 'Одночасно: тримай {0} і натисни {1}.', 'هم‌زمان: {0} را نگه دار و {1} را فشار بده.'],
+    p_bouge: ['Pose ta main droite sur la souris et bouge-la.', 'Put your right hand on the mouse and move it.', 'Pon la mano derecha sobre el mouse y muévelo.', 'Поклади праву руку на мишу й порухай нею.', 'دست راستت را روی ماوس بگذار و آن را تکان بده.'],
+    p_clic: ['Clique avec ton index.', 'Click with your index finger.', 'Haz clic con el dedo índice.', 'Клацни вказівним пальцем.', 'با انگشت اشاره کلیک کن.'],
+    bravo: ['Bravo ! Garde tes mains comme ça.', 'Well done! Keep your hands like this.', '¡Muy bien! Deja las manos así.', 'Чудово! Тримай руки саме так.', 'آفرین! دست‌هایت را همین‌طور نگه دار.'],
+    passer: ['Passer', 'Skip', 'Saltar esto', 'Пропустити', 'رد کردن'],
+    revoir: ['Où mettre mes mains ?', 'Where do my hands go?', '¿Dónde pongo las manos?', 'Куди поставити руки?', 'دست‌هایم را کجا بگذارم؟'],
+    Space: ['Espace', 'Space', 'Espacio', 'Пробіл', 'Space'],
+    Shift: ['⇧ Maj', '⇧ Shift', '⇧ Mayús', '⇧ Shift', '⇧ Shift']
+  };
+ 
+  const GESTES = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Shift', 'bouge', 'clic'];
+  const ACTIONS = {
+    course: [['avancer', 'gauche', 'reculer', 'droite', 'sauter', 'plonger', 'tourner la caméra', 'attraper'],
+      ['forward', 'left', 'back', 'right', 'jump', 'dive', 'turn the camera', 'grab'],
+      ['adelante', 'izquierda', 'atrás', 'derecha', 'saltar', 'lanzarse', 'girar la cámara', 'agarrar'],
+      ['вперед', 'ліворуч', 'назад', 'праворуч', 'стрибок', 'пірнути', 'повертати камеру', 'хапати'],
+      ['جلو', 'چپ', 'عقب', 'راست', 'پریدن', 'شیرجه', 'چرخاندن دوربین', 'گرفتن']],
+    voiture: [['avancer', 'gauche', 'reculer', 'droite', 'sauter', 'turbo', 'viser une réponse', 'répondre']]
+  };
+  let lang = 0, jeu = 'course';
+  const T = cle => TX[cle][lang] || TX[cle][0];
+  const action = g => (ACTIONS[jeu][lang] || ACTIONS[jeu][0])[GESTES.indexOf(g)];
+
+ 
+  const U = 60, n1 = x => Math.round(x * U * 10) / 10;
+  const COUL = { auriculaire: '#b57bff', annulaire: '#45a9ff', majeur: '#ff9d2e', index: '#34d178', pouce: '#ff5d8f' };
+  const GANT = '#eef2f8', TRAIT = '#1b2433';
+ 
+  const mele = (a, b, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - f) + parseInt(b.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+  const teintes = c => `--d:${c};--e:${mele(c, '#ffffff', 0.32)};--f:${mele(c, '#141a2a', 0.74)}`;
+ 
+  function os(a, ra, b, rb) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1e-6, t = Math.atan2(dy, dx), p = Math.acos(Math.max(-1, Math.min(1, (ra - rb) / d)));
+    const q = (c, r, s) => n1(c[0] + r * Math.cos(t + s * p)) + ' ' + n1(c[1] + r * Math.sin(t + s * p));
+    return `M${q(a, ra, 1)}A${n1(ra)} ${n1(ra)} 0 1 1 ${q(a, ra, -1)}L${q(b, rb, -1)}A${n1(rb)} ${n1(rb)} 0 0 1 ${q(b, rb, 1)}Z`;
+  }
+ 
+  function lisse(P) {
+    const N = P.length, p = i => P[(i + N) % N]; let s = `M${n1(P[0][0])} ${n1(P[0][1])}`;
+    for (let i = 0; i < N; i++) {
+      const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
+      s += `C${n1(b[0] + (c[0] - a[0]) / 6)} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(c[0] - (d[0] - b[0]) / 6)} ${n1(c[1] - (d[1] - b[1]) / 6)} ${n1(c[0])} ${n1(c[1])}`;
+    }
+    return s + 'Z';
+  }
+  const entre = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+ 
+  function doigt(o) {
+    const [A, B, C] = o.p, r = o.r || [0.4, 0.38, 0.33], d = Math.hypot(C[0] - B[0], C[1] - B[1]), f = Math.max(0.1, 1 - (o.bout || 0.62) / d), J = entre(B, C, f), rj = r[1] + (r[2] - r[1]) * f;
+    const ux = (C[0] - B[0]) / d, uy = (C[1] - B[1]) / d, w = rj * 0.98;
+    return {
+      corps: os(A, r[0], B, r[1]) + os(B, r[1], C, r[2]),
+      bout: `M${n1(J[0] - uy * rj)} ${n1(J[1] + ux * rj)}L${n1(C[0] - uy * r[2])} ${n1(C[1] + ux * r[2])}A${n1(r[2])} ${n1(r[2])} 0 0 0 ${n1(C[0] + uy * r[2])} ${n1(C[1] - ux * r[2])}L${n1(J[0] + uy * rj)} ${n1(J[1] - ux * rj)}Q${n1(J[0] - ux * 0.17)} ${n1(J[1] - uy * 0.17)} ${n1(J[0] - uy * rj)} ${n1(J[1] + ux * rj)}ZM${n1(C[0] - r[2])} ${n1(C[1])}a${n1(r[2])} ${n1(r[2])} 0 1 0 ${n1(2 * r[2])} 0a${n1(r[2])} ${n1(r[2])} 0 1 0 ${n1(-2 * r[2])} 0Z`,
+      ourlet: `M${n1(J[0] - uy * w)} ${n1(J[1] + ux * w)}Q${n1(J[0] - ux * 0.17)} ${n1(J[1] - uy * 0.17)} ${n1(J[0] + uy * w)} ${n1(J[1] - ux * w)}`,
+      lueur: `M${n1(J[0] + uy * rj * 0.42 + ux * 0.16)} ${n1(J[1] - ux * rj * 0.42 + uy * 0.16)}L${n1(C[0] + uy * r[2] * 0.4)} ${n1(C[1] - ux * r[2] * 0.4)}`
+    };
+  }
+
+
+  function main(m) {
+    const D = m.doigts.map(o => Object.assign({ nom: o.nom, neutre: o.neutre }, doigt(o))), paume = lisse(m.paume);
+    const g = (nom, x) => `<g data-doigt="${nom}">${x}</g>`;
+    let s = `<g transform="translate(5 8)" fill="#05080e" opacity=".34">` + D.map(d => g(d.nom, `<path d="${d.corps}"/>`)).join('') + `<path d="${paume}"/></g>`;
+    s += `<path d="${paume}" fill="${TRAIT}" stroke="${TRAIT}" stroke-width="7"/>`;
+    s += D.map(d => g(d.nom, `<path d="${d.corps}" fill="${TRAIT}" stroke="${TRAIT}" stroke-width="7" stroke-linejoin="round"/><path d="${d.corps}" fill="${GANT}"/>` + (d.neutre ? '' : `<path d="${d.bout}" fill="${COUL[d.nom]}"/><path d="${d.ourlet}" fill="none" stroke="${TRAIT}" stroke-width="2.6"/><path d="${d.lueur}" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>`))).join('');
+    s += `<path d="${paume}" fill="${GANT}"/>` + m.plis.map(p => `<path d="${p}" fill="none" stroke="#b9c4d4" stroke-width="3.4" stroke-linecap="round"/>`).join('');
+    return s + manche(m.poignet);
+  }
+ 
+  function manche(o) {
+    const [x, y, angle, l] = o, L = n1(l);
+    return `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${angle})"><path d="M${-L - 5} 24L${-L - 22} 190H${L + 22}L${L + 5} 24Z" fill="var(--mn-pull)" stroke="${TRAIT}" stroke-width="4"/><rect x="${-L - 9}" y="-4" width="${2 * L + 18}" height="36" rx="13" fill="var(--mn-pull)" stroke="${TRAIT}" stroke-width="4"/>` +
+      [-0.66, -0.33, 0, 0.33, 0.66].map(f => `<path d="M${n1(l * f)} 5V23" stroke="${TRAIT}" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`).join('') + '</g>';
+  }
+  const arc = (x, y, w) => `M${n1(x - w)} ${n1(y + 0.05)}Q${n1(x)} ${n1(y - 0.09)} ${n1(x + w)} ${n1(y + 0.05)}`;
+
+ 
+  const TOUCHES = [['KeyW', 2.5, 0, 1, 'majeur'], ['KeyA', 1.75, 1, 1, 'annulaire'], ['KeyS', 2.75, 1, 1, 'majeur'], ['KeyD', 3.75, 1, 1, 'index'], ['Shift', 0, 2, 1.25, 'auriculaire'], ['Space', 3.75, 3, 6.25, 'pouce']];
+  const LARG = 8.35, HAUT = 7.2;
+  function clavier() {
+    const R = 0.045, autres = [[0, 0, 1.5], [1.5, 0, 1], [0, 1, 1.75], [0, 3, 1.25], [1.25, 3, 1.25], [2.5, 3, 1.25]];
+    for (let x = 3.5; x < 9; x++) autres.push([x, 0, 1]);
+    for (let x = 4.75; x < 9; x++) autres.push([x, 1, 1]);
+    for (let x = 1.25; x < 9; x++) autres.push([x, 2, 1]);
+    const cap = (x, y, w) => `<rect x="${n1(x + R)}" y="${n1(y + R)}" width="${n1(w - 2 * R)}" height="${n1(1 - 2 * R)}" rx="9"/>`;
+    let s = `<rect x="-15" y="-15" width="${n1(11)}" height="${n1(4) + 30}" rx="20" fill="#242c39" stroke="#3d495c" stroke-width="3"/>`;
+    s += `<g fill="#151b25">${autres.map(a => cap(a[0], a[1] + 0.06, a[2])).join('')}</g><g fill="#465266">${autres.map(a => cap(a[0], a[1], a[2])).join('')}</g>`;
+    s += TOUCHES.map(([c, x, y, w, d]) => `<g fill="#0d1118">${cap(x, y + 0.08, w)}</g><g data-touche="${c}" style="${teintes(COUL[d])}" class="mn-touche">${cap(x, y, w)}</g>`).join('');
+    return s;
+  }
+ 
+  function lettres() {
+    const pos = { KeyW: [2.99, 0.25], KeyA: [2.24, 1.25], KeyS: [3.5, 1.3], KeyD: [4.26, 1.25], Shift: [0.63, 2.26], Space: [6.35, 3.52] };
+    return Object.keys(pos).map(c => `<text data-lettre="${c}" x="${n1(pos[c][0])}" y="${n1(pos[c][1])}" class="mn-lettre${c === 'Shift' ? ' petit' : c === 'Space' ? ' moyen' : ''}"></text>`).join('');
+  }
+  const MAIN_G = {
+    doigts: [
+      { nom: 'auriculaire', p: [[1.35, 4.9], [0.86, 3.75], [0.62, 2.75]], r: [0.36, 0.33, 0.29], bout: 0.52 },
+      { nom: 'annulaire', p: [[2.0, 4.7], [2.02, 3.0], [2.24, 1.76]], r: [0.39, 0.37, 0.32] },
+      { nom: 'majeur', p: [[2.68, 4.6], [2.74, 2.2], [2.98, 0.77]], r: [0.41, 0.38, 0.33] },
+      { nom: 'index', p: [[3.3, 4.7], [3.82, 3.05], [4.26, 1.76]], r: [0.4, 0.37, 0.32] },
+      { nom: 'pouce', p: [[3.2, 5.85], [4.22, 4.75], [4.72, 3.66]], r: [0.5, 0.42, 0.36], bout: 0.66 }],
+    paume: [[1.02, 4.6], [1.4, 4.24], [2.02, 4.0], [2.7, 3.92], [3.36, 4.08], [3.72, 4.5], [3.76, 5.1], [3.58, 5.62], [3.06, 6.1], [2.86, 6.8], [1.72, 6.8], [1.58, 6.1], [1.14, 5.4]],
+    plis: [arc(1.38, 4.62, 0.15), arc(2.02, 4.42, 0.17), arc(2.7, 4.36, 0.18), arc(3.3, 4.52, 0.16)],
+    poignet: [2.24, 6.0, 7, 0.8]
+  };
+ 
+  const LARG2 = 5.3, SX = 2.55, S0 = 1.15, SL = 5.2, SW = 1.5;
+  function sourisDessin() {
+    const x = SX, y = S0, w = SW, corps = lisse([[x, y], [x + w * 0.62, y + 0.14], [x + w * 0.95, y + 0.8], [x + w, y + 2.4], [x + w * 0.93, y + 4.1], [x + w * 0.55, y + SL - 0.15], [x, y + SL], [x - w * 0.55, y + SL - 0.15], [x - w * 0.93, y + 4.1], [x - w, y + 2.4], [x - w * 0.95, y + 0.8], [x - w * 0.62, y + 0.14]]);
+    const coupe = y + 2.35;
+    return `<path d="M${n1(x)} ${n1(y + 0.1)}C${n1(x)} ${n1(y - 0.7)} ${n1(x + 0.5)} ${n1(y - 0.6)} ${n1(x + 0.42)} ${n1(-0.6)}" fill="none" stroke="#0d1118" stroke-width="13"/><path d="M${n1(x)} ${n1(y + 0.1)}C${n1(x)} ${n1(y - 0.7)} ${n1(x + 0.5)} ${n1(y - 0.6)} ${n1(x + 0.42)} ${n1(-0.6)}" fill="none" stroke="#5a677c" stroke-width="7"/>` +
+      `<path d="${corps}" transform="translate(5 9)" fill="#05080e" opacity=".34"/><path d="${corps}" fill="#465266" stroke="#0d1118" stroke-width="6"/>` +
+      `<clipPath id="mn-coque"><path d="${corps}"/></clipPath><g clip-path="url(#mn-coque)"><rect data-touche="clic" class="mn-touche" style="${teintes(COUL.index)}" x="${n1(x - w - 0.2)}" y="${n1(y - 0.3)}" width="${n1(w + 0.2)}" height="${n1(coupe - y + 0.3)}"/><path d="M${n1(x)} ${n1(y - 0.2)}V${n1(coupe)}M${n1(x - w)} ${n1(coupe)}H${n1(x + w)}" stroke="#0d1118" stroke-width="5"/></g>` +
+      `<rect x="${n1(x - 0.15)}" y="${n1(y + 0.5)}" width="${n1(0.3)}" height="${n1(0.8)}" rx="9" fill="#1b2433" stroke="#8d99a8" stroke-width="3"/>`;
+  }
+  const MAIN_D = {
+    doigts: [
+      { nom: 'petit', neutre: true, p: [[3.8, 5.5], [4.36, 4.75], [4.36, 3.98]], r: [0.36, 0.33, 0.29] },
+      { nom: 'anneau', neutre: true, p: [[3.3, 5.2], [3.86, 3.85], [3.9, 2.95]], r: [0.39, 0.37, 0.31] },
+      { nom: 'milieu', neutre: true, p: [[2.8, 5.1], [3.12, 3.3], [3.2, 2.02]], r: [0.41, 0.38, 0.33] },
+      { nom: 'index', p: [[2.2, 5.2], [2.06, 3.45], [1.84, 2.12]], r: [0.4, 0.37, 0.32] },
+      { nom: 'gros', neutre: true, p: [[2.35, 5.95], [1.2, 5.12], [0.98, 4.1]], r: [0.5, 0.42, 0.34] }],
+    paume: [[4.18, 5.2], [3.92, 4.76], [3.4, 4.5], [2.78, 4.38], [2.16, 4.52], [1.76, 4.95], [1.72, 5.5], [1.98, 6.05], [2.42, 6.3], [2.56, 7.0], [3.7, 7.0], [3.86, 6.3], [4.14, 5.8]],
+    plis: [arc(3.86, 5.12, 0.15), arc(3.36, 4.9, 0.17), arc(2.78, 4.8, 0.18), arc(2.2, 4.94, 0.16)],
+    poignet: [3.14, 6.24, -6, 0.8]
+  };
+  const fleche = (x, y, a) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${a})"><path class="mn-fl" d="M-14 -15L6 0L-14 15" fill="none" stroke="#ffd84a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+
+  const CSS = `
+#mains{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(8,11,18,.8);color:#f4f6f8;-webkit-user-select:none;user-select:none;--mn-pull:#ffc21f;outline:none}
+#mains.voiture{--mn-pull:#8a6bff}
+#mains[hidden]{display:none!important}
+#mains .mn-boite{position:relative;width:min(1180px,96vw,calc((100vh - 13.5rem) * 1.84));min-width:min(560px,96vw);max-height:98vh;background:#141c28;border:2px solid #35445a;border-radius:20px;padding:1rem 1.4rem 1.1rem;box-shadow:0 14px 50px rgba(0,0,0,.55);animation:mn-entre .35s cubic-bezier(.2,1.1,.4,1)}
+#mains.voiture .mn-boite{background:#18132e;border-color:#3b3766}
+@keyframes mn-entre{from{opacity:0;transform:translateY(24px)}}
+#mains h2{margin:0;font-size:1.9rem;line-height:1.15;color:#ffd84a;text-align:center;font-weight:bold}
+#mains .mn-sous{margin:.15rem 0 .55rem;text-align:center;font-size:1rem;color:#c2ccd7}
+#mains .mn-consigne{display:flex;align-items:center;justify-content:center;min-height:2.9rem;margin:0 auto .7rem;padding:.3rem 1rem;width:fit-content;max-width:100%;border-radius:12px;background:#f8f7ef;color:#17202b;font-size:1.4rem;font-weight:bold;line-height:1.3;text-align:center}
+#mains .mn-consigne.fini{background:#2e9e44;color:#fff}
+#mains .mn-consigne kbd{margin:0 .3em;font-size:1em;background:var(--d,#fff);color:#10161f;border:2px solid #17202b;box-shadow:0 2px 0 #17202b}
+#mains .mn-scene{display:grid;grid-template-columns:${LARG * U + 24}fr ${LARG2 * U + 24}fr;gap:0 1.2rem;direction:ltr}
+#mains .mn-cote{display:flex;flex-direction:column;min-width:0;transition:opacity .3s}
+#mains .mn-cote.attend{opacity:.45}
+#mains h3{margin:0 0 .3rem;text-align:center;font-size:1.08rem;color:#dfe6ee;font-weight:bold;text-transform:none;letter-spacing:0}
+#mains svg{display:block;width:100%;height:auto;border-radius:14px;background:#0e141d}
+#mains.voiture svg{background:#0f0b20}
+#mains .mn-liste{display:flex;gap:.45rem;margin-top:.55rem}
+#mains .mn-puce{position:relative;flex:1 1 0;min-width:0;border:2px solid var(--d);border-radius:12px;padding:.35rem .3rem .4rem;text-align:center;line-height:1.25;font-size:.9rem;background:rgba(255,255,255,.04);transition:background-color .2s}
+#mains .mn-puce b{display:block;color:var(--d);font-size:.92rem;letter-spacing:-.01em}
+#mains .mn-puce::after{content:'✓';position:absolute;right:-.55rem;top:-.8rem;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--d);color:#10161f;font-weight:bold;line-height:1.35rem;scale:0;transition:scale .25s cubic-bezier(.2,1.6,.4,1)}
+#mains .mn-puce.fait::after{scale:1}
+#mains .mn-puce.fait{background:var(--f)}
+#mains .mn-puce span{display:block;color:#dfe6ee;overflow-wrap:anywhere}
+#mains .mn-puce kbd{min-width:1.5em;transition:background-color .15s}
+#mains .mn-puce kbd.ok{background:var(--d);color:#10161f}
+#mains .mn-passer{position:absolute;top:1rem;inset-inline-end:1.2rem;background:transparent;border:2px solid #56667a;color:#dfe6ee;font-size:.95rem;padding:.35em .9em;border-radius:10px;font-weight:bold;cursor:pointer}
+#mains .mn-passer:hover{background:#2c3a4b}
+#mains .mn-touche{fill:#dfe5ee;stroke:var(--d);stroke-width:5;transition:transform .08s,fill .15s}
+#mains rect.mn-touche{fill:#5b6a80;stroke:none}
+#mains .mn-touche.ok{fill:var(--e)}
+#mains .mn-touche.attendue{animation:mn-bat .9s ease-in-out infinite}
+#mains .mn-touche.enfonce{transform:translateY(4px);fill:var(--d);animation:none}
+@keyframes mn-bat{50%{fill:var(--d)}}
+#mains .mn-lettre{font:bold 25px "DejaVu Sans",Arial,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#10161f;stroke:#fff;stroke-width:5px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
+#mains .mn-lettre.petit{font-size:15px}#mains .mn-lettre.moyen{font-size:22px}
+#mains [data-doigt]{transition:transform .16s ease-out}
+#mains [data-doigt].montre{animation:mn-appui .9s ease-in-out infinite}
+@keyframes mn-appui{0%,35%,100%{transform:translate(var(--x,0px),var(--y,0px))}60%,75%{transform:translate(calc(var(--x,0px) + 1px),calc(var(--y,0px) + 7px))}}
+#mains [data-doigt].pose{transform:translate(var(--x,0px),calc(var(--y,0px) + 6px));animation:none}
+#mains .mn-fl{opacity:0}
+#mains .mn-souris.attendue .mn-fl{animation:mn-fl 1s ease-in-out infinite}
+@keyframes mn-fl{0%,100%{opacity:.25;transform:translateX(-5px)}50%{opacity:1;transform:translateX(6px)}}
+#mains .mn-souris.attendue .mn-glisse{animation:mn-glisse 1.8s ease-in-out infinite}
+@keyframes mn-glisse{0%,100%{transform:translate(0,0)}25%{transform:translate(-12px,3px)}75%{transform:translate(12px,-3px)}}
+@media (max-width:900px),(max-height:700px){#mains .mn-boite{padding:.6rem .9rem .7rem;width:min(1180px,96vw,calc((100vh - 11.6rem) * 1.84))}#mains h2{font-size:1.45rem}#mains .mn-sous{font-size:.88rem;margin-bottom:.35rem}#mains .mn-consigne{font-size:1.12rem;min-height:2.3rem;margin-bottom:.4rem}#mains h3{font-size:.95rem}#mains .mn-puce{font-size:.76rem;padding:.2rem .15rem .25rem}#mains .mn-puce b{font-size:.8rem}#mains .mn-passer{top:.6rem}}
+@media (prefers-reduced-motion:reduce){#mains *,#mains .mn-boite{animation:none!important}#mains .mn-touche.attendue{fill:var(--d)}}`;
+
+ 
+  let racine = null, opts = null, ouvert = false, faits = {}, tenues = {}, etape = '', chemin = 0, dernier = null, minuterie = 0, main2 = null;
+  const PAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Shift', 'deux', 'bouge', 'clic'];
+  const DOIGT = { KeyW: 'majeur', KeyA: 'annulaire', KeyS: 'majeur', KeyD: 'index', Space: 'pouce', Shift: 'auriculaire', clic: 'index' };
+  const el = (nom, classe, texte) => { const e = document.createElement(nom); if (classe) e.className = classe; if (texte) e.textContent = texte; return e; };
+  const tous = (s, f) => Array.prototype.forEach.call(racine.querySelectorAll(s), f);
+  const nomTouche = c => c === 'Space' || c === 'Shift' ? T(c) : ((opts.lettres && opts.lettres()) || {})[c] || c.slice(3);
+  function touche(c) { const k = el('kbd', '', nomTouche(c)); k.dataset.nom = c; k.dir = 'ltr'; if (c.slice(0, 3) === 'Key') k.setAttribute('data-code', c); return k; }
+  function puce(coul, nom, gestes) {
+    const p = el('div', 'mn-puce'); p.style.cssText = teintes(coul); p.dataset.gestes = gestes.join(' ');
+    const b = el('b', '', nom); b.dir = 'auto'; p.appendChild(b);
+    for (const g of gestes) { const s = el('span'); s.dir = lang === 4 ? 'rtl' : 'ltr'; if (TX[g] || g.slice(0, 3) === 'Key') { s.appendChild(touche(g)); s.appendChild(document.createTextNode(' ')); } s.appendChild(document.createTextNode(action(g))); p.appendChild(s); }
+    return p;
+  }
+  function construire() {
+    if (!document.getElementById('mn-css')) { const s = el('style'); s.id = 'mn-css'; s.textContent = CSS; document.head.appendChild(s); }
+    if (racine) racine.remove();
+    racine = el('div', jeu); racine.id = 'mains'; racine.tabIndex = -1; racine.setAttribute('role', 'dialog'); racine.setAttribute('aria-label', T('titre'));
+    const b = el('div', 'mn-boite'), sens = lang === 4 ? 'rtl' : 'ltr'; b.dir = sens;
+    const passer = el('button', 'mn-passer', T('passer')); passer.type = 'button'; passer.onclick = () => fermer(false);
+    const consigne = el('div', 'mn-consigne'); consigne.setAttribute('aria-live', 'polite');
+    const scene = el('div', 'mn-scene'), g = el('div', 'mn-cote mn-gauche'), d = el('div', 'mn-cote mn-souris');
+    const tg = el('h3', '', T('gauche')), td = el('h3', '', T('droite')); tg.dir = td.dir = sens;
+    const svg = (l, c, x) => `<svg viewBox="${-24} ${-24} ${n1(l) + 24} ${n1(HAUT)}" aria-hidden="true">${x}</svg>`;
+    g.appendChild(tg); g.insertAdjacentHTML('beforeend', svg(LARG, '', clavier() + main(MAIN_G) + lettres()));
+    d.appendChild(td); d.insertAdjacentHTML('beforeend', svg(LARG2, '', `<g class="mn-suit"><g class="mn-glisse">${sourisDessin()}${main(MAIN_D)}</g></g>` + fleche(0.3, 2.3, 180) + fleche(4.72, 2.0, 0)));
+    const lg = el('div', 'mn-liste'), ld = el('div', 'mn-liste');
+    for (const [nom, ge] of [['auriculaire', ['Shift']], ['annulaire', ['KeyA']], ['majeur', ['KeyW', 'KeyS']], ['index', ['KeyD']], ['pouce', ['Space']]]) lg.appendChild(puce(COUL[nom], T(nom), ge));
+    ld.appendChild(puce('#ffd84a', T('main'), ['bouge'])); ld.appendChild(puce(COUL.index, T('index'), ['clic']));
+    g.appendChild(lg); d.appendChild(ld); scene.appendChild(g); scene.appendChild(d);
+    b.appendChild(el('h2', '', T('titre'))); b.appendChild(el('p', 'mn-sous', T('sous'))); b.appendChild(consigne); b.appendChild(scene); b.appendChild(passer);
+    racine.appendChild(b); document.body.appendChild(racine);
+    main2 = racine.querySelector('.mn-suit');
+    tous('.mn-gauche [data-doigt="majeur"]', e => { e._S = [n1(0.2), n1(1)]; });
+  }
+  function ecrireLettres() { tous('[data-lettre]', t => { t.textContent = nomTouche(t.dataset.lettre); }); tous('kbd[data-nom]', k => { k.textContent = nomTouche(k.dataset.nom); }); }
+ 
+  function maj() {
+    etape = PAS.find(p => !faits[p]) || '';
+    const c = racine.querySelector('.mn-consigne'), souris = etape === 'bouge' || etape === 'clic';
+    c.textContent = ''; c.classList.toggle('fini', !etape); c.style.removeProperty('--d');
+    if (etape) {
+      const codes = etape === 'deux' ? ['KeyW', 'Space'] : [etape], sp = el('span'); sp.dir = lang === 4 ? 'rtl' : 'ltr';
+      T('p_' + etape).split(/(\{\d\})/).forEach(m => { const x = /^\{(\d)\}$/.exec(m); if (x) { const k = touche(codes[+x[1]]); k.style.setProperty('--d', COUL[DOIGT[codes[+x[1]]]]); sp.appendChild(k); } else if (m) sp.appendChild(document.createTextNode(m)); });
+      c.appendChild(sp);
+    } else c.textContent = T('bravo');
+    const attendues = etape === 'deux' ? ['KeyW', 'Space'] : [etape];
+    tous('[data-touche]', t => { const n = t.dataset.touche; t.classList.toggle('ok', !!faits[n]); t.classList.toggle('attendue', attendues.indexOf(n) >= 0); t.classList.toggle('enfonce', !!tenues[n]); });
+    tous('.mn-puce', p => { const g = p.dataset.gestes.split(' '); p.classList.toggle('fait', g.every(x => faits[x])); });
+    tous('.mn-puce kbd', k => k.classList.toggle('ok', !!faits[k.dataset.nom]));
+ 
+    const enS = tenues.KeyS || (etape === 'KeyS' && !tenues.KeyW);
+    tous('.mn-gauche [data-doigt]', e => {
+      const d = e.dataset.doigt, tenu = Object.keys(DOIGT).some(t => t !== 'clic' && tenues[t] && DOIGT[t] === d), m = attendues.some(a => a !== 'clic' && DOIGT[a] === d);
+      if (e._S) { e.style.setProperty('--x', (enS ? e._S[0] : 0) + 'px'); e.style.setProperty('--y', (enS ? e._S[1] : 0) + 'px'); e.style.transform = enS && !tenu && !m ? `translate(${e._S[0]}px,${e._S[1]}px)` : ''; }
+      e.classList.toggle('pose', tenu); e.classList.toggle('montre', m && !tenu);
+    });
+    tous('.mn-souris [data-doigt="index"]', e => { e.classList.toggle('pose', !!tenues.clic); e.classList.toggle('montre', etape === 'clic' && !tenues.clic); });
+    racine.querySelector('.mn-gauche').classList.toggle('attend', souris);
+    racine.querySelector('.mn-souris').classList.toggle('attend', !!etape && !souris);
+    racine.querySelector('.mn-souris').classList.toggle('attendue', etape === 'bouge');
+    if (!etape && !minuterie) { tous('.mn-passer', b => { b.hidden = true; }); minuterie = setTimeout(() => fermer(true), 1700); }
+  }
+  function faire(p) { if (!faits[p]) { faits[p] = true; if (p === 'deux') { chemin = 0; dernier = null; } } maj(); }
+  const nomCode = c => c === 'ShiftLeft' || c === 'ShiftRight' ? 'Shift' : c;
+  function surTouche(e) {
+    if (!ouvert) return;
+    e.stopImmediatePropagation();
+    if (e.code === 'F11' || e.code === 'F12') return;
+    const passer = document.activeElement && document.activeElement.className === 'mn-passer';
+    if (e.code === 'Tab' || (passer && (e.code === 'Enter' || e.code === 'NumpadEnter'))) return;
+    e.preventDefault();
+    const c = nomCode(e.code), bas = e.type === 'keydown';
+    if (bas && e.repeat) return;
+    if (bas && c === 'Escape') { fermer(false); return; }
+    if (bas && opts.touche) { opts.touche(e); ecrireLettres(); }
+    if (PAS.indexOf(c) < 0) return;
+    if (bas) tenues[c] = true; else delete tenues[c];
+    if (!bas) { maj(); return; }
+    if (etape === 'deux' && tenues.KeyW && tenues.Space) faire('deux'); else faire(c);
+  }
+  function surSouris(e) {
+    if (!ouvert) return;
+    if (e.type === 'mousemove') {
+      if (dernier) {
+        const dx = e.clientX - dernier[0], dy = e.clientY - dernier[1];
+        if (etape === 'bouge') { chemin += Math.hypot(dx, dy); if (chemin > 420) faire('bouge'); }
+      }
+      dernier = [e.clientX, e.clientY];
+      if ((faits.deux || etape === 'bouge') && main2) main2.setAttribute('transform', `translate(${Math.round((e.clientX / innerWidth - 0.5) * 34)} ${Math.round((e.clientY / innerHeight - 0.5) * 22)})`);
+      return;
+    }
+    if (e.button !== 0 || (e.target && e.target.className === 'mn-passer')) return;
+    if (e.type === 'mousedown') { e.preventDefault(); if (etape === 'clic') { tenues.clic = true; faire('clic'); } }
+    else if (tenues.clic) { delete tenues.clic; maj(); }
+  }
+  function ouvrir(o) {
+    opts = o || {}; jeu = ACTIONS[opts.jeu] ? opts.jeu : 'course'; lang = Math.max(0, LANGUES.indexOf(opts.langue || 'fr'));
+    clearTimeout(minuterie); minuterie = 0; faits = {}; tenues = {}; chemin = 0; dernier = null;
+    construire(); ouvert = true; ecrireLettres(); maj(); racine.focus({ preventScroll: true });
+  }
+  function fermer(tout) {
+    if (!ouvert) return;
+    ouvert = false; clearTimeout(minuterie); minuterie = 0; racine.remove(); racine = null;
+    if (opts.fini) opts.fini(!!tout);
+  }
+ 
+  function dejaVu(prenom, sorte) {
+    const cle = 'mains.' + sorte; let vu = false;
+    try { vu = sessionStorage.getItem(cle) === prenom; sessionStorage.setItem(cle, prenom); } catch (e) {  }
+    return vu;
+  }
+  window.addEventListener('keydown', surTouche, true); window.addEventListener('keyup', surTouche, true);
+  window.addEventListener('mousemove', surSouris); window.addEventListener('mousedown', surSouris); window.addEventListener('mouseup', surSouris);
+  window.addEventListener('blur', () => { if (ouvert) { tenues = {}; maj(); } });
+  return { ouvrir, fermer, dejaVu, texte: (cle, langue) => TX[cle][Math.max(0, LANGUES.indexOf(langue || 'fr'))], get ouvert() { return ouvert; }, get etape() { return ouvert ? etape : ''; } };
+})();
+
+</script>
+<script>
 const PAGAILLE_JEU = {"sous": "sous_puisfr", "lien": "https://outils-maths.github.io/qpc/pagaille-puissances-et-priorites/", "salle": "CUBESF", "souris": 0.8};
 </script>
 <script>
@@ -7009,6 +7368,8 @@ const PAGAILLE_JEU = {"sous": "sous_puisfr", "lien": "https://outils-maths.githu
 const JEU = (function () {
   'use strict';
   const $ = id => document.getElementById(id);
+ 
+  const ecrisQ = (el, t) => { if (typeof FRACTIONS !== 'undefined') FRACTIONS.dans(el, t); else el.textContent = t; return el; };
   const params = new URLSearchParams(location.search);
 
 
@@ -7261,6 +7622,7 @@ const JEU = (function () {
     $('entrer').onclick = entrer;
     $('prenom').addEventListener('keydown', e => { if (e.key === 'Enter') entrer(); e.stopPropagation(); });
     $('prenom').addEventListener('keyup', e => e.stopPropagation());
+    $('mains-revoir').onclick = tutoMains;
     $('changer').onclick = $('changer2').onclick = $('changer3').onclick = () => { retour = phase === 'resultats' ? 'resultats' : 'salon'; montrer('accueil'); };
     $('jouer-zone').onclick = () => { if (!course && W && W.za) { entrerBalade('a'); verrouiller(); $('vue').focus(); } };
     $('bal-res').onclick = () => { if (lobby) lobby.moi = null; montrer('resultats'); majGeneral(); majSalon(); };
@@ -7304,7 +7666,8 @@ const JEU = (function () {
     document.documentElement.lang = l; document.body.dir = sens(); $('hq-trad').dir = sens();
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), e => { e.textContent = T(e.getAttribute('data-t')); });
     majTouches();
-    $('acc-sous').textContent = T(CFG.sous || 'sous_prop');
+    $('mains-revoir').textContent = MAINS.texte('revoir', l);
+    $('acc-sous').textContent = CFG.sousTexte || T(CFG.sous || 'sous_prop');
     for (const x of [['c-tete', 'tete', 'tetes'], ['c-dos', 'dos', 'dos']]) {
       $(x[0]).textContent = '';
       TEXTES.liste(x[2]).forEach((nom, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = nom; b.onclick = () => { profil[x[1]] = i; vueDos = x[1] === 'dos' ? 1 : 0; majAccueil(); }; $(x[0]).appendChild(b); });
@@ -7337,6 +7700,13 @@ const JEU = (function () {
     montrer(deja && retour === 'resultats' && !course && $('res').children.length ? 'resultats' : 'salon'); retour = 'salon'; $('vue').focus();
     if (phase === 'resultats') { majGeneral(); majSalon(); }
     surEtat(S.etat);
+    if (AVEC_MAINS && phase === 'salon' && !S.pret && !MAINS.dejaVu(p, 'course')) tutoMains();
+  }
+
+
+  const AVEC_MAINS = params.get('mains') ? params.get('mains') !== 'non' : params.get('fond') !== 'memoire';
+  function tutoMains() {
+    MAINS.ouvrir({ jeu: 'course', langue: TEXTES.langue, lettres: () => LETTRES, touche: e => { if (!e.ctrlKey && !e.metaKey && !e.altKey && apprendreTouche(e.code, e.key)) majTouches(); }, fini: () => $('vue').focus() });
   }
   function pleinEcran() { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); }
 
@@ -7669,7 +8039,7 @@ const JEU = (function () {
 
       course.bonus = null; NOYAU.freinFaux(W, c); c.turbo = 0; c.colle = Math.max(c.colle, 60); c.ev |= EV.FAUX;
       r.className = 'faux'; b.textContent = T('faux', 'ABCD'[q.b]);
-      const fr = document.createElement('div'); fr.className = 'fr'; fr.textContent = q.e; r.appendChild(fr);
+      const fr = document.createElement('div'); fr.className = 'fr'; ecrisQ(fr, q.e); r.appendChild(fr);
       if (q.et) { const tr = document.createElement('div'); tr.className = 'tr'; tr.dir = sens(); tr.textContent = q.et; r.appendChild(tr); }
       const m = document.createElement('i'); m.textContent = T('ralenti'); r.appendChild(m);
       course.retourFin = performance.now() + (q.et ? 10500 : 8000);
@@ -8038,7 +8408,7 @@ const JEU = (function () {
     if (!voir) { hq.hidden = true; return; }
     if (course.qVue !== i) {
       course.qVue = i; const q = course.questions[i];
-      $('hq-texte').textContent = q.t; $('hq-trad').textContent = q.tt || '';
+      ecrisQ($('hq-texte'), q.t); $('hq-trad').textContent = q.tt || '';
       const f = $('hq-fig'); f.textContent = ''; if (q.fig) { const cv = toile(420, 236); PANNEAUX.figure(cv.getContext('2d'), 0, 0, 420, 236, q.fig); f.appendChild(cv); }
       const t = $('hq-tab'); t.textContent = ''; if (q.tab) t.appendChild(tableDom(q.tab));
       Array.prototype.forEach.call($('hq-choix').children, (d, v) => { const sp = d.lastElementChild; sp.textContent = ''; choixDom(sp, q, v, 168, 124); });
@@ -8059,6 +8429,7 @@ const JEU = (function () {
   function choixDom(sp, q, v, w, h) {
     const ch = q.c[v];
     if (ch && typeof ch === 'object') { const cv = toile(w, h); PANNEAUX.graphique(cv.getContext('2d'), 0, 0, w, h, ch.g); sp.appendChild(cv); return; }
+    if (typeof FRACTIONS !== 'undefined' && FRACTIONS.a(ch)) { FRACTIONS.dans(sp, ch); return; }
     sp.appendChild(document.createTextNode(ch));
     if (q.ct && q.ct[v]) { const s = document.createElement('small'); s.dir = sens(); s.style.cssText = 'display:block;font-weight:normal;font-size:.78em;color:#4a5866'; s.textContent = q.ct[v]; sp.appendChild(s); }
   }
@@ -8162,14 +8533,14 @@ const JEU = (function () {
       if (r.juste) continue;
       const q = questions[r.i], d = el('div', 'rap');
       d.appendChild(el('b', 'n', T('question_n', r.i + 1), true));
-      d.appendChild(el('div', 'q', q.t)); if (q.tt) d.appendChild(el('div', 'tr', q.tt, true));
+      d.appendChild(ecrisQ(el('div', 'q'), q.t)); if (q.tt) d.appendChild(el('div', 'tr', q.tt, true));
       if (q.fig) { const cv = toile(300, 170); cv.style.width = '200px'; PANNEAUX.figure(cv.getContext('2d'), 0, 0, 300, 170, q.fig); d.appendChild(cv); }
       if (q.tab) d.appendChild(tableDom(q.tab));
       const ligne = el('div', 'rep');
       const une = (cls, etiquette, v) => { const s = el('span', cls, etiquette + (TEXTES.langue === 'fr' ? ' : ' : ': ') + 'ABCD'[v] + ' ', true); const b = document.createElement('bdi'); choixDom(b, q, v, 84, 62); s.appendChild(b); ligne.appendChild(s); };
       une('f', T('ta_rep'), r.v); une('j', T('bonne_rep'), q.b);
       d.appendChild(ligne);
-      d.appendChild(el('div', 'ex', q.e)); if (q.et) d.appendChild(el('div', 'tr', q.et, true));
+      d.appendChild(ecrisQ(el('div', 'ex'), q.e)); if (q.et) d.appendChild(el('div', 'tr', q.et, true));
       liste.appendChild(d);
     }
   }

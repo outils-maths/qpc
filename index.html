@@ -1820,7 +1820,7 @@ function fmtDec(x){ const g = dig(x); let dd = g.dec; if (dd.length > 4) dd = dd
   return (g.neg ? '−' : '') + grp3(g.int) + ',' + dd; }
 const fmtV = x => x.k === 'i' ? fmtInt(x.v) : fmtDec(x);
 function fmtNum(n){ const r = Math.round(n * 1e6) / 1e6, s = String(Math.abs(r)).split('.'); return (r < 0 ? '−' : '') + grp3(s[0]) + (s[1] ? ',' + s[1] : ''); }
-const fmtR = (n, nd) => { const s = Math.abs(n).toFixed(nd).replace('.', ','); return (n < 0 && Number(s.replace(',', '.')) ? '−' : '') + s; };
+const fmtR = (n, nd) => { const s = Math.abs(n).toFixed(nd), [a, b] = s.split('.'); return (n < 0 && Number(s) ? '−' : '') + grp3(a) + (b ? ',' + b : ''); };
 function valText(x){
   switch (x.k){
     case 'i': return String(x.v); case 'd': return x.v + 'e-' + x.s; case 'f': return x.n + '/' + x.d;
@@ -2266,12 +2266,16 @@ class Fig {
     return s + '</svg>';
   }
 }
+const CS36 = Array.from({length: 37}, (_, i) => [Math.cos(2 * Math.PI * i / 36), Math.sin(2 * Math.PI * i / 36)]);
 function segsOf(f){ const S = []; f.E.forEach(e => { if (e.t === 'p' && !e.o.nohit){ for (let i = 0; i + 1 < e.pts.length; i++) S.push([e.pts[i], e.pts[i + 1]]); if (e.o.closed) S.push([e.pts[e.pts.length - 1], e.pts[0]]); }
-  else if (e.t === 'c' && e.r > 8){ const n = 36; for (let i = 0; i < n; i++){ const a = 2 * Math.PI * i / n, b = 2 * Math.PI * (i + 1) / n; S.push([[e.c[0] + e.r * Math.cos(a), e.c[1] + e.r * Math.sin(a)], [e.c[0] + e.r * Math.cos(b), e.c[1] + e.r * Math.sin(b)]]); } } }); return S; }
+  else if (e.t === 'c' && e.r > 8){ let a = [e.c[0] + e.r * CS36[0][0], e.c[1] + e.r * CS36[0][1]];
+    for (let i = 1; i <= 36; i++){ const b = [e.c[0] + e.r * CS36[i][0], e.c[1] + e.r * CS36[i][1]]; S.push([a, b]); a = b; } } }); return S; }
 function segX(p1, p2, p3, p4){ const d = (p2[0] - p1[0]) * (p4[1] - p3[1]) - (p2[1] - p1[1]) * (p4[0] - p3[0]); if (Math.abs(d) < 1e-12) return false;
   const t = ((p3[0] - p1[0]) * (p4[1] - p3[1]) - (p3[1] - p1[1]) * (p4[0] - p3[0])) / d, u = ((p3[0] - p1[0]) * (p2[1] - p1[1]) - (p3[1] - p1[1]) * (p2[0] - p1[0])) / d;
   return t >= 0 && t <= 1 && u >= 0 && u <= 1; }
-function segHitsRect(p, q, r){ const inside = P => P[0] >= r[0] && P[0] <= r[2] && P[1] >= r[1] && P[1] <= r[3];
+function segHitsRect(p, q, r){
+  if ((p[0] < r[0] - 1e-6 && q[0] < r[0] - 1e-6) || (p[0] > r[2] + 1e-6 && q[0] > r[2] + 1e-6) || (p[1] < r[1] - 1e-6 && q[1] < r[1] - 1e-6) || (p[1] > r[3] + 1e-6 && q[1] > r[3] + 1e-6)) return false;
+  const inside = P => P[0] >= r[0] && P[0] <= r[2] && P[1] >= r[1] && P[1] <= r[3];
   if (inside(p) || inside(q)) return true;
   return [[[r[0], r[1]], [r[2], r[1]]], [[r[2], r[1]], [r[2], r[3]]], [[r[2], r[3]], [r[0], r[3]]], [[r[0], r[3]], [r[0], r[1]]]].some(([a, b]) => segX(p, q, a, b)); }
 const rectsHit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
@@ -10430,8 +10434,8 @@ function vVarQ(){ const F = vVarF(false), i = ri(0, F.length - 1), [f, ls] = F[i
 function vocGen(id, lv, sorts){
   const U = typeof USED !== 'undefined' ? USED : new Set(), old = [];
   const ord = shuffle(sorts.filter(s => s[1]).slice()).sort((A, B) => (TALLY['vs:' + id + A[0]] || 0) - (TALLY['vs:' + id + B[0]] || 0));
-  for (const [k, f] of ord){ const seen = new Set();
-    for (let t = 0; t < 60; t++){ const q = f(lv); if (!q || vHDeg(vqH(q)) > V_DMAX[lv]) continue; if (!U.has(q.key)){ bump('vs:' + id + k); q.vs = k; return q; }
+  for (const [k, f, nt] of ord){ const seen = new Set();
+    for (let t = 0; t < (nt || 60); t++){ const q = f(lv); if (!q || vHDeg(vqH(q)) > V_DMAX[lv]) continue; if (!U.has(q.key)){ bump('vs:' + id + k); q.vs = k; return q; }
       if (!seen.has(q.key)){ seen.add(q.key); old.push(Object.assign(q, {vs: k})); } } }
   if (!old.length) return null;
   const at = q => typeof USEDAT !== 'undefined' ? USEDAT.get(q.key) || 0 : 0, q = old.sort((a, b) => at(a) - at(b))[0];
@@ -10462,7 +10466,7 @@ function vPolyRand(o){
   for (let t = 0; t < 80 && parts.length < o.nT; t++){ let m = {};
     if (!two){ const e = ri(0, Math.min(4, o.dmax || 6)); if (e) m[v] = e; }
     else { const e1 = ri(0, 3), e2 = ri(0, 3); if (e1 + e2 > Math.min(5, o.dmax || 6)) continue; if (e1) m[pair[0]] = e1; if (e2) m[pair[1]] = e2; }
-    if (parts.some(p => mKey(p) === mKey(m))) continue;
+    if (parts.some(two ? p => p[pair[0]] === m[pair[0]] && p[pair[1]] === m[pair[1]] : p => p[v] === m[v])) continue;
     if (o.distinct && parts.some(p => (p[o.distinct] || 0) === (m[o.distinct] || 0))) continue;
     parts.push(m); }
   if (parts.length < o.nT || !parts.some(m => mDeg(m))) return null;
@@ -10525,6 +10529,7 @@ function vPolyRed(T){ const map = new Map(), out = [];
   T.forEach(M => { const k = mKey(M.m); if (M.d > 1 || M.v != null){ out.push(M); return; } if (!map.has(k)){ const N = Object.assign({}, M); map.set(k, N); out.push(N); } else { const N = map.get(k), c = N.s * N.n + M.s * M.n; N.s = c < 0 ? -1 : 1; N.n = Math.abs(c); } });
   return out.filter(M => M.n !== 0); }
 function vPolOrdQ(lv){
+  if (V_PA2B && VQ.ord + VQ.term + VQ.two + VQ.a2b >= VBAND[lv][1]) return null;
   for (let t = 0; t < 400; t++){ const o = vRandO(lv); o.nT = Math.max(3, o.nT); const two = o.two, pair = two ? pick([['x', 'y'], ['a', 'b'], ['m', 'n']]) : null;
     let T; if (two){ const lt = pick(pair); o.letter = null; T = vPolyRand(Object.assign(o, {distinct: lt, pair})); if (!T) continue; o.lt = lt; }
     else { o.letter = pick(['x', 'x', 'y', 'a', 'n']); T = vPolyRand(Object.assign(o, {distinct: o.letter})); if (!T) continue; o.lt = o.letter; }
@@ -10554,7 +10559,7 @@ function vPolOppQ(lv){
       det: () => '<table class="vop">' + row(T) + row(U) + '</table>' + DIV(yes ? 'chaque terme a son coefficient opposé ⟹ ' + ANS(OUI)
         : H('cB', tm(T[j], 0).replace(/^\+ /, '')) + ' et ' + H('cB', tm(U[j], 0).replace(/^\+ /, '')) + ' : pas opposés ⟹ ' + ANS(NON), 'fin vsm')}); }
   return null; }
-GL('l_vocp', [1, 2, 3, 4], lv => { const S = [['pol', vPolIsQ], ['ter', vPolTerQ], ['deg', vPolDegQ], ['ord', lv >= 3 ? vPolOrdQ : null], ['opp', NEG ? vPolOppQ : null]];
+GL('l_vocp', [1, 2, 3, 4], lv => { const S = [['pol', vPolIsQ], ['ter', vPolTerQ, 20], ['deg', vPolDegQ, 20], ['ord', lv >= 3 ? vPolOrdQ : null], ['opp', NEG ? vPolOppQ : null]];
   V_PA2B = lv >= 2 && chance(V_PA2BP[lv]);
   try { const q = vocGen('l_vocp', lv, S); if (q && !q.reuse) return q; } finally { V_PA2B = false; }
   return vocGen('l_vocp', lv, S); });
@@ -10917,7 +10922,7 @@ function litH(h){
     P[i] = t.startsWith(p0) ? t.slice(p0.length) : litT(x); prev = P[i]; }
   return P.join(''); }
 function litP(p){ if (!p) return p;
-  ['q', 'a', 'con', 'pre', 'post', 'sep', 'sepA', 'thc', 'vs', 'fig'].forEach(k => { if (typeof p[k] === 'string') p[k] = litH(p[k]); });
+  ['q', 'a', 'con', 'dat', 'pre', 'post', 'sep', 'sepA', 'thc', 'vs', 'fig'].forEach(k => { if (typeof p[k] === 'string') p[k] = litH(p[k]); });
   if (typeof p.post === 'string' && LIT_ONE.test(p.post)) p.post = p.post.replace(LIT_ONE, '$1$2ℓ$3');
   ['det', 'line', 'qe', 'ae'].forEach(k => { const f = p[k]; if (typeof f === 'function' && !f.lit){ p[k] = function(){ return litH(f.apply(this, arguments)); }; p[k].lit = true; } });
   return p; }
@@ -13179,6 +13184,7 @@ function jMes(p, s, sp){
     return {r: 'ko', m: mesErr(p, Y, null, sp) || INP_MSG.ko};
   }
   const X = fNum(P.a), dx = P.dx;
+  if (sp.fin && qEq(P.a, sp.A)) return OK45();
   return (sp.A ? approxJ(p, sp, decRule(X, dx, val, sp.pi)) : decRule(X, dx, val, sp.pi)) || {r: 'ko', m: mesErr(p, X, dx, sp) || (TEN_OK(X, val) ? 'Attention à la virgule\u00a0: vérifie sa place.' : INP_MSG.ko)};
 }
 const M_ROOT = 'N\'oublie pas la racine carrée à la fin.', M_SQ = 'Avec Pythagore, on additionne (ou soustrait) les carrés des longueurs, puis on prend la racine.';
@@ -13307,7 +13313,8 @@ function inpSpec46(p){
     const base = {mes: m, val: v, dS, pi};
     if (!pi){ const q = ratOf(v);
       if (fin2(q)) return num(q, rMes, {}, base);
-      return Object.assign({t: 'mes', A: q, B: q ? [0, 1] : null, J: jMes, u, kb: {dec: true, fra: true}}, base); }
+      const fin = !p.ex && !!q && qFin(q) && Math.abs(cvNum(A) - v) < 1e-9 * Math.max(1, Math.abs(v)), ask = q && (p.ex || fin) ? q : null;
+      return Object.assign({t: 'mes', A: ask, B: ask ? [0, 1] : null, fin, J: jMes, u, kb: {dec: true, fra: !fin}}, base); }
     let Aa = [0, 1], B = ratOf(v / Math.PI);
     if (k === 'sec' && Q === 'P'){ Aa = qNum(2 * d[0]); B = ratOf((v - 2 * d[0]) / Math.PI); }
     const s0 = Object.assign({t: 'mes', A: B ? Aa : null, B, J: jMes, u, kb: {dec: true, fra: true, pi: true, plus: k === 'sec' && Q === 'P'}}, base);
@@ -13325,7 +13332,7 @@ function mesEdit(I, sp, c){
   else if (c === ','){ if (!sp.kb.dec || term.includes(',') || term.includes('π') && k > t0 + term.indexOf('π')) return; put(k === t0 ? '0,' : ','); }
   else if (c === '/'){ if (!sp.kb.fra) return;
     if (J >= 0){ k = k <= J ? s.length : J; }
-    else if (!s){ put('/'); k--; }
+    else if (!s || s.endsWith('+')){ k = s.length; put('/'); k--; }
     else { k = s.length; put('/'); } }
   else return false;
   I.s = s; I.c = k; return true;
@@ -13334,14 +13341,15 @@ function inpGood(p){ return !!(p && p.inp && p.inp.fb && p.inp.fb.r === 'ok'); }
 function inpUnit(p){ const sp = inpSpec(p); return sp && sp.u && !p.post && !p.line ? '<span class="un' + (sp.u === '°' ? ' udeg' : '') + '">' + litU(sp.u) + '</span>' : ''; }
 
 const EXACT_ASK = {rad: 'Juste ! Maintenant, donne la valeur exacte, avec la racine.', pi: 'Juste ! Maintenant, donne la valeur exacte, avec <i>π</i>.',
-  fra: 'Juste ! Maintenant, donne la valeur exacte, en fraction.'};
-const EXACT_KO = {rad: 'On demande la valeur exacte : garde la racine.', pi: 'On demande la valeur exacte : garde <i>π</i>.', fra: 'On demande la valeur exacte : écris une fraction.'};
+  fra: 'Juste ! Maintenant, donne la valeur exacte, en fraction.', fin: 'Juste ! Maintenant, donne la valeur exacte, sans arrondir.'};
+const EXACT_KO = {rad: 'On demande la valeur exacte : garde la racine.', pi: 'On demande la valeur exacte : garde <i>π</i>.', fra: 'On demande la valeur exacte : écris une fraction.',
+  fin: 'On demande la valeur exacte : n\'arrondis pas.'};
 const EXACT_ALM = {rad: 'C\'est une valeur arrondie\u00a0: donne la valeur exacte, avec la racine.', pi: 'C\'est une valeur arrondie\u00a0: donne la valeur exacte, avec <i>π</i>.',
-  fra: 'C\'est une valeur arrondie\u00a0: donne la valeur exacte, en fraction.'};
-const EXACT_WITH = {rad: 'avec la racine', pi: 'avec <i>π</i>', fra: 'en fraction'};
+  fra: 'C\'est une valeur arrondie\u00a0: donne la valeur exacte, en fraction.', fin: 'C\'est une valeur arrondie\u00a0: donne la valeur exacte, sans arrondir.'};
+const EXACT_WITH = {rad: 'avec la racine', pi: 'avec <i>π</i>', fra: 'en fraction', fin: 'sans arrondir'};
 const EXACT_ARR = k => 'Presque\u00a0: l\'arrondi est presque correct (regarde le chiffre suivant). Tu peux aussi donner tout de suite la valeur exacte, ' + EXACT_WITH[k] + '.';
 const EXACT_PI = k => 'Presque\u00a0: 3,14 n\'est qu\'une valeur approchée de <i>π</i>. Utilise la touche <i>π</i> de ta calculatrice, ou donne tout de suite la valeur exacte, ' + EXACT_WITH[k] + '.';
-function exactKind(sp){ return sp.t === 'rad' ? 'rad' : sp.pi ? 'pi' : 'fra'; }
+function exactKind(sp){ return sp.t === 'rad' ? 'rad' : sp.pi ? 'pi' : sp.fin ? 'fin' : 'fra'; }
 function approxJ(p, sp, d){
   const k = exactKind(sp);
   if (p.inp && p.inp.after) return {r: 'ko', m: EXACT_KO[k]};
@@ -13396,7 +13404,7 @@ function twoRound(p, B, sp){
   if (/[π√\/+]/.test(B)) return {r: 'ko', m: 'Dans cette case, la valeur arrondie ' + RD_TXT[sp.d] + '.'};
   const x = inpParse(B); if (!x || !x.q || x.frac || x.per) return BAD45();
   const X = fNum(x.q), dx = decs(x), d = sp.d, val = sp.val, tol = k => .5 * 10 ** -k + 1e-9 * Math.max(1, Math.abs(val));
-  if (Math.abs(X - Number(fmtR(val, d).replace(',', '.').replace('−', '-'))) < 1e-9 * Math.max(1, Math.abs(val)) && dx === d) return OK45();
+  if (Math.abs(X - Number(val.toFixed(d))) < 1e-9 * Math.max(1, Math.abs(val)) && dx === d) return OK45();
   if (Math.abs(X - val) <= tol(dx)) return {r: 'almost', m: dx > d ? 'Presque : arrondis ' + RD_TXT[d] + ' (' + (d === 1 ? 'un chiffre' : 'deux chiffres') + ' après la virgule).'
     : 'Presque : donne la valeur ' + RD_TXT[d] + ' (' + (d === 1 ? 'un chiffre' : 'deux chiffres') + ' après la virgule).'};
   if (sp.pi && dx >= 1){ const w = val * 3.14 / Math.PI; if (Math.abs(X - w) <= 1.0001 * 10 ** -dx) return {r: 'almost', m: ROUND_MSG.pi}; }
@@ -15061,7 +15069,7 @@ function pbSpecOf(p){
   if (!p._pbs){
     const yn = {t: 'ch', v: c.yn, opts: ['oui', 'non'], R: () => c.R2 || (c.t === 'dec' ? 'Compare ton nombre avec ce que dit l\'énoncé.' : null)};
     const v = c.t === 'yn' ? null : qFromFloat(c.r);
-    const num = v ? {t: 'num', v, form: 'dec', kb: Object.assign({dec: true}, c.bl === 'rel' || (c.bl === 'eq1' && (c.val < 0 || (p.fl && p.fl.rel))) ? {neg: true} : {}), R: pbR, u: c.u, val: c.val} : null;
+    const num = v ? {t: 'num', v, form: 'dec', kb: Object.assign({dec: true}, c.bl === 'rel' || c.val < 0 || ((c.bl === 'eq1' || c.bl === 'fon') && p.fl && p.fl.rel) ? {neg: true} : {}), R: pbR, u: c.u, val: c.val} : null;
     p._pbs = c.t === 'yn' ? [yn] : c.t === 'dec' ? [num && Object.assign(num, {ph1: true}), yn] : [num];
   }
   return p.inp && p.inp.ph === 2 ? p._pbs[1] : p._pbs[0];
@@ -32463,7 +32471,7 @@ var QR = (function(){
   return {make: make, read: read};
 })();
 
-const QPC_VERSION = '22';
+const QPC_VERSION = '36';
 const QPC_BASE = 'https://outils-maths.github.io/qpc/';
 const QPC_ONLINE = /(^|\.)github\.io$/i.test(location.hostname);
 var STU = null;
